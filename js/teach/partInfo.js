@@ -83,6 +83,7 @@ export const ZONE_KEYS = /** @type {const} */ ([
   "part.bearingBar",
   "part.leadNut",
   "part.slideShoe",
+  "part.detentCatch",
   "part.rearBearings",
   "part.beamFront",
   "part.beamMiddle",

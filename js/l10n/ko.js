@@ -274,7 +274,7 @@ export default {
   "part.longGear": "긴 기어(구동 열)",
   "part.bearingBar": "구동 열의 베어링 막대",
   "part.leadNut": "이송 나사의 너트",
-  "part.detentCatch": "멈춤 걸쇠(캐리지를 제자리에 고정. 원본에서는 옮기기 전에 손으로 들어 올림)",
+  "part.detentCatch": "멈춤 걸쇠(캐리지를 제자리에 고정. 옮길 때마다 먼저 고리를 당겨 뺌)",
   "part.slideShoe": "캐리지의 미끄럼 슈",
   "part.rearBearings": "계단 바퀴 축의 뒤 베어링",
   "part.beamFront": "앞 들보(캐리지가 그 위를 미끄러짐. 멈춤 걸쇠가 들어가는 홈)",

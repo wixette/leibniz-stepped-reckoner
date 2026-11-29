@@ -44,7 +44,7 @@ DEFAULT_OUT = os.path.join(params.MACHINE_DIR, "assets", "m2-full-machine.glb")
 
 
 
-def lead_screw_with_groove(mb, length, r, w, d, lead, mat, per_turn=16, x0=0.0):
+def lead_screw_with_groove(mb, length, r, w, d, lead, mat, per_turn=15, x0=0.0):
     """A screw along x from 0 to length, radius r, with one helical groove w wide (along x) and
     d deep, lead per turn: four helical surfaces (the land, the groove's bottom and its two
     walls) and the two end faces. The groove's middle passes x = x0 at angle 0 (angles from +y
@@ -503,7 +503,7 @@ def build(p):
     (ay0, ay1), (az0, az1) = lf["a"]["y"], lf["a"]["z"]
     cat_ = cr_["catch"]
     x_end = X[C - 1] - p.v(M2 + "carriage_floor")["x_margin_left"]   # the carriage's left end (offset 0)
-    catch_x = x_end + cat_["head_dx"]
+    catch_x = x_end + cat_["pin_dx"]
     pits = sorted(catch_x - p.v("layout.digit_pitch") * k for k in range(C))
     iw_, id_ = cat_["insert"]["width"] / 2.0, cat_["insert"]["depth"]
     tn_ = math.tan(math.radians(cat_["insert"]["dovetail_deg"]))
@@ -609,7 +609,7 @@ def build(p):
     mb = MeshBuilder()
     # the groove passes under the nut's pin (on top of the screw, in the nut's middle) at rest;
     # as the carriage moves a place the screw turns once, so the groove stays under the pin
-    pin_x = X[0] + ls["nut_x"][0] + (ls["nut_x"][1] - ls["nut_x"][0]) / 2.0
+    pin_x = X[0] + (ls["nut"]["x"][0] + ls["nut"]["x"][1]) / 2.0
     lead_screw_with_groove(mb, sx1 - sx0, ls["radius"], ls["groove"]["width"], ls["groove"]["depth"], pitch_x, "steel",
                            x0=(pin_x - sx0 - pitch_x / 4.0) % pitch_x)
     # the end crank (the owner's drawing, design/drawings/end-crank-details.svg, at the Magna Rota
@@ -726,32 +726,53 @@ def build(p):
     for ex0_ in (ci0, ci1 - ew_):
         mb.prism(geom.rect(ex0_, fy0_, ex0_ + ew_, ry1_), "XY", ez0_, ez1_, "brass_satin")
         mb.prism(geom.rect(ex0_, ry0_, ex0_ + ew_, ry1_), "XY", rz0_, ez0_ + 0.01, "brass_satin")
-    # the post the catch's stand is fixed to (its root), down from the floor plate in front of
-    # the rail
-    spr_ = cat_["spring"]
-    cx_ = catch_x                                     # the catch's head, over its pit (offset 0)
-    pvx = cx_ + spr_["root_dx"]
-    rail_top = lfa["z"][1]
-    sy_front = lfa["y"][0] - spr_["gap"] - spr_["thickness"]   # the stand's front face
-    pvy = sy_front + spr_["thickness"] / 2.0
-    mb.prism(geom.rect(pvx + 0.3, sy_front, pvx + 5.0, lfa["y"][0] - 0.3), "XY", rail_top - spr_["z_below_top"][0], fz0_ + 0.01, "brass_satin")
-    # the nut around the lead screw (four bars leave a square hole), between the units drum's
-    # and the tens drum's setting heads, where nothing of the carriage comes low; a bracket from
-    # the floor plate's back edge carries it
-    nx0, nx1, ny, nz, hole = X[0] + ls["nut_x"][0], X[0] + ls["nut_x"][1], ls["y"], ls["z"], ls["radius"] + 0.2
+    # the detent catch's strip (K. Badur's sheet 7, Pos. 75): its fixed part, riveted under the
+    # carriage's front edge, from its first rivet (where it bends, the moving node's pivot) on;
+    # it stands upright gap in front of the front rail's face
+    st_ = cat_["strip"]
+    s_t = st_["thickness"]
+    sy1 = lfa["y"][0] - st_["gap"]                     # the strip's back face
+    sy0 = sy1 - s_t
+    pvx = catch_x + st_["rivets_dx"][0]
+    pvy = (sy0 + sy1) / 2.0
+    z_strip = len(mb.verts)
+    mb.prism(geom.rect(pvx, st_["z"][0], catch_x + st_["length"], st_["z"][1]), "XZ", sy0, sy1, "steel_dark")
+    for rx in st_["rivets_dx"]:
+        cxr = catch_x + rx + (1.8 if rx == st_["rivets_dx"][0] else 0.0)   # the first just past the bend
+        mb.prism([(cxr + u, st_["z"][1] - 2.2 + w) for u, w in geom.circle(1.2, 10)], "XZ", sy0 - 0.5, sy1 + 0.01, "steel_dark", smooth=True)
+    # a lug from the floor plate down the strip's back at each rivet
+    for rx in st_["rivets_dx"]:
+        lx0 = catch_x + rx + (0.3 if rx == st_["rivets_dx"][0] else -2.0)
+        mb.prism(geom.rect(lx0, sy1 - 0.01, lx0 + 4.0, lfa["y"][0] - 0.3), "XY", st_["z"][1] - 4.4, fz0_ + 0.01, "brass_satin")
+    czones.append(bl.zone(mb, z_strip, "part.detentCatch"))
+    # the nut (K. Badur's sheet 4, Pos. 49): a brass cylinder round the lead screw, with a collar
+    # at its left end, and three guide pins pressed in from outside, 120 deg apart, each riding
+    # in the screw's groove; a bracket from the floor plate's back edge carries it
+    nt_ = ls["nut"]
+    nx0, nx1, ny, nz = X[0] + nt_["x"][0], X[0] + nt_["x"][1], ls["y"], ls["z"]
+    bore = ls["radius"] + 0.2
     z_nut = len(mb.verts)
-    for r0 in (geom.rect(ny - hole - 3, nz - hole - 3, ny + hole + 3, nz - hole),
-               geom.rect(ny - hole - 3, nz + hole, ny + hole + 3, nz + hole + 3),
-               geom.rect(ny - hole - 3, nz - hole, ny - hole, nz + hole),
-               geom.rect(ny + hole, nz - hole, ny + hole + 3, nz + hole)):
-        mb.prism(r0, "YZ", nx0, nx1, "brass_satin")
-    mb.prism(geom.rect(nx0, fy1_ - 0.5, nx1, ny - hole - 3 + 0.5), "XY", nz + hole + 0.5, fz1_, "brass_satin")
-    # the follower pin in the nut's top bar, its tip in the screw's groove (a cut groove needs a
-    # pin, not a thread, to drive the carriage), and its head on the bar
+    ring_o = [(ny + u, nz + w) for u, w in geom.circle(nt_["radius"], 32)]
+    ring_i = [(ny + u, nz + w) for u, w in geom.circle(bore, 32)]
+    mb.prism_holes(ring_o, [ring_i], "YZ", nx0, nx1, "brass_satin")
+    co_ = nt_["collar"]
+    mb.prism_holes([(ny + u, nz + w) for u, w in geom.circle(co_["radius"], 32)], [ring_i], "YZ", nx0 - co_["length"], nx0 + 0.01, "brass_satin")
+    bx0_, bx1_ = X[0] + nt_["bracket_x"][0], X[0] + nt_["bracket_x"][1]
+    mb.prism(geom.rect(bx0_, fy1_ - 0.5, bx1_, ny), "XY", nz + nt_["radius"] - 0.5, fz1_, "brass_satin")
+    # the pins: the groove's middle passes the top (90 deg) at the nut's middle (the screw's
+    # phase, above), and an angle a further round at lead x a / 360 further along
     pcx = (nx0 + nx1) / 2.0
-    pin_r, pin_tip = ls["pin"]["radius"], ls["radius"] - ls["groove"]["depth"] + ls["pin"]["tip_clear"]
-    mb.prism([(pcx + u, ny + w) for u, w in geom.circle(pin_r, 12)], "XY", nz + pin_tip, nz + hole + 3.0 + 0.6, "steel", smooth=True)
-    mb.prism([(pcx + u, ny + w) for u, w in geom.circle(pin_r + 0.8, 12)], "XY", nz + hole + 3.0 - 0.01, nz + hole + 3.0 + 0.6, "steel", smooth=True)
+    tip_r = ls["radius"] - ls["groove"]["depth"] + nt_["tip_clear"]
+    for k in range(nt_["pins"]):
+        a_deg = 30.0 + 360.0 * k / nt_["pins"]          # none at the top, under the bracket
+        px_ = pcx + pitch_x * (a_deg - 90.0) / 360.0
+        if px_ > pcx + pitch_x / 2.0:
+            px_ -= pitch_x
+        n0 = len(mb.verts)
+        mb.prism([(px_ + u, w) for u, w in geom.circle(nt_["pin_radius"], 12)], "XY", tip_r, nt_["radius"] + 0.4, "brass_polished", smooth=True)
+        # turn it from pointing up (+z) to pointing out at a_deg in the screw's section
+        ca, sa = math.cos(math.radians(a_deg - 90.0)), math.sin(math.radians(a_deg - 90.0))
+        mb.verts[n0:] = [(vx, ny - vz * sa, nz + vz * ca) for vx, vy, vz in mb.verts[n0:]]
     czones.append(bl.zone(mb, z_nut, "part.leadNut"))
     x_pl = p.v(G + "setting.rack_pitch_line_x")
     pm_ = p.v(G + "setting.pinion_module")
@@ -770,67 +791,37 @@ def build(p):
     bl.set_motion(carriage, "translate", (1, 0, 0), "Carriage (pars mobilis)", "Schlitten (pars mobilis)", unit="mm")
     bl.parent(carriage, root)
 
-    # the detent catch (K. Badur, 2026-11-28: a sprung catch on the carriage; his assembly
-    # drawing's plan view; the owner's three-view drawing after TSD (05)): the silver stand, a
-    # spring plate in front of the rail fixed at its root to the hanger, pointed toward the left
-    # with its triangle tip bent forward; in front of it the gold J: a block on the stand, a post
-    # rising above the stand's top edge, and the flat J at the rail's top, its bar crossing over
-    # the stand to the round head in a pit, its hook curling left in front. The carriage's motion
-    # pushes the head out of the pit against the stand: the rig turns the catch about the root by
-    # the angle the pit's shape gives (js/scene/m2Pose.js catchAngle; head_u below is its sum).
-    # Built in its node's frame, the origin at the root.
-    def head_u(dx):
-        # the same outline as js/scene/m2Pose.js PIT_EDGE: the face, the rounding, the half circle
-        r, a_, e_ = cat_["head_radius"], pa_, pe_
-        xf = math.sqrt((a_ + e_) ** 2 - e_ * e_)
-        t1 = math.atan2(e_, xf)
-        pts = []
-        for sgn in (-1, 1):
-            pts += [(sgn * (xf + p.v("layout.digit_pitch") / 2.0 * i / 200), 0.0) for i in range(201)]
-            pts += [(sgn * (xf + e_ * math.cos(math.pi / 2 + (math.pi / 2 - t1) * i / 32)), -e_ + e_ * math.sin(math.pi / 2 + (math.pi / 2 - t1) * i / 32)) for i in range(33)]
-            pts += [(sgn * a_ * math.cos(t1 + (math.pi / 2 - t1) * i / 64), -a_ * math.sin(t1 + (math.pi / 2 - t1) * i / 64)) for i in range(65)]
-        face = r if abs(dx) >= xf else -math.inf
-        return max([face] + [y + math.sqrt(r * r - (x - dx) ** 2) for x, y in pts if r * r - (x - dx) ** 2 > 0]) + cat_["margin"]
+    # the detent catch's free part (K. Badur's sheet 7, Pos. 75; it can only be released by hand,
+    # before the lead screw is turned): the strip from its first rivet to its free end, just
+    # beyond the carriage's left end; there the pin, pointing back into its pit, its end rounded
+    # (it sits in the pit's ball shape), and the hook bent forward to pull it by, with a lip
+    # turned left. The animator pulls it forward about the rivet before a shift and lets go after
+    # (js/scene/m2Pose.js catchAngle). Built in its node's frame, the origin at the rivet.
     mb = MeshBuilder()
-    hr_ = cat_["head_radius"]
-    f_ = lfa["y"][0]                                   # the rail's front face
-    head_y = f_ - head_u(0.0) - pvy                   # the head's centre, from the root
-    hx = -spr_["root_dx"]                             # the head, from the root
-    below = lambda pair: (rail_top - pair[0], rail_top - pair[1])   # heights given below the rail's top
-    t_, (sz0c, sz1c) = spr_["thickness"], below(spr_["z_below_top"])
-    ys0, ys1 = -t_ / 2.0, t_ / 2.0                    # the stand's front and back faces
-    # the stand: straight from the root, then slanting to the triangle tip
-    sx_s, sx_t = hx + spr_["straight_dx"] - 0.0, hx + spr_["slant_dx"]
-    zm, th = (sz0c + sz1c) / 2.0, spr_["tip_half_height"]
-    stand = [(0.0, sz0c), (0.0, sz1c), (sx_s, sz1c), (sx_t, zm + th), (sx_t, zm - th), (sx_s, sz0c)]
-    mb.prism(stand, "XZ", ys0, ys1, "steel")
-    # its triangle tip, bent forward about the slant's end
-    bend = math.radians(spr_["tip_bend_deg"])
-    tl = spr_["slant_dx"] - spr_["tip_dx"]
-    tip3 = [(sx_t, ys0, zm - th), (sx_t, ys0, zm + th), (sx_t - tl * math.cos(bend), ys0 - tl * math.sin(bend), zm)]
-    mb.plate(tip3, (math.sin(bend), math.cos(bend), 0.0), t_, "steel")
-    # the gold J, at the rail's top
-    jw, (jz0, jz1) = cat_["j"]["width"], below(cat_["j"]["z_below_top"])
-    xb1 = hx + jw / 2.0                              # the bar's right edge (toward the carriage)
-    ro_ = cat_["j"]["hook_outer"]
-    yj = f_ - cat_["j"]["reach"] + ro_ - pvy         # the hook's centre line
-    ri_ = ro_ - jw
-    hc = xb1 - ro_
-    j_out = [(xb1 - jw, ys0 - 1.6), (xb1, ys0 - 1.6), (xb1, yj)]
-    j_out += [(hc + ro_ * math.cos(math.radians(a)), yj + ro_ * math.sin(math.radians(a))) for a in range(0, -181, -30)]
-    j_out += [(hc + ri_ * math.cos(math.radians(a)), yj + ri_ * math.sin(math.radians(a))) for a in range(-180, 1, 30)]
-    mb.prism_holes(j_out, [], "XY", jz0, jz1, "brass_polished")
-    # its bar on over the stand to the head, a small round knob in the pit
-    mb.prism(geom.rect(hx - jw / 2.0, head_y, hx + jw / 2.0, ys0 - 1.6 + 0.01), "XY", jz0, jz1, "brass_polished")
-    hz0, hz1 = below(cat_["head_z_below_top"])
-    mb.prism([(hx + u, head_y + w) for u, w in geom.circle(hr_, 12)], "XY", hz0, hz1, "brass_polished", smooth=True)
-    # the post down the stand's front from the J, and the block on the stand
-    pw, pdp = cat_["post"]["width"], cat_["post"]["depth"]
-    bw, (bz0c, bz1c) = cat_["block"]["width"], below(cat_["block"]["z_below_top"])
-    mb.prism(geom.rect(xb1 - pw, ys0 - pdp, xb1, ys0 + 0.01), "XY", bz0c, jz0 + 0.01, "brass_polished")
-    mb.prism(geom.rect(xb1 - bw, ys0 - pdp, xb1, ys0 + 0.01), "XY", bz0c, bz1c, "brass_polished")
+    fz0s, fz1s = st_["free_z"]
+    xe = -st_["rivets_dx"][0]                          # the pin, from the rivet
+    hk_ = cat_["hook"]
+    xh = xe + hk_["x_from_pin"]                        # the hook, at the strip's free end
+    ys0, ys1 = sy0 - pvy, sy1 - pvy
+    mb.prism(geom.rect(xh, fz0s, -0.2, fz1s), "XZ", ys0, ys1, "steel_dark")   # 0.2 short of the fixed part
+    # the pin: a cylinder from the strip back to the rail's face, its end a rounded cap in the pit
+    pn_ = cat_["pin"]
+    pr_ = pn_["radius"]
+    pit_c = lfa["z"][1] - cat_["pit"]["z_depth"] + cat_["pit"]["width"] / 2.0   # the pit's ball centre height
+    face = lfa["y"][0] - pvy
+    pin_circ = [(xe + u, pit_c + w) for u, w in geom.circle(pr_, 12)]
+    mb.prism(pin_circ, "XZ", ys1 - 0.01, face + 0.1, "steel_dark", smooth=True)
+    for s0, s1, rr in ((0.1, 0.45, 0.9), (0.45, 0.75, 0.62), (0.75, 0.95, 0.35)):
+        mb.prism([(xe + u, pit_c + w) for u, w in geom.circle(rr, 12)], "XZ", face + s0 - 0.01, face + s1, "steel_dark", smooth=True)
+    # a tab joining the pin to the strip, down from the strip at the free end
+    mb.prism(geom.rect(xe - pr_ - 0.4, pit_c - pr_, xe + pr_ + 0.4, fz0s + 0.01), "XZ", ys0, ys1, "steel_dark")
+    # the hook: the strip bent forward at its free end, reach long, then a lip turned left
+    hw_, (hz0, hz1), lip = hk_["width"], hk_["z"], hk_["lip"]
+    yf = ys0 - hk_["reach"]
+    mb.prism(geom.rect(xh, yf, xh + hw_, ys1), "XY", hz0, hz1, "steel_dark")
+    mb.prism(geom.rect(xh - lip, yf, xh + 0.01, yf + hw_), "XY", hz0, hz1, "steel_dark")
     catch = mb.build("pm.carriage_catch", col, (pvx, pvy, 0.0))
-    bl.set_motion(catch, "rotate", (0, 0, 1), "Carriage detent catch (sprung; rides out of its pit as the carriage moves)", "Rasthebel des Schlittens (federnd; gleitet beim Verschieben aus der Rast)")
+    bl.set_motion(catch, "rotate", (0, 0, 1), "Carriage detent catch (pulled out of its pit by hand before a shift)", "Rasthebel des Schlittens (vor dem Verschieben von Hand ausgerastet)")
     bl.parent(catch, carriage)
 
     # front panel (hideable)

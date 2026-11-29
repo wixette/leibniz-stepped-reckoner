@@ -274,7 +274,7 @@ export default {
   "part.longGear": "長齒輪（傳動排）",
   "part.bearingBar": "傳動排的軸承條",
   "part.leadNut": "導螺桿螺母",
-  "part.detentCatch": "定位卡銷（把滑架固定在位；原機上移動滑架前要用手抬起）",
+  "part.detentCatch": "定位卡銷（把滑架固定在位；每次移動滑架前拉住鉤子把它拔出）",
   "part.slideShoe": "滑架滑靴",
   "part.rearBearings": "步進輪軸的後軸承",
   "part.beamFront": "前橫梁（滑架在其上滑動；定位卡銷落入的凹槽）",
