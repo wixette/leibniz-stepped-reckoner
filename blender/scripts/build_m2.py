@@ -811,8 +811,10 @@ def build(p):
     face = lfa["y"][0] - pvy
     pin_circ = [(xe + u, pit_c + w) for u, w in geom.circle(pr_, 12)]
     mb.prism(pin_circ, "XZ", ys1 - 0.01, face + 0.1, "steel_dark", smooth=True)
-    for s0, s1, rr in ((0.1, 0.45, 0.9), (0.45, 0.75, 0.62), (0.75, 0.95, 0.35)):
-        mb.prism([(xe + u, pit_c + w) for u, w in geom.circle(rr, 12)], "XZ", face + s0 - 0.01, face + s1, "steel_dark", smooth=True)
+    # its end a cone (about 90 deg, its tip slightly blunted), inside the pit's ball shape
+    n0 = len(mb.verts)
+    lathe(mb, [(0.0, 0.1), (pr_, 0.1), (0.12, 0.1 + (pr_ - 0.12)), (0.0, 0.1 + pr_)], "steel_dark", (0.0, 0.0, 0.0), 12)
+    mb.verts[n0:] = [(xe + vx, face + vz, pit_c - vy) for vx, vy, vz in mb.verts[n0:]]   # its axis from up to back
     # a tab joining the pin to the strip, down from the strip at the free end
     mb.prism(geom.rect(xe - pr_ - 0.4, pit_c - pr_, xe + pr_ + 0.4, fz0s + 0.01), "XZ", ys0, ys1, "steel_dark")
     # the hook: the strip bent forward at its free end, reach long, then a lip turned left
