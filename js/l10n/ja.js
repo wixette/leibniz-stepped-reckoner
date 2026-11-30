@@ -274,7 +274,7 @@ export default {
   "part.longGear": "長い歯車（駆動列）",
   "part.bearingBar": "駆動列の軸受けバー",
   "part.leadNut": "送りねじのナット",
-  "part.detentCatch": "止め爪（キャリッジを位置に保つ。実物では、動かす前に手で外す）",
+  "part.detentCatch": "止め爪（キャリッジを位置に保つ。動かす前に、そのつどフックを引いて外す）",
   "part.slideShoe": "キャリッジの滑り金",
   "part.rearBearings": "段付き歯車の軸の後ろ軸受け",
   "part.beamFront": "前の梁（キャリッジがその上を滑る。止め爪が入るくぼみ）",

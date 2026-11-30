@@ -125,6 +125,13 @@ export class Machine {
   /** Carriage position used for drawing; equals offset at rest, fractional while shifting. */
   carriagePos = 0;
   /**
+   * The carriage's detent catch, drawn only: in its pit (0) or pulled clear (1). The operator
+   * pulls it by its hook before a shift and lets go after (K. Badur: it can only be released by
+   * hand); the animator does so around each shift, and a carriage between two places is drawn
+   * with it pulled whatever this says (js/scene/m2Pose.js).
+   */
+  catchLift = 0;
+  /**
    * Revolution counter: the pin's hole (0..9, by its black number) or null, and turns counted
    * since the pin was last set.
    * @type {number | null}
@@ -163,6 +170,7 @@ export class Machine {
     this.turns = 0;
     this.offset = 0;
     this.carriagePos = 0;
+    this.catchLift = 0;
     this.pin = null;
     this.ringTurns = 0;
   }

@@ -274,7 +274,7 @@ export default {
   "part.longGear": "Ingranaggio lungo (fila di trasmissione)",
   "part.bearingBar": "Barra dei supporti della fila di trasmissione",
   "part.leadNut": "Dado sulla vite",
-  "part.detentCatch": "Nottolino di arresto (tiene il carrello al suo posto; nell’originale si solleva a mano prima di spostarlo)",
+  "part.detentCatch": "Nottolino di arresto (tiene il carrello al suo posto; si tira per il gancio prima di ogni spostamento)",
   "part.slideShoe": "Pattino del carrello",
   "part.rearBearings": "Supporti posteriori degli alberi dei tamburi",
   "part.beamFront": "Traversa anteriore (il carrello vi scorre sopra; tacche per il suo nottolino di arresto)",

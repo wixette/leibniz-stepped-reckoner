@@ -276,7 +276,7 @@ export default {
   "part.longGear": "Long gear (drive row)",
   "part.bearingBar": "Bearing bar of the drive row",
   "part.leadNut": "Nut on the lead screw",
-  "part.detentCatch": "Detent catch (holds the carriage in its place; on the original, lifted by hand before a shift)",
+  "part.detentCatch": "Detent catch (holds the carriage in its place; pulled out by its hook before each shift)",
   "part.slideShoe": "Slide shoe of the carriage",
   "part.rearBearings": "Rear bearings of the drum shafts",
   "part.beamFront": "Front rail (the carriage slides on it; pits for its detent catch)",

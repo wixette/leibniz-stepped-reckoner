@@ -44,7 +44,7 @@ DEFAULT_OUT = os.path.join(params.MACHINE_DIR, "assets", "m2-full-machine.glb")
 
 
 
-def lead_screw_with_groove(mb, length, r, w, d, lead, mat, per_turn=16, x0=0.0):
+def lead_screw_with_groove(mb, length, r, w, d, lead, mat, per_turn=13, x0=0.0):
     """A screw along x from 0 to length, radius r, with one helical groove w wide (along x) and
     d deep, lead per turn: four helical surfaces (the land, the groove's bottom and its two
     walls) and the two end faces. The groove's middle passes x = x0 at angle 0 (angles from +y
@@ -81,6 +81,125 @@ def lead_screw_with_groove(mb, length, r, w, d, lead, mat, per_turn=16, x0=0.0):
     ring = [(r * math.cos(2 * math.pi * k / 24), r * math.sin(2 * math.pi * k / 24)) for k in range(24)]
     mb.polygon([(0.0, y, z) for y, z in ring], (-1, 0, 0), mat)
     mb.polygon([(length, y, z) for y, z in ring], (1, 0, 0), mat)
+
+
+def _quad_out(mb, q, out, mi, smooth=False):
+    """Add a quad facing `out` (its winding set from it)."""
+    ab = [q[1][k] - q[0][k] for k in range(3)]
+    ac = [q[2][k] - q[0][k] for k in range(3)]
+    nrm = (ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0])
+    if nrm[0] * out[0] + nrm[1] * out[1] + nrm[2] * out[2] < 0:
+        q = q[::-1]
+    base = len(mb.verts)
+    mb.verts.extend(q)
+    mb._add([base, base + 1, base + 2, base + 3], mi, smooth)
+
+
+def tube(mb, pts, r, mat, n=10):
+    """A round rod of radius r along the polyline pts (3D), closed at both ends."""
+    mi = mb._mat(mat)
+
+    def norm(v):
+        L = math.sqrt(sum(c * c for c in v))
+        return [c / L for c in v]
+
+    def cross(a, b):
+        return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+    rings = []
+    for i, p0 in enumerate(pts):
+        t = norm([pts[min(i + 1, len(pts) - 1)][k] - pts[max(i - 1, 0)][k] for k in range(3)])
+        ref = [0.0, 0.0, 1.0] if abs(t[2]) < 0.9 else [1.0, 0.0, 0.0]
+        u = norm(cross(t, ref))
+        w = cross(t, u)
+        rings.append([[p0[k] + r * (math.cos(2 * math.pi * j / n) * u[k] + math.sin(2 * math.pi * j / n) * w[k]) for k in range(3)] for j in range(n)])
+    for i in range(len(pts) - 1):
+        for j in range(n):
+            a, b = rings[i][j], rings[i][(j + 1) % n]
+            c, d = rings[i + 1][(j + 1) % n], rings[i + 1][j]
+            mid = [(pts[i][k] + pts[i + 1][k]) / 2.0 for k in range(3)]
+            fc = [(a[k] + b[k] + c[k] + d[k]) / 4.0 for k in range(3)]
+            _quad_out(mb, [tuple(a), tuple(b), tuple(c), tuple(d)], [fc[k] - mid[k] for k in range(3)], mi, True)
+    for i, sgn in ((0, -1), (len(pts) - 1, 1)):
+        t = norm([pts[min(i + 1, len(pts) - 1)][k] - pts[max(i - 1, 0)][k] for k in range(3)])
+        mb.polygon([tuple(v) for v in rings[i]], tuple(c * sgn for c in t), mat)
+
+
+def upright_strip(mb, path, z_top, heights, t, mat):
+    """A thin upright strip: its front face along path [(x, y), ...] (in plan), thickness t behind
+    it (toward +y, square to the path), from z_top down by heights[i] at each point."""
+    mi = mb._mat(mat)
+    n = len(path)
+    back = []
+    for i, (x, y) in enumerate(path):
+        x0, y0 = path[max(i - 1, 0)]
+        x1, y1 = path[min(i + 1, n - 1)]
+        dx, dy = x1 - x0, y1 - y0
+        L = math.hypot(dx, dy)
+        nx, ny = -dy / L, dx / L                    # left of the path's direction
+        if ny < 0:
+            nx, ny = -nx, -ny                       # toward +y (the back)
+        back.append((x + nx * t, y + ny * t))
+    F = lambda i, z: (path[i][0], path[i][1], z)
+    B = lambda i, z: (back[i][0], back[i][1], z)
+    for i in range(n - 1):
+        zb0, zb1 = z_top - heights[i], z_top - heights[i + 1]
+        cy = (path[i][1] + back[i][1]) / 2.0
+        _quad_out(mb, [F(i, zb0), F(i + 1, zb1), F(i + 1, z_top), F(i, z_top)], (path[i][0] - back[i][0], path[i][1] - back[i][1], 0.0), mi)
+        _quad_out(mb, [B(i, zb0), B(i + 1, zb1), B(i + 1, z_top), B(i, z_top)], (back[i][0] - path[i][0], back[i][1] - path[i][1], 0.0), mi)
+        _quad_out(mb, [F(i, z_top), F(i + 1, z_top), B(i + 1, z_top), B(i, z_top)], (0.0, 0.0, 1.0), mi)
+        _quad_out(mb, [F(i, zb0), F(i + 1, zb1), B(i + 1, zb1), B(i, zb0)], (0.0, 0.0, -1.0), mi)
+    for i, sgn in ((0, -1), (n - 1, 1)):
+        zb = z_top - heights[i]
+        j = 1 if i == 0 else n - 2
+        out = (path[i][0] - path[j][0], path[i][1] - path[j][1], 0.0)
+        _quad_out(mb, [F(i, zb), F(i, z_top), B(i, z_top), B(i, zb)], out, mi)
+
+
+def loop_span(loop, x):
+    """The lowest and highest y where the vertical line at x crosses the closed loop (or None)."""
+    ys = []
+    n = len(loop)
+    for i in range(n):
+        (x0, y0), (x1, y1) = loop[i], loop[(i + 1) % n]
+        if (x0 - x) * (x1 - x) <= 0 and x0 != x1:
+            ys.append(y0 + (y1 - y0) * (x - x0) / (x1 - x0))
+    return (min(ys), max(ys)) if ys else None
+
+
+def bent_band(mb, front, tops, bots, t, mat):
+    """An upright band, its front face along `front` [(x, y), ...] in plan, thickness t behind it
+    (toward +y, square to the path), from bots[i] up to tops[i] at each point."""
+    mi = mb._mat(mat)
+    n = len(front)
+    back = []
+    for i, (x, y) in enumerate(front):
+        x0, y0 = front[max(i - 1, 0)]
+        x1, y1 = front[min(i + 1, n - 1)]
+        L = math.hypot(x1 - x0, y1 - y0)
+        nx, ny = -(y1 - y0) / L, (x1 - x0) / L
+        if ny < 0:
+            nx, ny = -nx, -ny
+        back.append((x + nx * t, y + ny * t))
+    F = lambda i, z: (front[i][0], front[i][1], z)
+    B = lambda i, z: (back[i][0], back[i][1], z)
+    for i in range(n - 1):
+        out = (front[i][0] - back[i][0], front[i][1] - back[i][1], 0.0)
+        _quad_out(mb, [F(i, bots[i]), F(i + 1, bots[i + 1]), F(i + 1, tops[i + 1]), F(i, tops[i])], out, mi)
+        _quad_out(mb, [B(i, bots[i]), B(i + 1, bots[i + 1]), B(i + 1, tops[i + 1]), B(i, tops[i])], (-out[0], -out[1], 0.0), mi)
+        _quad_out(mb, [F(i, tops[i]), F(i + 1, tops[i + 1]), B(i + 1, tops[i + 1]), B(i, tops[i])], (0.0, 0.0, 1.0), mi)
+        _quad_out(mb, [F(i, bots[i]), F(i + 1, bots[i + 1]), B(i + 1, bots[i + 1]), B(i, bots[i])], (0.0, 0.0, -1.0), mi)
+    for i, j in ((0, 1), (n - 1, n - 2)):
+        _quad_out(mb, [F(i, bots[i]), F(i, tops[i]), B(i, tops[i]), B(i, bots[i])], (front[i][0] - front[j][0], front[i][1] - front[j][1], 0.0), mi)
+
+
+def scalloped(r, ct):
+    """The counter's dial plate's outline, radius r with ct['scallops'] small scallops (Badur's
+    photo of the original), as [(x, y)] about its centre."""
+    n, d = ct["scallops"], ct["scallop_depth"]
+    m = n * 8
+    return [((r - d + d * abs(math.cos(math.pi * n * i / m))) * math.cos(2 * math.pi * i / m),
+             (r - d + d * abs(math.cos(math.pi * n * i / m))) * math.sin(2 * math.pi * i / m)) for i in range(m)]
 
 
 def pit_half_width(s_, r, e):
@@ -178,12 +297,13 @@ def plate_with_hole_row(mb, x0, y0, x1, y1, hy0, hy1, holes, z0, z1, mat):
             mb.prism(geom.rect(a, hy0, b, hy1), "XY", z0, z1, mat)
 
 
-def ripple_frame(mb, outline, closed, n_ridges, ridge_w, ridge_h, samples, base, plane, face, mat):
+def ripple_frame(mb, outline, closed, n_ridges, ridge_w, ridge_h, samples, base, plane, face, mat, widths=None):
     """A moulded frame of n_ridges convex ridges side by side (an oil painting's frame), laid on a
     face along a polyline outline: the frame lies to the left of the outline's direction (inside a
     counter-clockwise closed outline). plane "XZ": the face is y = face, outline (x, z), the
     ridges stand towards -y; "XY": the face is z = face, outline (x, y), the ridges stand up.
-    Each ridge is an arc rising ridge_h above a base; the frame's edges sink 0.2 into the face."""
+    Each ridge is an arc rising ridge_h above a base; the frame's edges sink 0.2 into the face.
+    widths: the frame's width along each segment (n_ridges x ridge_w if not given)."""
     n = len(outline)
     W = n_ridges * ridge_w
 
@@ -198,17 +318,24 @@ def ripple_frame(mb, outline, closed, n_ridges, ridge_w, ridge_h, samples, base,
         ux, uy = unit(x1 - x0, y1 - y0)
         nrm.append((-uy, ux))                                 # left of the direction
 
+    sc = [1.0] * segs if widths is None else [w_ / W for w_ in widths]
+
     def offset(d):
         out = []
         for i in range(n):
-            a = nrm[i - 1] if (closed or i > 0) else None
-            b = nrm[i] if (closed or i < n - 1) else None
-            if a is None:
-                a = b
-            if b is None:
-                b = a
-            k = 1.0 + a[0] * b[0] + a[1] * b[1]
-            out.append((outline[i][0] + d * (a[0] + b[0]) / k, outline[i][1] + d * (a[1] + b[1]) / k))
+            ia = (i - 1) % segs if (closed or i > 0) else None
+            ib = i if (closed or i < n - 1) else None
+            ia = ib if ia is None else ia
+            ib = ia if ib is None else ib
+            a, b = nrm[ia], nrm[ib]
+            da, db = d * sc[ia], d * sc[ib]
+            px, py_ = outline[i]
+            det = a[0] * b[1] - a[1] * b[0]
+            if abs(det) < 1e-9:                       # straight on: the plain offset
+                out.append((px + da * a[0], py_ + da * a[1]))
+            else:                                     # where the two offset lines meet
+                ca, cb = px * a[0] + py_ * a[1] + da, px * b[0] + py_ * b[1] + db
+                out.append(((ca * b[1] - cb * a[1]) / det, (a[0] * cb - b[0] * ca) / det))
         return out
 
     prof = [(0.0, -0.2)]
@@ -503,7 +630,7 @@ def build(p):
     (ay0, ay1), (az0, az1) = lf["a"]["y"], lf["a"]["z"]
     cat_ = cr_["catch"]
     x_end = X[C - 1] - p.v(M2 + "carriage_floor")["x_margin_left"]   # the carriage's left end (offset 0)
-    catch_x = x_end + cat_["head_dx"]
+    catch_x = x_end + cat_["pin_dx"]
     pits = sorted(catch_x - p.v("layout.digit_pitch") * k for k in range(C))
     iw_, id_ = cat_["insert"]["width"] / 2.0, cat_["insert"]["depth"]
     tn_ = math.tan(math.radians(cat_["insert"]["dovetail_deg"]))
@@ -609,7 +736,7 @@ def build(p):
     mb = MeshBuilder()
     # the groove passes under the nut's pin (on top of the screw, in the nut's middle) at rest;
     # as the carriage moves a place the screw turns once, so the groove stays under the pin
-    pin_x = X[0] + ls["nut_x"][0] + (ls["nut_x"][1] - ls["nut_x"][0]) / 2.0
+    pin_x = X[0] + (ls["nut"]["x"][0] + ls["nut"]["x"][1]) / 2.0
     lead_screw_with_groove(mb, sx1 - sx0, ls["radius"], ls["groove"]["width"], ls["groove"]["depth"], pitch_x, "steel",
                            x0=(pin_x - sx0 - pitch_x / 4.0) % pitch_x)
     # the end crank (the owner's drawing, design/drawings/end-crank-details.svg, at the Magna Rota
@@ -698,7 +825,17 @@ def build(p):
     (fy0_, fy1_), (fz0_, fz1_) = cr_["front"]["y"], cr_["front"]["z"]
     rx_ = X[0] + cr_["right_x_dx"]
     ci0, ci1 = cx0 + 0.3, cx1 - 0.3                  # 0.3 inside the carriage's ends (the cover's faces)
-    mb.prism(geom.rect(ci0, fy0_, rx_, fy1_), "XY", fz0_, fz1_, "brass_satin")
+    # the floor plate reaches forward only to the plane the detent catch's strip hangs in (gap in
+    # front of the rail's face); along its front edge a bar above the rail, standing in for the
+    # lower front of Badur's carriage frame, carries the strip's tab (the owner, 2026-11-30)
+    s_plane = lfa["y"][0] - cr_["catch"]["strip"]["gap"]
+    fb_ = cr_["front_bar"]
+    mb.prism(geom.rect(ci0, s_plane, rx_, fy1_), "XY", fz0_, fz1_, "brass_satin")
+    mb.prism(geom.rect(ci0, s_plane + 0.1, ci1, s_plane + 0.1 + fb_["depth"]), "XY", fb_["z"][0], fb_["z"][1], "brass_satin")   # 0.1 behind the strip
+    # the narrow side wall: the carriage's left end coming down in front of the rail, from the
+    # front panel back to just in front of the catch (Badur's replica, the photos)
+    nw_ = cr_["narrow_wall"]
+    mb.prism(geom.rect(ci0, p.v(M2 + "carriage_front_panel_y")[1] + 0.1, ci0 + nw_["thickness"], nw_["y_back"]), "XY", nw_["z"][0], nw_["z"][1], "brass_satin")
     bar_zone = bl.zone(mb, z_bar, "part.bearingBar")
     (sy0_, sy1_), (sz0_, sz1_) = cr_["shoe_y"], cr_["shoe_z"]
     gap_ = cr_["pad_gap"]
@@ -726,32 +863,77 @@ def build(p):
     for ex0_ in (ci0, ci1 - ew_):
         mb.prism(geom.rect(ex0_, fy0_, ex0_ + ew_, ry1_), "XY", ez0_, ez1_, "brass_satin")
         mb.prism(geom.rect(ex0_, ry0_, ex0_ + ew_, ry1_), "XY", rz0_, ez0_ + 0.01, "brass_satin")
-    # the post the catch's stand is fixed to (its root), down from the floor plate in front of
-    # the rail
-    spr_ = cat_["spring"]
-    cx_ = catch_x                                     # the catch's head, over its pit (offset 0)
-    pvx = cx_ + spr_["root_dx"]
+    # the detent catch (K. Badur's sheet 7, Pos. 75, as the owner reads it): its shapes from the
+    # drawing design/drawings/catch-pos75.svg, scaled by the strip's length; front view x along the
+    # machine and y down from the rail's top, top view y forward from the line the strip lies on
+    from lib.svgplate import shape_loops as _cl_loops, _area as _cl_area
+    cdwg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", cat_["drawing"])
+    st_ = cat_["strip"]
+    s_t = st_["thickness"]
     rail_top = lfa["z"][1]
-    sy_front = lfa["y"][0] - spr_["gap"] - spr_["thickness"]   # the stand's front face
-    pvy = sy_front + spr_["thickness"] / 2.0
-    mb.prism(geom.rect(pvx + 0.3, sy_front, pvx + 5.0, lfa["y"][0] - 0.3), "XY", rail_top - spr_["z_below_top"][0], fz0_ + 0.01, "brass_satin")
-    # the nut around the lead screw (four bars leave a square hole), between the units drum's
-    # and the tens drum's setting heads, where nothing of the carriage comes low; a bracket from
-    # the floor plate's back edge carries it
-    nx0, nx1, ny, nz, hole = X[0] + ls["nut_x"][0], X[0] + ls["nut_x"][1], ls["y"], ls["z"], ls["radius"] + 0.2
+    big = lambda sid, k=1.0, tol=0.05: max(_cl_loops(cdwg, sid, k, tol), key=lambda lp: abs(_cl_area(lp)))
+    sf0 = big("StripFront")
+    ks_ = st_["length"] / (max(q[0] for q in sf0) - min(q[0] for q in sf0))       # mm per unit
+    sf = big("StripFront", ks_)
+    stop = big("StripTop", ks_)
+    pin_top = big("PinTop", ks_)
+    pxu = (min(q[0] for q in pin_top) + max(q[0] for q in pin_top)) / 2.0         # the pin, in units
+    ytop_u = loop_span(stop, pxu)[0]                                             # the line, at the pin
+    yrail_u = min(q[1] for q in big("RailFront", ks_))                           # the rail's top
+    sy1 = lfa["y"][0] - st_["gap"]                     # the strip's back face on the line
+    mmx = lambda u: catch_x + (u - pxu) * ks_          # drawing x -> machine x
+    def strip_at(d):
+        """The strip at d mm from the pin: its front face's y (bent along the top view), top, bottom."""
+        u = pxu + d / ks_
+        up = min(max(u, min(q[0] for q in stop) + 0.01), max(q[0] for q in stop) - 0.01)   # within the top view's ends
+        fwd = (loop_span(stop, up)[0] - ytop_u) * ks_
+        y0, y1 = loop_span(sf, u)
+        return sy1 - s_t - fwd, min(rail_top - (y0 - yrail_u) * ks_, st_["top_clip"]), max(rail_top - (y1 - yrail_u) * ks_, 0.3)
+    xs_u = [q[0] for q in sf]
+    d_lo, d_hi = (min(xs_u) - pxu) * ks_ + 0.02, (max(xs_u) - pxu) * ks_ - 0.02
+    piv = st_["pivot_dx"]
+    pvx = catch_x + piv
+    pvy = sy1 - s_t / 2.0
+    # its fixed part, from pivot_dx on, its tab screwed through its slot onto the bar above
+    z_strip = len(mb.verts)
+    tab_u = [q[0] for q in sf if (q[0] - pxu) * ks_ > piv and loop_span(sf, q[0]) and (yrail_u - loop_span(sf, q[0])[0]) * ks_ > 1.5]
+    tab_d = [(min(tab_u) - pxu) * ks_, (max(tab_u) - pxu) * ks_] if tab_u else []
+    fixed_d = sorted(set([piv + 0.2, piv + 2.0, d_hi - 2.5, d_hi - 1.0, d_hi] +
+                         [d + e for d in tab_d for e in (-0.15, 0.15)] + [piv + 4.0 * k for k in range(1, 4)]))
+    rows = [strip_at(d) for d in fixed_d]
+    bent_band(mb, [(catch_x + d, r[0]) for d, r in zip(fixed_d, rows)], [r[1] for r in rows], [r[2] for r in rows], s_t, "steel")
+    sx_ = catch_x + st_["screw_dx"]
+    syf = strip_at(st_["screw_dx"])[0]
+    mb.prism([(sx_ + u, st_["screw_z"] + w) for u, w in geom.circle(1.4, 8)], "XZ", syf - 0.6, syf + 0.01, "steel", smooth=True)
+    czones.append(bl.zone(mb, z_strip, "part.detentCatch"))
+    # the nut (K. Badur's sheet 4, Pos. 49): a brass cylinder round the lead screw, with a collar
+    # at its left end, and three guide pins pressed in from outside, 120 deg apart, each riding
+    # in the screw's groove; a bracket from the floor plate's back edge carries it
+    nt_ = ls["nut"]
+    nx0, nx1, ny, nz = X[0] + nt_["x"][0], X[0] + nt_["x"][1], ls["y"], ls["z"]
+    bore = ls["radius"] + 0.2
     z_nut = len(mb.verts)
-    for r0 in (geom.rect(ny - hole - 3, nz - hole - 3, ny + hole + 3, nz - hole),
-               geom.rect(ny - hole - 3, nz + hole, ny + hole + 3, nz + hole + 3),
-               geom.rect(ny - hole - 3, nz - hole, ny - hole, nz + hole),
-               geom.rect(ny + hole, nz - hole, ny + hole + 3, nz + hole)):
-        mb.prism(r0, "YZ", nx0, nx1, "brass_satin")
-    mb.prism(geom.rect(nx0, fy1_ - 0.5, nx1, ny - hole - 3 + 0.5), "XY", nz + hole + 0.5, fz1_, "brass_satin")
-    # the follower pin in the nut's top bar, its tip in the screw's groove (a cut groove needs a
-    # pin, not a thread, to drive the carriage), and its head on the bar
+    ring_o = [(ny + u, nz + w) for u, w in geom.circle(nt_["radius"], 32)]
+    ring_i = [(ny + u, nz + w) for u, w in geom.circle(bore, 32)]
+    mb.prism_holes(ring_o, [ring_i], "YZ", nx0, nx1, "brass_satin")
+    co_ = nt_["collar"]
+    mb.prism_holes([(ny + u, nz + w) for u, w in geom.circle(co_["radius"], 32)], [ring_i], "YZ", nx0 - co_["length"], nx0 + 0.01, "brass_satin")
+    bx0_, bx1_ = X[0] + nt_["bracket_x"][0], X[0] + nt_["bracket_x"][1]
+    mb.prism(geom.rect(bx0_, fy1_ - 0.5, bx1_, ny), "XY", nz + nt_["radius"] - 0.5, fz1_, "brass_satin")
+    # the pins: the groove's middle passes the top (90 deg) at the nut's middle (the screw's
+    # phase, above), and an angle a further round at lead x a / 360 further along
     pcx = (nx0 + nx1) / 2.0
-    pin_r, pin_tip = ls["pin"]["radius"], ls["radius"] - ls["groove"]["depth"] + ls["pin"]["tip_clear"]
-    mb.prism([(pcx + u, ny + w) for u, w in geom.circle(pin_r, 12)], "XY", nz + pin_tip, nz + hole + 3.0 + 0.6, "steel", smooth=True)
-    mb.prism([(pcx + u, ny + w) for u, w in geom.circle(pin_r + 0.8, 12)], "XY", nz + hole + 3.0 - 0.01, nz + hole + 3.0 + 0.6, "steel", smooth=True)
+    tip_r = ls["radius"] - ls["groove"]["depth"] + nt_["tip_clear"]
+    for k in range(nt_["pins"]):
+        a_deg = 30.0 + 360.0 * k / nt_["pins"]          # none at the top, under the bracket
+        px_ = pcx + pitch_x * (a_deg - 90.0) / 360.0
+        if px_ > pcx + pitch_x / 2.0:
+            px_ -= pitch_x
+        n0 = len(mb.verts)
+        mb.prism([(px_ + u, w) for u, w in geom.circle(nt_["pin_radius"], 10)], "XY", tip_r, nt_["radius"] + 0.4, "brass_polished", smooth=True)
+        # turn it from pointing up (+z) to pointing out at a_deg in the screw's section
+        ca, sa = math.cos(math.radians(a_deg - 90.0)), math.sin(math.radians(a_deg - 90.0))
+        mb.verts[n0:] = [(vx, ny - vz * sa, nz + vz * ca) for vx, vy, vz in mb.verts[n0:]]
     czones.append(bl.zone(mb, z_nut, "part.leadNut"))
     x_pl = p.v(G + "setting.rack_pitch_line_x")
     pm_ = p.v(G + "setting.pinion_module")
@@ -770,67 +952,50 @@ def build(p):
     bl.set_motion(carriage, "translate", (1, 0, 0), "Carriage (pars mobilis)", "Schlitten (pars mobilis)", unit="mm")
     bl.parent(carriage, root)
 
-    # the detent catch (K. Badur, 2026-11-28: a sprung catch on the carriage; his assembly
-    # drawing's plan view; the owner's three-view drawing after TSD (05)): the silver stand, a
-    # spring plate in front of the rail fixed at its root to the hanger, pointed toward the left
-    # with its triangle tip bent forward; in front of it the gold J: a block on the stand, a post
-    # rising above the stand's top edge, and the flat J at the rail's top, its bar crossing over
-    # the stand to the round head in a pit, its hook curling left in front. The carriage's motion
-    # pushes the head out of the pit against the stand: the rig turns the catch about the root by
-    # the angle the pit's shape gives (js/scene/m2Pose.js catchAngle; head_u below is its sum).
-    # Built in its node's frame, the origin at the root.
-    def head_u(dx):
-        # the same outline as js/scene/m2Pose.js PIT_EDGE: the face, the rounding, the half circle
-        r, a_, e_ = cat_["head_radius"], pa_, pe_
-        xf = math.sqrt((a_ + e_) ** 2 - e_ * e_)
-        t1 = math.atan2(e_, xf)
-        pts = []
-        for sgn in (-1, 1):
-            pts += [(sgn * (xf + p.v("layout.digit_pitch") / 2.0 * i / 200), 0.0) for i in range(201)]
-            pts += [(sgn * (xf + e_ * math.cos(math.pi / 2 + (math.pi / 2 - t1) * i / 32)), -e_ + e_ * math.sin(math.pi / 2 + (math.pi / 2 - t1) * i / 32)) for i in range(33)]
-            pts += [(sgn * a_ * math.cos(t1 + (math.pi / 2 - t1) * i / 64), -a_ * math.sin(t1 + (math.pi / 2 - t1) * i / 64)) for i in range(65)]
-        face = r if abs(dx) >= xf else -math.inf
-        return max([face] + [y + math.sqrt(r * r - (x - dx) ** 2) for x, y in pts if r * r - (x - dx) ** 2 > 0]) + cat_["margin"]
+    # the detent catch's free part (gold: the base, the pin and the hook; silver: the strip and the
+    # rivets, as on the replica's photos; it can only be released by hand, before the lead screw is
+    # turned): the strip from its free end to pivot_dx, bent along the drawing's top view; at its
+    # free end the cross-shaped base riveted to its front, the pin through it into its pit (a cone
+    # at its end, inside the pit's ball shape), and the hook on top of the base, a bar of upright
+    # rectangular section, forward and round to the left. The animator pulls it forward about
+    # pivot_dx before a shift and lets go after (js/scene/m2Pose.js catchAngle). Built in its
+    # node's frame, the origin at the pivot.
     mb = MeshBuilder()
-    hr_ = cat_["head_radius"]
-    f_ = lfa["y"][0]                                   # the rail's front face
-    head_y = f_ - head_u(0.0) - pvy                   # the head's centre, from the root
-    hx = -spr_["root_dx"]                             # the head, from the root
-    below = lambda pair: (rail_top - pair[0], rail_top - pair[1])   # heights given below the rail's top
-    t_, (sz0c, sz1c) = spr_["thickness"], below(spr_["z_below_top"])
-    ys0, ys1 = -t_ / 2.0, t_ / 2.0                    # the stand's front and back faces
-    # the stand: straight from the root, then slanting to the triangle tip
-    sx_s, sx_t = hx + spr_["straight_dx"] - 0.0, hx + spr_["slant_dx"]
-    zm, th = (sz0c + sz1c) / 2.0, spr_["tip_half_height"]
-    stand = [(0.0, sz0c), (0.0, sz1c), (sx_s, sz1c), (sx_t, zm + th), (sx_t, zm - th), (sx_s, sz0c)]
-    mb.prism(stand, "XZ", ys0, ys1, "steel")
-    # its triangle tip, bent forward about the slant's end
-    bend = math.radians(spr_["tip_bend_deg"])
-    tl = spr_["slant_dx"] - spr_["tip_dx"]
-    tip3 = [(sx_t, ys0, zm - th), (sx_t, ys0, zm + th), (sx_t - tl * math.cos(bend), ys0 - tl * math.sin(bend), zm)]
-    mb.plate(tip3, (math.sin(bend), math.cos(bend), 0.0), t_, "steel")
-    # the gold J, at the rail's top
-    jw, (jz0, jz1) = cat_["j"]["width"], below(cat_["j"]["z_below_top"])
-    xb1 = hx + jw / 2.0                              # the bar's right edge (toward the carriage)
-    ro_ = cat_["j"]["hook_outer"]
-    yj = f_ - cat_["j"]["reach"] + ro_ - pvy         # the hook's centre line
-    ri_ = ro_ - jw
-    hc = xb1 - ro_
-    j_out = [(xb1 - jw, ys0 - 1.6), (xb1, ys0 - 1.6), (xb1, yj)]
-    j_out += [(hc + ro_ * math.cos(math.radians(a)), yj + ro_ * math.sin(math.radians(a))) for a in range(0, -181, -30)]
-    j_out += [(hc + ri_ * math.cos(math.radians(a)), yj + ri_ * math.sin(math.radians(a))) for a in range(-180, 1, 30)]
-    mb.prism_holes(j_out, [], "XY", jz0, jz1, "brass_polished")
-    # its bar on over the stand to the head, a small round knob in the pit
-    mb.prism(geom.rect(hx - jw / 2.0, head_y, hx + jw / 2.0, ys0 - 1.6 + 0.01), "XY", jz0, jz1, "brass_polished")
-    hz0, hz1 = below(cat_["head_z_below_top"])
-    mb.prism([(hx + u, head_y + w) for u, w in geom.circle(hr_, 12)], "XY", hz0, hz1, "brass_polished", smooth=True)
-    # the post down the stand's front from the J, and the block on the stand
-    pw, pdp = cat_["post"]["width"], cat_["post"]["depth"]
-    bw, (bz0c, bz1c) = cat_["block"]["width"], below(cat_["block"]["z_below_top"])
-    mb.prism(geom.rect(xb1 - pw, ys0 - pdp, xb1, ys0 + 0.01), "XY", bz0c, jz0 + 0.01, "brass_polished")
-    mb.prism(geom.rect(xb1 - bw, ys0 - pdp, xb1, ys0 + 0.01), "XY", bz0c, bz1c, "brass_polished")
+    free_d = [d_lo + (-5.0 - d_lo) * k / 6 for k in range(7)] + [-4.0, -2.5, -1.0, 0.5, 2.5, 4.5] + \
+             [6.0 + 3.6 * k for k in range(1, 11)] + [55.0, 70.0, 82.0, 85.0, 87.5, piv]
+    rows = [strip_at(d) for d in free_d]
+    bent_band(mb, [(catch_x + d - pvx, r[0] - pvy) for d, r in zip(free_d, rows)], [r[1] for r in rows], [r[2] for r in rows], s_t, "steel")
+    ox = catch_x - pvx                                  # the pin, in the node's frame
+    sy0p = sy1 - s_t - pvy                              # the strip's front face at the pin
+    zf = lambda yu: rail_top - (yu - yrail_u) * ks_     # front view y -> height
+    # the cross-shaped base: the drawing's front-view +, as deep as its top view shows it
+    ct_ = big("CrossTop", ks_)
+    cdep = (max(q[1] for q in ct_) - min(q[1] for q in ct_)) * ks_
+    cf_ = big("CrossFront", ks_)
+    mb.prism([(mmx(u) - pvx, max(zf(v), 0.3)) for u, v in cf_], "XZ", sy0p - cdep, sy0p + 0.01, "brass_polished")
+    for rid in ("CrossRivetTop", "CrossRivetBottom"):
+        rv = big(rid, ks_, 0.15)
+        mb.prism([(mmx(u) - pvx, zf(v)) for u, v in rv], "XZ", sy0p - cdep - 0.4, sy0p - cdep + 0.01, "steel", smooth=True)
+    # the pin: from inside the base, through the strip, to the rail's face, its end a cone
+    pr_ = cat_["pin"]["radius"]
+    pit_c = rail_top - cat_["pit"]["z_depth"] + cat_["pit"]["width"] / 2.0   # the pit's ball centre height
+    face = lfa["y"][0] - pvy
+    mb.prism([(ox + u, pit_c + w) for u, w in geom.circle(pr_, 12)], "XZ", sy0p - cdep / 2.0, face + 0.1, "brass_polished", smooth=True)
+    n0 = len(mb.verts)
+    lathe(mb, [(0.0, 0.1), (pr_, 0.1), (0.12, 0.1 + (pr_ - 0.12)), (0.0, 0.1 + pr_)], "brass_polished", (0.0, 0.0, 0.0), 12)
+    mb.verts[n0:] = [(ox + vx, face + vz, pit_c - vy) for vx, vy, vz in mb.verts[n0:]]
+    # the hook: the drawing's top-view outline at the front view's height, on a stem on the base
+    hf_ = big("HookFront", ks_)
+    hz1 = zf(min(q[1] for q in hf_))                    # its top
+    hook_top = big("HookTop", ks_, 0.12)
+    hz0 = zf(loop_span(hf_, min(q[0] for q in hf_) + 1.0 / ks_)[1])   # its bottom, at its left end
+    ymm = lambda v: sy1 - (v - ytop_u) * ks_ - pvy
+    mb.prism_holes([(mmx(u) - pvx, ymm(v)) for u, v in hook_top], [], "XY", hz0, hz1, "brass_polished")
+    stem_x = [mmx(u) - pvx for u, v in hf_ if zf(v) < hz0 - 0.1]
+    if stem_x:
+        mb.prism(geom.rect(min(stem_x), sy0p - cdep + 0.3, max(stem_x), sy0p - 0.3), "XY", rail_top - 0.01, hz0 + 0.01, "brass_polished")
     catch = mb.build("pm.carriage_catch", col, (pvx, pvy, 0.0))
-    bl.set_motion(catch, "rotate", (0, 0, 1), "Carriage detent catch (sprung; rides out of its pit as the carriage moves)", "Rasthebel des Schlittens (federnd; gleitet beim Verschieben aus der Rast)")
+    bl.set_motion(catch, "rotate", (0, 0, 1), "Carriage detent catch (pulled out of its pit by hand before a shift)", "Schlittenrastung (vor dem Verschieben von Hand ausgerastet)")
     bl.parent(catch, carriage)
 
     # front panel (hideable)
@@ -1250,7 +1415,18 @@ def build(p):
     ws_, wz_, wy1, wt_ = cx0 + fw["x0_dx"], fw["top_z"], fw["y1"], fw["thickness"]
     # the top behind the short front wall (the knobs' part, at the counter's height), and to the
     # wall's left, where it reaches the front
-    mb.prism_holes([(cx0, ky0), (ws_, ky0), (ws_, wy1), (xt, wy1), (xt, ky1), (cx0, ky1)], knob_holes, "XY", kz0, kz1, "brass_polished")
+    # knob 0's plate reaches past this top's right edge (xt, the counter's section, as on the
+    # original: Badur's photo): that hole becomes a bite out of the edge, and the counter's top
+    # has the rest of it
+    k0c = (X[0] + x_pl + pin_g.rp, py)
+    k0_bite, k0_rest = [], []
+    if k0c[0] + hr_ > xt:
+        hy0 = math.sqrt(hr_ * hr_ - (xt - k0c[0]) ** 2)
+        a0 = math.degrees(math.atan2(hy0, xt - k0c[0]))
+        k0_bite = [(k0c[0] + hr_ * math.cos(math.radians(-a0 - (360.0 - 2 * a0) * i / 96)), k0c[1] + hr_ * math.sin(math.radians(-a0 - (360.0 - 2 * a0) * i / 96))) for i in range(97)]
+        k0_rest = [(k0c[0] + hr_ * math.cos(math.radians(a0 - 2 * a0 * i / 24)), k0c[1] + hr_ * math.sin(math.radians(a0 - 2 * a0 * i / 24))) for i in range(25)]
+        knob_holes = knob_holes[1:]
+    mb.prism_holes([(cx0, ky0), (ws_, ky0), (ws_, wy1), (xt, wy1)] + k0_bite + [(xt, ky1), (cx0, ky1)], knob_holes, "XY", kz0, kz1, "brass_polished")
     # the short wall at the front (the owner's schematic and the photo of the original): its top,
     # its back, and its two ends standing on the top; its front is the front panel's upper part
     mb.prism(geom.rect(ws_, ky0, xt, wy1), "XY", wz_ - wt_, wz_, "brass_polished")
@@ -1270,8 +1446,8 @@ def build(p):
     # the hole the put-away pin stands in
     park_hole = [(u + cdx + ctp["park_r"] * math.cos(pa0), w + cdy + ctp["park_r"] * math.sin(pa0)) for u, w in geom.circle(ctp["hole_radius"], 20)]
     if cdx - rh > xt:
-        # the dial lies inside this top: a round hole for it
-        mb.prism_holes(geom.rect(xt, ky0, xr, ky1), [[(u + cdx, w + cdy) for u, w in geom.circle(rh, 96)], park_hole], "XY", zt - 2.0, zt, "brass_polished")
+        # the dial lies inside this top: a hole for it, scalloped like the dial plate's edge
+        mb.prism_holes([(xt, ky0), (xr, ky0), (xr, ky1), (xt, ky1)] + k0_rest[::-1], [[(u + cdx, w + cdy) for u, w in scalloped(rh, ctp)], park_hole], "XY", zt - 2.0, zt, "brass_polished")
     else:
         # the dial reaches past the top's left edge: one outline with a round bite out of it
         hy = math.sqrt(rh * rh - (cdx - xt) ** 2)
@@ -1287,7 +1463,14 @@ def build(p):
     # and round the knobs' part on its back and left sides (the owner): three ridges, from the
     # counter's section along the back and down the left end to the front
     ripple_frame(mb, [(xt, ky1), (cx0, ky1), (cx0, ky0)], False, 3, rf["ridge_width"], rf["ridge_height"], rf["samples"], rf["base"], "XY", kz1, "brass_polished")
-    ripple_frame(mb, [(xt, ky1), (xt, ky0), (xr, ky0), (xr, ky1)], False, 2, rf["thin_ridge_width"], rf["thin_ridge_height"], rf["samples"], rf["base"], "XY", zt, "brass_polished")
+    # and along its front, right behind the short front wall (TSD's DSC4411): three wider ridges,
+    # from the left frame's inner edge to the counter's section; the knobs then stand a little
+    # behind the middle of the framed area, as on the photo
+    ripple_frame(mb, [(cx0 + 3 * rf["ridge_width"], wy1), (xt, wy1)], False, 3, rf["front_ridge_width"], rf["ridge_height"], 4, rf["base"], "XY", kz1, "brass_polished")
+    # three ridges a side, as wide as the other frames' (counter_widths: left, front, right); it lies 0.25 above the top,
+    # so that it passes over knob 0's plate's edge, as on the photo
+    cw_ = rf["counter_widths"]
+    ripple_frame(mb, [(xt, ky1), (xt, ky0), (xr, ky0), (xr, ky1)], False, 3, max(cw_) / 3.0, rf["ridge_height"], 4, rf["base"], "XY", zt + 0.25, "brass_polished", widths=cw_)
     wz0 = cs["carriage_wall_z0"]
     mb.prism(geom.rect(cx0, pnl1, cx0 + 3.0, ky1), "XY", wz0, kz0, "brass_satin")       # left end
     mb.prism(geom.rect(xs - 3.0, pnl1, xr, ky1), "XY", zn, zn + 2.0, "brass_satin")       # underside of the right part
@@ -1322,10 +1505,7 @@ def build(p):
     # cut straight where it passes the top's left edge (xt), flush with the top's bite
     u_cut = xt - dx + 0.05
     rdp = ct["dial_plate_radius"]
-    dial = []
-    for i in range(192):
-        a = 2.0 * math.pi * i / 192
-        dial.append((max(rdp * math.cos(a), u_cut), rdp * math.sin(a)))
+    dial = [(max(u, u_cut), w) for u, w in scalloped(rdp, ct)]
     mb.prism_holes(dial, [geom.circle(sleeve_hole, 64)], "XY", dz - 2.0, dz, "brass_polished")
     mb.prism(geom.circle(r_in - 0.3, 64), "XY", dz, dz + ct["centre_z"][1], "brass_satin", smooth=True)
     # the centre: a turned steel tower of five rings with a small ball on top (photos of the

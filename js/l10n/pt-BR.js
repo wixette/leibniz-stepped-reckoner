@@ -274,7 +274,7 @@ export default {
   "part.longGear": "Engrenagem longa (fileira de acionamento)",
   "part.bearingBar": "Barra de mancais da fileira de acionamento",
   "part.leadNut": "Porca do parafuso",
-  "part.detentCatch": "Trava (segura o carro na sua posição; no original, levantada à mão antes de deslocá-lo)",
+  "part.detentCatch": "Trava (segura o carro na sua posição; puxada pelo gancho antes de cada deslocamento)",
   "part.slideShoe": "Patim do carro",
   "part.rearBearings": "Mancais traseiros dos eixos dos tambores",
   "part.beamFront": "Viga dianteira (o carro desliza sobre ela; entalhes para a sua trava)",

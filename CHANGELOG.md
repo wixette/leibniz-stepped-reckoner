@@ -2,6 +2,26 @@
 
 What changed in each release. Versions follow `package.json` and are tagged `vX.Y.Z` ([docs/development.md](docs/development.md), *Versions and releases*). The design decisions cited (U1, U2, …) are in [docs/ui-design.md](docs/ui-design.md).
 
+## 1.5.0
+
+Klaus Badur answered the questions of 1.4.0 and sent his remaining drawing sheet, a photo of the original's revolution counter and the protocol of a multiplication Leibniz's assistant R. C. Wagner made in 1706. This release follows them.
+
+**The machine**
+- The lead screw has the original's flat thread (Badur's sheet 4): 17.7 mm across, a groove 6.3 mm wide and 3 mm deep. Its nut is a brass cylinder, 22 × 48 mm, whose three guide pins ride in the groove.
+- The carriage's detent catch is Badur's: a bowed spring-steel strip along the carriage's lower front, screwed by its tab to the carriage's frame, with a gold cross-shaped base, a pin that drops into the pits of the front rail, and a gold hook. On the original it is released by hand before the lead screw is turned, and so it is here: before each shift the catch is pulled out by its hook, and after it springs back into the next pit.
+- The carriage is 19 mm deeper at the front (Badur's carriage frame): its front panel, the large gears and the Magna Rota with its crank stand further forward, and the carriage's left end comes down in front of the rail as a narrow side wall, as on his replica.
+- The revolution counter's top follows Badur's photo of the original: the counter about centred in three-ridge frames, a wider counter section, a scalloped plate under the outer numbers, the pin's rest clear of the numbers. A three-ridge frame behind the knobs' short front wall.
+- The feet are Badur's (sheet 4): a wider base and bead. The frame is 613 mm between its side walls (Badur's base frame).
+
+**The page**
+- The board under the machine is wider (its margin 33 mm on every side), so that it still reaches in front of the Magna Rota.
+- German: the electronic calculators that replaced the stepped drum are "elektronische Rechner", not "Taschenrechner" (Badur).
+
+**Development**
+- Wagner's multiplication of 1706, 12405897 × 96878532 = 1201865089503204, is a test, forward and backward, in both carry modes; the original's carry needs no idle turn along the way and one at the end.
+- New acceptance tests: the detent catch locks the carriage when held in and clears the rail when pulled.
+- The triangle budget is 320 k (300 k before).
+
 ## 1.4.0
 
 Klaus Badur, who measured the original and built his replica as it, looked at 1.3.0 and sent remarks on the frame and the carriage. This release builds them.

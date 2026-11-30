@@ -119,6 +119,66 @@ describe("Machine (16-digit register, 8-digit carriage)", () => {
     assert.ok(leftBehind < 6, `carries left behind the carriage in ${leftBehind} of 60 products`);
   });
 
+  it("Wagner's protocol of 1706: 12405897 × 96878532 = 1201865089503204, units first, a place per digit", () => {
+    // K. Badur sent the protocol (design/v1.5-notes.md, 2026-11-29); Wagner wrote the running
+    // total after every turn. The ripple carry gives every row exactly; the original's carry needs
+    // no idle turn along the way, and one at the end for the carry still waiting in digit 13.
+    const a = 12405897;
+    const P = 1201865089503204n;
+    for (const mode of /** @type {const} */ (["ripple", "simultaneous"])) {
+      const m = new Machine();
+      m.setMode(mode);
+      m.setNumber(a);
+      let total = 0n;
+      let rowsWaiting = 0;
+      String(96878532).split("").reverse().forEach((d, o) => {
+        m.setOffset(o);
+        for (let t = 0; t < Number(d); t++) {
+          assert.equal(m.turn(1), true, `${mode}: a turn refused`);
+          total += BigInt(a) * 10n ** BigInt(o);
+          assert.equal(BigInt(registerValue(m)), total, `${mode}: the register's value`);
+          if (BigInt(m.shownText()) !== total) rowsWaiting++;
+        }
+      });
+      if (mode === "ripple") {
+        assert.equal(rowsWaiting, 0);
+        assert.equal(BigInt(m.shownText()), P);
+      } else {
+        assert.equal(rowsWaiting, 14, "rows where a carry is still waiting");
+        assert.deepEqual(m.pending.map((p, k) => (p ? k : -1)).filter((k) => k >= 0), [13]);
+        m.setNumber(0);
+        m.turn(1);
+        assert.equal(BigInt(m.shownText()), P, "after one idle turn");
+      }
+    }
+  });
+
+  it("Wagner's protocol backward: the same turns subtracted bring 1201865089503204 back to 0, and dividing by 12405897 gives 96878532", () => {
+    // Badur computed the protocol "vorwärts und rückwärts" (forward and backward)
+    const a = 12405897;
+    for (const mode of /** @type {const} */ (["ripple", "simultaneous"])) {
+      const m = new Machine();
+      m.setMode(mode);
+      m.setResult(1201865089503204);
+      m.setNumber(a);
+      String(96878532).split("").reverse().forEach((d, o) => {
+        m.setOffset(o);
+        for (let t = 0; t < Number(d); t++) assert.equal(m.turn(-1), true, `${mode}: a turn refused`);
+      });
+      assert.equal(BigInt(registerValue(m)), 0n, `${mode}: the register's value`);
+      m.setNumber(0);
+      for (let t = 0; t < 2; t++) m.turn(-1);
+      m.setOffset(0);
+      for (let t = 0; t < 2; t++) m.turn(-1);
+      assert.equal(BigInt(m.shownText()), 0n, `${mode}: all borrows finished`);
+      const d = new Machine();
+      d.setMode(mode);
+      d.setResult(1201865089503204);
+      assert.equal(divide(d, a).join(""), "96878532", `${mode}: the quotient`);
+      assert.equal(BigInt(registerValue(d)), 0n);
+    }
+  });
+
   it("a carry above the carriage stays stored until the carriage is shifted over it", () => {
     const m = new Machine();
     m.setResult(999_999_999);

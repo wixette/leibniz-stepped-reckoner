@@ -32,4 +32,21 @@ describe("The lead screw and the nut's pin", () => {
     rig.set("frame.lead_screw", -m.machinePose().endCrank); // the screw turned the other way
     assert.equal(intersects(carriage, screw), true, "the pin is in the groove");
   });
+
+  it("the detent catch's pin sits in its pit: held in, it stops the carriage at once; pulled, it clears the rail", () => {
+    const m = new Machine();
+    const rig = new Rig(root, m2NodeNames(m.registerDigits, m.carriageDigits));
+    const catcher = /** @type {import("three").Object3D} */ (root.getObjectByName(gltfName("pm.carriage_catch")));
+    const frame = /** @type {import("three").Object3D} */ (root.getObjectByName(gltfName("frame.static")));
+    for (const o of [0, 3, 7]) {
+      m.setCarriagePos(o);
+      applyM2Pose(rig, root, m);
+      assert.equal(intersects(catcher, frame), false, `in its pit at place ${o}`);
+      m.setCarriagePos(o === 7 ? 6.98 : o + 0.02);
+      applyM2Pose(rig, root, m);
+      assert.equal(intersects(catcher, frame), false, `pulled, between places near ${o}`);
+      rig.set("pm.carriage_catch", 0); // held in
+      assert.equal(intersects(catcher, frame), true, `held in, it would hit the pit's side near ${o}`);
+    }
+  });
 });

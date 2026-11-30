@@ -274,7 +274,7 @@ export default {
   "part.longGear": "Engranaje largo (fila de transmisión)",
   "part.bearingBar": "Barra de cojinetes de la fila de transmisión",
   "part.leadNut": "Tuerca del tornillo",
-  "part.detentCatch": "Trinquete (mantiene el carro en su posición; en el original se levanta a mano antes de desplazarlo)",
+  "part.detentCatch": "Trinquete (mantiene el carro en su posición; se tira de su gancho antes de cada desplazamiento)",
   "part.slideShoe": "Patín del carro",
   "part.rearBearings": "Cojinetes traseros de los ejes de los tambores",
   "part.beamFront": "Viga delantera (el carro se desliza sobre ella; muescas para su trinquete)",
