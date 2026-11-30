@@ -770,8 +770,8 @@
         "v": {
           "teeth": 61,
           "y": [
-            -108.6,
-            -104.6
+            -127.6,
+            -123.6
           ],
           "lever_shafts": {
             "A": 6,
@@ -828,12 +828,12 @@
       },
       "carriage_front_panel_y": {
         "v": [
-          -112.0,
-          -109.0
+          -131.0,
+          -128.0
         ],
         "unit": "mm",
         "conf": "design",
-        "src": "hideable (cut-away); 116 mm in front of the carriage top's back edge, as in the top views (photo overlay 2026-10-18, design/m2-notes.md)"
+        "src": "1.5.0: 19 mm further forward (front face −131): Badur's sheet 9 puts the carriage frame's front plate 86 in front of the lead screw's axis, his plan view the carriage's front about 51 in front of the front rail, and the photos' 116-deep top from its back edge −140 ± 12 (design/v1.5-notes.md, 2026-11-30). Before: hideable (cut-away); 116 mm in front of the carriage top's back edge, as in the top views (photo overlay 2026-10-18, design/m2-notes.md)"
       },
       "carriage_front_panel_z": {
         "v": [
@@ -847,7 +847,7 @@
       "carriage_front_wall": {
         "v": {
           "x0_dx": 13.3,
-          "y1": -95.0,
+          "y1": -114.0,
           "top_z": 97.0,
           "thickness": 2.0
         },
@@ -1111,7 +1111,7 @@
             84.0
           ],
           "carriage_cover_y": [
-            -112.0,
+            -131.0,
             -24.0
           ],
           "carriage_wall_z0": 30.0
@@ -1396,16 +1396,16 @@
           ],
           "y": [
             [
-              -117.5,
-              -116.1
+              -136.5,
+              -135.1
             ],
             [
-              -115.85,
-              -115.1
+              -134.85,
+              -134.1
             ],
             [
-              -114.85,
-              -112.6
+              -133.85,
+              -131.6
             ]
           ],
           "materials": [
