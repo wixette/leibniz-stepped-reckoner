@@ -939,14 +939,14 @@
       },
       "frame_x": {
         "v": {
-          "inner_left": 28.5,
+          "inner_left": 31.5,
           "inner_right": 34.0,
           "side_wall": 10.0,
           "end_bar_left": 11.0
         },
         "unit": "mm",
         "conf": "doc",
-        "src": "Current (v1.3.0): end_bar_left places the lead screw's start; the right end bar is not built. NL183/465 p. 13, 47, 107-110 (610 between the side walls; register digit 15 is 28.5 from the crank-side wall, digit 0 is 34 from the other), p. 95, 99 (side walls 10 thick), p. 93 (lower frame 629: end bars 11 on the crank side, 8 on the other)",
+        "src": "Current (1.4.0+): 613 between the side walls, K. Badur's base frame (sheet 10, Pos. 1: 613 between its end plates), the 3 more than Lehmann's 610 at the left (inner_left 31.5, was 28.5): the carriage's detent catch, at its left end, then clears the left wall at the last place (2026-11-30). Current (v1.3.0): end_bar_left places the lead screw's start; the right end bar is not built. NL183/465 p. 13, 47, 107-110 (610 between the side walls; register digit 15 is 28.5 from the crank-side wall, digit 0 is 34 from the other), p. 95, 99 (side walls 10 thick), p. 93 (lower frame 629: end bars 11 on the crank side, 8 on the other)",
         "note": "The lower frame's plan view is drawn with the front at the top, so its right end bar (11) is on the crank side, the left in the front view."
       },
       "frame": {
@@ -1046,7 +1046,8 @@
               28.3
             ],
             "catch": {
-              "pin_dx": -3.75,
+              "drawing": "design/drawings/catch-pos75.svg",
+              "pin_dx": -2.9,
               "insert": {
                 "width": 11.0,
                 "depth": 4.0,
@@ -1058,35 +1059,15 @@
                 "mouth_fillet": 0.3
               },
               "strip": {
-                "gap": 3.0,
+                "gap": 3.9,
                 "thickness": 0.6,
                 "length": 120.0,
-                "height_free": 12.0,
-                "height_fixed": 15.0,
-                "bow": {
-                  "start": 8.0,
-                  "full": 38.0,
-                  "full_end": 75.0,
-                  "end": 88.0,
-                  "depth": 9.6
-                },
-                "screw_dx": 100.0
-              },
-              "cross": {
-                "width": 9.0,
-                "bar_width": 4.0,
-                "arm_height": 4.0,
-                "depth": 4.0
+                "pivot_dx": 90.0,
+                "top_clip": 26.2,
+                "screw_dx": 96.7
               },
               "pin": {
                 "radius": 1.0
-              },
-              "hook": {
-                "rod_radius": 1.25,
-                "z": 26.5,
-                "reach": 27.0,
-                "bend_radius": 7.0,
-                "end_left": 16.0
               },
               "pull": 1.6,
               "margin": 0.15
@@ -1103,7 +1084,7 @@
         },
         "unit": "mm",
         "conf": "design",
-        "src": "Current (1.4.0): the lower frame is K. Badur's base frame (his sheet Pos. 1, the original's as he built it; design/v1.4-notes.md, 2026-11-28, drawing design/drawings/base-frame-proposal.svg): three upright steel bars between the side walls, 25 high, placed under our carriage by the result windows: a, the front rail, with the 8 detent inserts (catch); b, the middle rail (6 thick, the owner: room in front of the drums at setting 0); c, the rear bar, between the two pentagon rows (Badur: the discs lie alternately in front of and behind it). The lead screw runs between a and b (lead_screw), through a round hole in a round lobe of each side wall, whose low front part rises to side_wall_low_z (25, the rails' height; under the bearing bar, 25.375, which passes over the right wall). The carriage rides on a and b (carriage_runners): a floor plate from the bearing bar back over a, a foot over b, each with a shoe at both ends (a pad on the rail, lips in front and behind), and an end bar at each end of the carriage joining them to the rear bearings' bar; the nut hangs from the floor plate on a bracket. History: until 1.3.0 Lehmann's frame (NL183/465 p. 94): a at y -97..-89.5 (19 high, in front of the lead screw), b behind the carriage (13.7 high), c 20 high; the carriage on four shoes on a and b; before that a base plate (frame_x), 629 long, and a floor plate The detent catch (carriage_runners.catch; K. Badur's sheet 7, Pos. 75 'Schlitteneinrastung', 2026-11-29, read with the owner's drawing of 2026-11-30 and the photo of his replica): an upright strip of spring steel 0.6 thick and 120 long, 12 high at its free end and 15 at its fixed end, its top level with the front rail's top, gap in front of the rail's face; it lies on that line at its free end and from bow.end on, where a screw through its end slot (screw_dx from the pin) fixes it on a lug from the floor plate, and bows forward bow.depth between (R10, R30, R10 on the drawing: bow.start, full, full_end, end); the bowed length is the spring. At its free end, just beyond the carriage's left end (pin_dx), a cross-shaped base riveted to its front (cross), the pin through it pointing back into its pit (a cone at its end, inside the pit's ball shape, margin clear), and the hook: a rod (rod_radius) rising from the base to just above the rail's top (z), forward reach, round bend_radius, ending end_left left of the pin (how the hook meets the base is not legible on the scan: a guess). It 'can only be released by hand, before the lead screw is turned': before each shift the hand pulls the hook forward, the pin pull mm out of its pit about the bow's end, and lets go after the shift (js/app/animator.js, js/scene/m2Pose.js). The pits are in the brass inserts of Badur's base frame, their shape from the photos (from above a half circle as wide as the slot, centred on the rail's face, its edges rounded by mouth_fillet; a ball's shape in depth). In 1.4.0 the catch followed the photo of Lehmann's replica and rode out of its pit by itself.",
+        "src": "Current (1.4.0): the lower frame is K. Badur's base frame (his sheet Pos. 1, the original's as he built it; design/v1.4-notes.md, 2026-11-28, drawing design/drawings/base-frame-proposal.svg): three upright steel bars between the side walls, 25 high, placed under our carriage by the result windows: a, the front rail, with the 8 detent inserts (catch); b, the middle rail (6 thick, the owner: room in front of the drums at setting 0); c, the rear bar, between the two pentagon rows (Badur: the discs lie alternately in front of and behind it). The lead screw runs between a and b (lead_screw), through a round hole in a round lobe of each side wall, whose low front part rises to side_wall_low_z (25, the rails' height; under the bearing bar, 25.375, which passes over the right wall). The carriage rides on a and b (carriage_runners): a floor plate from the bearing bar back over a, a foot over b, each with a shoe at both ends (a pad on the rail, lips in front and behind), and an end bar at each end of the carriage joining them to the rear bearings' bar; the nut hangs from the floor plate on a bracket. History: until 1.3.0 Lehmann's frame (NL183/465 p. 94): a at y -97..-89.5 (19 high, in front of the lead screw), b behind the carriage (13.7 high), c 20 high; the carriage on four shoes on a and b; before that a base plate (frame_x), 629 long, and a floor plate The detent catch (carriage_runners.catch; K. Badur's sheet 7, Pos. 75 'Schlitteneinrastung', read with the owner's drawing of 2026-11-30 and the photo of his replica; its shapes in the drawing design/drawings/catch-pos75.svg, scaled by the strip's 120): a strip of spring steel (thickness), upright, gap in front of the front rail's face, its front-view outline from the drawing (an arrow-shaped free end narrowed by the R8 cuts, its height falling from 20 to 15 toward the fixed end, a rounded end; its top clipped at top_clip under the floor plate, where the drawing's tab and slot would be; the slots and the small hole are not drawn), bent along the drawing's top view (straight at its free end, a bow, a flat part, back on the line from pivot_dx, a small curve at its end); a screw at screw_dx on a lug from the floor plate fixes it. At its free end, pin_dx from the carriage's left end, the cross-shaped base (a + over the strip's front, two rivets), the pin through it into its pit (a cone at its end, inside the pit's ball shape, margin clear), and the hook: a bar of upright rectangular section on top of the base, forward and round to the left (the drawing's top view and front view). It 'can only be released by hand, before the lead screw is turned': before each shift the hand pulls the hook, the pin pull mm out of its pit about pivot_dx, and lets go after the shift (js/app/animator.js, js/scene/m2Pose.js). The pits are in the brass inserts of Badur's base frame, their shape from the photos (from above a half circle as wide as the slot, centred on the rail's face, its edges rounded by mouth_fillet; a ball's shape in depth). In 1.4.0 the catch followed the photo of Lehmann's replica and rode out of its pit by itself.",
         "conf": "design",
         "src": "Current (1.4.0): the lower frame is K. Badur's base frame (his sheet Pos. 1, the original's as he built it; design/v1.4-notes.md, 2026-11-28, drawing design/drawings/base-frame-proposal.svg): three upright steel bars between the side walls, 25 high, placed under our carriage by the result windows: a, the front rail, with the 8 detent inserts (catch); b, the middle rail (6 thick, the owner: room in front of the drums at setting 0); c, the rear bar, between the two pentagon rows (Badur: the discs lie alternately in front of and behind it). The lead screw runs between a and b (lead_screw), through a round hole in a round lobe of each side wall, whose low front part rises to side_wall_low_z (25, the rails' height; under the bearing bar, 25.375, which passes over the right wall). The carriage rides on a and b (carriage_runners): a floor plate from the bearing bar back over a, a foot over b, each with a shoe at both ends (a pad on the rail, lips in front and behind), and an end bar at each end of the carriage joining them to the rear bearings' bar; the nut hangs from the floor plate on a bracket. History: until 1.3.0 Lehmann's frame (NL183/465 p. 94): a at y -97..-89.5 (19 high, in front of the lead screw), b behind the carriage (13.7 high), c 20 high; the carriage on four shoes on a and b; before that a base plate (frame_x), 629 long, and a floor plate."
       },

@@ -17,11 +17,11 @@ describe("The carriage's detent catch, pulled out by hand before a shift (K. Bad
     assert.equal(catchLift(m), 0);
   });
 
-  it("is pulled forward by pull mm at its pin, about the end of its strip's bow", () => {
+  it("is pulled forward by pull mm at its pin, about where its strip is fixed", () => {
     const m = new Machine();
     m.catchLift = 1;
     const a = (catchAngle(m) * Math.PI) / 180;
-    assert.ok(Math.abs(CATCH.strip.bow.end * Math.sin(a) - CATCH.pull) < 1e-9);
+    assert.ok(Math.abs(CATCH.strip.pivot_dx * Math.sin(a) - CATCH.pull) < 1e-9);
     assert.ok(CATCH.pull > CATCH.pin.radius, "the pin's rounded end comes clear of the pit");
   });
 

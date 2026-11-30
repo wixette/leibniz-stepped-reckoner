@@ -65,12 +65,12 @@ export function catchLift(m) {
 
 /**
  * The catch's turn about the end of its strip's bow, where it is fixed (deg): the pin,
- * strip.bow.end from it, comes forward by pull mm.
+ * strip.pivot_dx from it, comes forward by pull mm.
  * @param {Machine} m
  * @returns {number}
  */
 export function catchAngle(m) {
-  return THREE.MathUtils.radToDeg(Math.asin((CATCH.pull * catchLift(m)) / CATCH.strip.bow.end));
+  return THREE.MathUtils.radToDeg(Math.asin((CATCH.pull * catchLift(m)) / CATCH.strip.pivot_dx));
 }
 
 /**
@@ -103,7 +103,7 @@ export function m2NodeValues(m) {
     "pm.counter_k": (2 / 3) * p.counterRing,
     "pm.counter_l": p.counterRing,
     "pm.counter_n": ring,
-    // the hand pulls the catch's free end forward about the end of its strip's bow
+    // the hand pulls the catch's free end forward about where its strip is fixed
     "pm.carriage_catch": catchAngle(m),
   };
   p.register.forEach((r, k) => {

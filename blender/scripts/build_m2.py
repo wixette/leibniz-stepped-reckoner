@@ -44,7 +44,7 @@ DEFAULT_OUT = os.path.join(params.MACHINE_DIR, "assets", "m2-full-machine.glb")
 
 
 
-def lead_screw_with_groove(mb, length, r, w, d, lead, mat, per_turn=14, x0=0.0):
+def lead_screw_with_groove(mb, length, r, w, d, lead, mat, per_turn=13, x0=0.0):
     """A screw along x from 0 to length, radius r, with one helical groove w wide (along x) and
     d deep, lead per turn: four helical surfaces (the land, the groove's bottom and its two
     walls) and the two end faces. The groove's middle passes x = x0 at angle 0 (angles from +y
@@ -154,6 +154,43 @@ def upright_strip(mb, path, z_top, heights, t, mat):
         j = 1 if i == 0 else n - 2
         out = (path[i][0] - path[j][0], path[i][1] - path[j][1], 0.0)
         _quad_out(mb, [F(i, zb), F(i, z_top), B(i, z_top), B(i, zb)], out, mi)
+
+
+def loop_span(loop, x):
+    """The lowest and highest y where the vertical line at x crosses the closed loop (or None)."""
+    ys = []
+    n = len(loop)
+    for i in range(n):
+        (x0, y0), (x1, y1) = loop[i], loop[(i + 1) % n]
+        if (x0 - x) * (x1 - x) <= 0 and x0 != x1:
+            ys.append(y0 + (y1 - y0) * (x - x0) / (x1 - x0))
+    return (min(ys), max(ys)) if ys else None
+
+
+def bent_band(mb, front, tops, bots, t, mat):
+    """An upright band, its front face along `front` [(x, y), ...] in plan, thickness t behind it
+    (toward +y, square to the path), from bots[i] up to tops[i] at each point."""
+    mi = mb._mat(mat)
+    n = len(front)
+    back = []
+    for i, (x, y) in enumerate(front):
+        x0, y0 = front[max(i - 1, 0)]
+        x1, y1 = front[min(i + 1, n - 1)]
+        L = math.hypot(x1 - x0, y1 - y0)
+        nx, ny = -(y1 - y0) / L, (x1 - x0) / L
+        if ny < 0:
+            nx, ny = -nx, -ny
+        back.append((x + nx * t, y + ny * t))
+    F = lambda i, z: (front[i][0], front[i][1], z)
+    B = lambda i, z: (back[i][0], back[i][1], z)
+    for i in range(n - 1):
+        out = (front[i][0] - back[i][0], front[i][1] - back[i][1], 0.0)
+        _quad_out(mb, [F(i, bots[i]), F(i + 1, bots[i + 1]), F(i + 1, tops[i + 1]), F(i, tops[i])], out, mi)
+        _quad_out(mb, [B(i, bots[i]), B(i + 1, bots[i + 1]), B(i + 1, tops[i + 1]), B(i, tops[i])], (-out[0], -out[1], 0.0), mi)
+        _quad_out(mb, [F(i, tops[i]), F(i + 1, tops[i + 1]), B(i + 1, tops[i + 1]), B(i, tops[i])], (0.0, 0.0, 1.0), mi)
+        _quad_out(mb, [F(i, bots[i]), F(i + 1, bots[i + 1]), B(i + 1, bots[i + 1]), B(i, bots[i])], (0.0, 0.0, -1.0), mi)
+    for i, j in ((0, 1), (n - 1, n - 2)):
+        _quad_out(mb, [F(i, bots[i]), F(i, tops[i]), B(i, tops[i]), B(i, bots[i])], (front[i][0] - front[j][0], front[i][1] - front[j][1], 0.0), mi)
 
 
 def pit_half_width(s_, r, e):
@@ -799,21 +836,46 @@ def build(p):
     for ex0_ in (ci0, ci1 - ew_):
         mb.prism(geom.rect(ex0_, fy0_, ex0_ + ew_, ry1_), "XY", ez0_, ez1_, "brass_satin")
         mb.prism(geom.rect(ex0_, ry0_, ex0_ + ew_, ry1_), "XY", rz0_, ez0_ + 0.01, "brass_satin")
-    # the detent catch's strip (K. Badur's sheet 7, Pos. 75): its fixed part, from the bow's end
-    # on, on the line gap in front of the rail's face, held by a screw through its end slot on a
-    # lug from the floor plate
+    # the detent catch (K. Badur's sheet 7, Pos. 75, as the owner reads it): its shapes from the
+    # drawing design/drawings/catch-pos75.svg, scaled by the strip's length; front view x along the
+    # machine and y down from the rail's top, top view y forward from the line the strip lies on
+    from lib.svgplate import shape_loops as _cl_loops, _area as _cl_area
+    cdwg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", cat_["drawing"])
     st_ = cat_["strip"]
-    s_t, bw_ = st_["thickness"], st_["bow"]
+    s_t = st_["thickness"]
     rail_top = lfa["z"][1]
-    sy0 = lfa["y"][0] - st_["gap"] - s_t                # the strip's front face on the line
-    h_at = lambda d: st_["height_free"] + (st_["height_fixed"] - st_["height_free"]) * d / st_["length"]
-    pvx, pvy = catch_x + bw_["end"], sy0 + s_t / 2.0     # the free part turns about the bow's end
+    big = lambda sid, k=1.0, tol=0.05: max(_cl_loops(cdwg, sid, k, tol), key=lambda lp: abs(_cl_area(lp)))
+    sf0 = big("StripFront")
+    ks_ = st_["length"] / (max(q[0] for q in sf0) - min(q[0] for q in sf0))       # mm per unit
+    sf = big("StripFront", ks_)
+    stop = big("StripTop", ks_)
+    pin_top = big("PinTop", ks_)
+    pxu = (min(q[0] for q in pin_top) + max(q[0] for q in pin_top)) / 2.0         # the pin, in units
+    ytop_u = loop_span(stop, pxu)[0]                                             # the line, at the pin
+    yrail_u = min(q[1] for q in big("RailFront", ks_))                           # the rail's top
+    sy1 = lfa["y"][0] - st_["gap"]                     # the strip's back face on the line
+    mmx = lambda u: catch_x + (u - pxu) * ks_          # drawing x -> machine x
+    def strip_at(d):
+        """The strip at d mm from the pin: its front face's y (bent along the top view), top, bottom."""
+        u = pxu + d / ks_
+        up = min(max(u, min(q[0] for q in stop) + 0.01), max(q[0] for q in stop) - 0.01)   # within the top view's ends
+        fwd = (loop_span(stop, up)[0] - ytop_u) * ks_
+        y0, y1 = loop_span(sf, u)
+        return sy1 - s_t - fwd, min(rail_top - (y0 - yrail_u) * ks_, st_["top_clip"]), max(rail_top - (y1 - yrail_u) * ks_, 0.3)
+    xs_u = [q[0] for q in sf]
+    d_lo, d_hi = (min(xs_u) - pxu) * ks_ + 0.02, (max(xs_u) - pxu) * ks_ - 0.02
+    piv = st_["pivot_dx"]
+    pvx = catch_x + piv
+    pvy = sy1 - s_t / 2.0
+    # its fixed part, from pivot_dx on, and the screw that holds it on a lug from the floor plate
     z_strip = len(mb.verts)
-    fx = [bw_["end"] + 0.2, st_["length"]]
-    upright_strip(mb, [(catch_x + d, sy0) for d in fx], rail_top, [h_at(d) for d in fx], s_t, "steel_dark")
+    fixed_d = [piv + 0.2] + [piv + 4.0 * k for k in range(1, 4)] + [d_hi - 2.5, d_hi - 1.0, d_hi]
+    rows = [strip_at(d) for d in fixed_d]
+    bent_band(mb, [(catch_x + d, r[0]) for d, r in zip(fixed_d, rows)], [r[1] for r in rows], [r[2] for r in rows], s_t, "steel_dark")
     sx_ = catch_x + st_["screw_dx"]
-    mb.prism([(sx_ + u, rail_top - 4.0 + w) for u, w in geom.circle(1.4, 10)], "XZ", sy0 - 0.6, sy0 + 0.01, "steel_dark", smooth=True)
-    mb.prism(geom.rect(sx_ - 3.0, sy0 + s_t - 0.01, sx_ + 3.0, lfa["y"][0] - 0.3), "XY", rail_top - 8.0, fz0_ + 0.01, "brass_satin")
+    syf = strip_at(st_["screw_dx"])[0]
+    mb.prism([(sx_ + u, rail_top - 3.0 + w) for u, w in geom.circle(1.4, 10)], "XZ", syf - 0.6, syf + 0.01, "steel_dark", smooth=True)
+    mb.prism(geom.rect(sx_ - 3.0, syf + s_t - 0.01, sx_ + 3.0, lfa["y"][0] - 0.3), "XY", rail_top - 7.0, fz0_ + 0.01, "brass_satin")
     czones.append(bl.zone(mb, z_strip, "part.detentCatch"))
     # the nut (K. Badur's sheet 4, Pos. 49): a brass cylinder round the lead screw, with a collar
     # at its left end, and three guide pins pressed in from outside, 120 deg apart, each riding
@@ -861,58 +923,47 @@ def build(p):
     bl.set_motion(carriage, "translate", (1, 0, 0), "Carriage (pars mobilis)", "Schlitten (pars mobilis)", unit="mm")
     bl.parent(carriage, root)
 
-    # the detent catch's free part (K. Badur's sheet 7, Pos. 75, read with the owner's drawing;
-    # it can only be released by hand, before the lead screw is turned): the strip from its free
-    # end to the bow's end, bowed forward between; at its free end the cross-shaped base riveted
-    # to its front, the pin through it pointing back into its pit (a cone at its end, inside the
-    # pit's ball shape), and the hook, a rod rising from the base, forward, round to the left (how
-    # it meets the base is a guess). The animator pulls it forward about the bow's end before a
-    # shift and lets go after (js/scene/m2Pose.js catchAngle). Built in its node's frame, the
-    # origin at the bow's end.
+    # the detent catch's free part (it can only be released by hand, before the lead screw is
+    # turned): the strip from its free end to pivot_dx, bent along the drawing's top view; at its
+    # free end the cross-shaped base riveted to its front, the pin through it into its pit (a cone
+    # at its end, inside the pit's ball shape), and the hook on top of the base, a bar of upright
+    # rectangular section, forward and round to the left. The animator pulls it forward about
+    # pivot_dx before a shift and lets go after (js/scene/m2Pose.js catchAngle). Built in its
+    # node's frame, the origin at the pivot.
     mb = MeshBuilder()
-
-    def bow_y(d):
-        """How far forward of the line the strip lies, d from the pin (R10, R30, R10)."""
-        a0, a1, a2, a3, dp = bw_["start"], bw_["full"], bw_["full_end"], bw_["end"], bw_["depth"]
-        if d <= a0 or d >= a3:
-            return 0.0
-        if d < a1:
-            return dp * (1 - math.cos(math.pi * (d - a0) / (a1 - a0))) / 2.0
-        if d <= a2:
-            return dp
-        return dp * (1 + math.cos(math.pi * (d - a2) / (a3 - a2))) / 2.0
-    cr = cat_["cross"]
-    d0 = -cr["width"] / 2.0                            # the strip's free end, under the base
-    ds = [d0, 0.0, bw_["start"]] + [bw_["start"] + (bw_["full"] - bw_["start"]) * k / 6 for k in range(1, 7)] + \
-         [bw_["full_end"] + (bw_["end"] - bw_["full_end"]) * k / 4 for k in range(1, 5)]
-    ox = -bw_["end"]                                   # the pin, from the bow's end
-    upright_strip(mb, [(ox + d, sy0 - bow_y(d) - pvy) for d in ds], rail_top, [h_at(max(d, 0.0)) for d in ds], s_t, "steel_dark")
-    # the cross-shaped base on the strip's front at the free end: an upright bar over the strip's
-    # height and an arm across it at the pin, with two rivets
-    pit_c = rail_top - cat_["pit"]["z_depth"] + cat_["pit"]["width"] / 2.0   # the pit's ball centre height
-    yb1, yb0 = sy0 - pvy + 0.01, sy0 - pvy - cr["depth"]
-    zb_lo = rail_top - h_at(0.0)
-    mb.prism(geom.rect(ox - cr["bar_width"] / 2.0, yb0, ox + cr["bar_width"] / 2.0, yb1), "XY", zb_lo, rail_top, "steel_dark")
-    mb.prism(geom.rect(ox - cr["width"] / 2.0, yb0 + 0.6, ox + cr["width"] / 2.0, yb1), "XY", pit_c - cr["arm_height"] / 2.0, pit_c + cr["arm_height"] / 2.0, "steel_dark")
-    for zr in (zb_lo + 2.0, pit_c - cr["arm_height"] / 2.0 - 2.2):
-        mb.prism([(ox + u, zr + w) for u, w in geom.circle(1.0, 8)], "XZ", yb0 - 0.4, yb0 + 0.01, "steel_dark", smooth=True)
-    # the pin: through the base and the strip to the rail's face, its end a cone (about 90 deg)
+    free_d = [d_lo + (-5.0 - d_lo) * k / 6 for k in range(7)] + [-4.0, -2.5, -1.0, 0.5, 2.5, 4.5] + \
+             [6.0 + 3.6 * k for k in range(1, 11)] + [55.0, 70.0, 82.0, 85.0, 87.5, piv]
+    rows = [strip_at(d) for d in free_d]
+    bent_band(mb, [(catch_x + d - pvx, r[0] - pvy) for d, r in zip(free_d, rows)], [r[1] for r in rows], [r[2] for r in rows], s_t, "steel_dark")
+    ox = catch_x - pvx                                  # the pin, in the node's frame
+    sy0p = sy1 - s_t - pvy                              # the strip's front face at the pin
+    zf = lambda yu: rail_top - (yu - yrail_u) * ks_     # front view y -> height
+    # the cross-shaped base: the drawing's front-view +, as deep as its top view shows it
+    ct_ = big("CrossTop", ks_)
+    cdep = (max(q[1] for q in ct_) - min(q[1] for q in ct_)) * ks_
+    cf_ = big("CrossFront", ks_)
+    mb.prism([(mmx(u) - pvx, max(zf(v), 0.3)) for u, v in cf_], "XZ", sy0p - cdep, sy0p + 0.01, "steel_dark")
+    for rid in ("CrossRivetTop", "CrossRivetBottom"):
+        rv = big(rid, ks_, 0.15)
+        mb.prism([(mmx(u) - pvx, zf(v)) for u, v in rv], "XZ", sy0p - cdep - 0.4, sy0p - cdep + 0.01, "steel_dark", smooth=True)
+    # the pin: from inside the base, through the strip, to the rail's face, its end a cone
     pr_ = cat_["pin"]["radius"]
+    pit_c = rail_top - cat_["pit"]["z_depth"] + cat_["pit"]["width"] / 2.0   # the pit's ball centre height
     face = lfa["y"][0] - pvy
-    mb.prism([(ox + u, pit_c + w) for u, w in geom.circle(pr_, 12)], "XZ", yb0 - 0.3, face + 0.1, "steel_dark", smooth=True)
+    mb.prism([(ox + u, pit_c + w) for u, w in geom.circle(pr_, 12)], "XZ", sy0p - cdep / 2.0, face + 0.1, "steel_dark", smooth=True)
     n0 = len(mb.verts)
     lathe(mb, [(0.0, 0.1), (pr_, 0.1), (0.12, 0.1 + (pr_ - 0.12)), (0.0, 0.1 + pr_)], "steel_dark", (0.0, 0.0, 0.0), 12)
     mb.verts[n0:] = [(ox + vx, face + vz, pit_c - vy) for vx, vy, vz in mb.verts[n0:]]
-    # the hook: a rod up from the base's bar to just above the rail's top, forward, round to the left
-    hk_ = cat_["hook"]
-    rr, hz, Rb = hk_["rod_radius"], hk_["z"], hk_["bend_radius"]   # (not R: the register digits)
-    hy0 = yb0 + rr                                     # the rod starts in the base's front
-    yfront = sy0 - pvy - hk_["reach"]
-    path = [(ox, hy0, rail_top - 1.5), (ox, hy0, hz - rr), (ox, hy0 - rr, hz)]
-    path += [(ox, yfront + Rb, hz)]
-    path += [(ox - Rb + Rb * math.cos(math.radians(a)), yfront + Rb - Rb * math.sin(math.radians(a)), hz) for a in range(15, 91, 15)]
-    path += [(ox - hk_["end_left"], yfront, hz)]
-    tube(mb, path, rr, "steel_dark", 8)
+    # the hook: the drawing's top-view outline at the front view's height, on a stem on the base
+    hf_ = big("HookFront", ks_)
+    hz1 = zf(min(q[1] for q in hf_))                    # its top
+    hook_top = big("HookTop", ks_, 0.12)
+    hz0 = zf(loop_span(hf_, min(q[0] for q in hf_) + 1.0 / ks_)[1])   # its bottom, at its left end
+    ymm = lambda v: sy1 - (v - ytop_u) * ks_ - pvy
+    mb.prism_holes([(mmx(u) - pvx, ymm(v)) for u, v in hook_top], [], "XY", hz0, hz1, "steel_dark")
+    stem_x = [mmx(u) - pvx for u, v in hf_ if zf(v) < hz0 - 0.1]
+    if stem_x:
+        mb.prism(geom.rect(min(stem_x), sy0p - cdep + 0.3, max(stem_x), sy0p - 0.3), "XY", rail_top - 0.01, hz0 + 0.01, "steel_dark")
     catch = mb.build("pm.carriage_catch", col, (pvx, pvy, 0.0))
     bl.set_motion(catch, "rotate", (0, 0, 1), "Carriage detent catch (pulled out of its pit by hand before a shift)", "Schlittenrastung (vor dem Verschieben von Hand ausgerastet)")
     bl.parent(catch, carriage)
