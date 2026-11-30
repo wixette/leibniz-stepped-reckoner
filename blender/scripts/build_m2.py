@@ -44,7 +44,7 @@ DEFAULT_OUT = os.path.join(params.MACHINE_DIR, "assets", "m2-full-machine.glb")
 
 
 
-def lead_screw_with_groove(mb, length, r, w, d, lead, mat, per_turn=15, x0=0.0):
+def lead_screw_with_groove(mb, length, r, w, d, lead, mat, per_turn=14, x0=0.0):
     """A screw along x from 0 to length, radius r, with one helical groove w wide (along x) and
     d deep, lead per turn: four helical surfaces (the land, the groove's bottom and its two
     walls) and the two end faces. The groove's middle passes x = x0 at angle 0 (angles from +y
@@ -81,6 +81,79 @@ def lead_screw_with_groove(mb, length, r, w, d, lead, mat, per_turn=15, x0=0.0):
     ring = [(r * math.cos(2 * math.pi * k / 24), r * math.sin(2 * math.pi * k / 24)) for k in range(24)]
     mb.polygon([(0.0, y, z) for y, z in ring], (-1, 0, 0), mat)
     mb.polygon([(length, y, z) for y, z in ring], (1, 0, 0), mat)
+
+
+def _quad_out(mb, q, out, mi, smooth=False):
+    """Add a quad facing `out` (its winding set from it)."""
+    ab = [q[1][k] - q[0][k] for k in range(3)]
+    ac = [q[2][k] - q[0][k] for k in range(3)]
+    nrm = (ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0])
+    if nrm[0] * out[0] + nrm[1] * out[1] + nrm[2] * out[2] < 0:
+        q = q[::-1]
+    base = len(mb.verts)
+    mb.verts.extend(q)
+    mb._add([base, base + 1, base + 2, base + 3], mi, smooth)
+
+
+def tube(mb, pts, r, mat, n=10):
+    """A round rod of radius r along the polyline pts (3D), closed at both ends."""
+    mi = mb._mat(mat)
+
+    def norm(v):
+        L = math.sqrt(sum(c * c for c in v))
+        return [c / L for c in v]
+
+    def cross(a, b):
+        return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+    rings = []
+    for i, p0 in enumerate(pts):
+        t = norm([pts[min(i + 1, len(pts) - 1)][k] - pts[max(i - 1, 0)][k] for k in range(3)])
+        ref = [0.0, 0.0, 1.0] if abs(t[2]) < 0.9 else [1.0, 0.0, 0.0]
+        u = norm(cross(t, ref))
+        w = cross(t, u)
+        rings.append([[p0[k] + r * (math.cos(2 * math.pi * j / n) * u[k] + math.sin(2 * math.pi * j / n) * w[k]) for k in range(3)] for j in range(n)])
+    for i in range(len(pts) - 1):
+        for j in range(n):
+            a, b = rings[i][j], rings[i][(j + 1) % n]
+            c, d = rings[i + 1][(j + 1) % n], rings[i + 1][j]
+            mid = [(pts[i][k] + pts[i + 1][k]) / 2.0 for k in range(3)]
+            fc = [(a[k] + b[k] + c[k] + d[k]) / 4.0 for k in range(3)]
+            _quad_out(mb, [tuple(a), tuple(b), tuple(c), tuple(d)], [fc[k] - mid[k] for k in range(3)], mi, True)
+    for i, sgn in ((0, -1), (len(pts) - 1, 1)):
+        t = norm([pts[min(i + 1, len(pts) - 1)][k] - pts[max(i - 1, 0)][k] for k in range(3)])
+        mb.polygon([tuple(v) for v in rings[i]], tuple(c * sgn for c in t), mat)
+
+
+def upright_strip(mb, path, z_top, heights, t, mat):
+    """A thin upright strip: its front face along path [(x, y), ...] (in plan), thickness t behind
+    it (toward +y, square to the path), from z_top down by heights[i] at each point."""
+    mi = mb._mat(mat)
+    n = len(path)
+    back = []
+    for i, (x, y) in enumerate(path):
+        x0, y0 = path[max(i - 1, 0)]
+        x1, y1 = path[min(i + 1, n - 1)]
+        dx, dy = x1 - x0, y1 - y0
+        L = math.hypot(dx, dy)
+        nx, ny = -dy / L, dx / L                    # left of the path's direction
+        if ny < 0:
+            nx, ny = -nx, -ny                       # toward +y (the back)
+        back.append((x + nx * t, y + ny * t))
+    F = lambda i, z: (path[i][0], path[i][1], z)
+    B = lambda i, z: (back[i][0], back[i][1], z)
+    for i in range(n - 1):
+        zb0, zb1 = z_top - heights[i], z_top - heights[i + 1]
+        cy = (path[i][1] + back[i][1]) / 2.0
+        _quad_out(mb, [F(i, zb0), F(i + 1, zb1), F(i + 1, z_top), F(i, z_top)], (path[i][0] - back[i][0], path[i][1] - back[i][1], 0.0), mi)
+        _quad_out(mb, [B(i, zb0), B(i + 1, zb1), B(i + 1, z_top), B(i, z_top)], (back[i][0] - path[i][0], back[i][1] - path[i][1], 0.0), mi)
+        _quad_out(mb, [F(i, z_top), F(i + 1, z_top), B(i + 1, z_top), B(i, z_top)], (0.0, 0.0, 1.0), mi)
+        _quad_out(mb, [F(i, zb0), F(i + 1, zb1), B(i + 1, zb1), B(i, zb0)], (0.0, 0.0, -1.0), mi)
+    for i, sgn in ((0, -1), (n - 1, 1)):
+        zb = z_top - heights[i]
+        j = 1 if i == 0 else n - 2
+        out = (path[i][0] - path[j][0], path[i][1] - path[j][1], 0.0)
+        _quad_out(mb, [F(i, zb), F(i, z_top), B(i, z_top), B(i, zb)], out, mi)
 
 
 def pit_half_width(s_, r, e):
@@ -726,24 +799,21 @@ def build(p):
     for ex0_ in (ci0, ci1 - ew_):
         mb.prism(geom.rect(ex0_, fy0_, ex0_ + ew_, ry1_), "XY", ez0_, ez1_, "brass_satin")
         mb.prism(geom.rect(ex0_, ry0_, ex0_ + ew_, ry1_), "XY", rz0_, ez0_ + 0.01, "brass_satin")
-    # the detent catch's strip (K. Badur's sheet 7, Pos. 75): its fixed part, riveted under the
-    # carriage's front edge, from its first rivet (where it bends, the moving node's pivot) on;
-    # it stands upright gap in front of the front rail's face
+    # the detent catch's strip (K. Badur's sheet 7, Pos. 75): its fixed part, from the bow's end
+    # on, on the line gap in front of the rail's face, held by a screw through its end slot on a
+    # lug from the floor plate
     st_ = cat_["strip"]
-    s_t = st_["thickness"]
-    sy1 = lfa["y"][0] - st_["gap"]                     # the strip's back face
-    sy0 = sy1 - s_t
-    pvx = catch_x + st_["rivets_dx"][0]
-    pvy = (sy0 + sy1) / 2.0
+    s_t, bw_ = st_["thickness"], st_["bow"]
+    rail_top = lfa["z"][1]
+    sy0 = lfa["y"][0] - st_["gap"] - s_t                # the strip's front face on the line
+    h_at = lambda d: st_["height_free"] + (st_["height_fixed"] - st_["height_free"]) * d / st_["length"]
+    pvx, pvy = catch_x + bw_["end"], sy0 + s_t / 2.0     # the free part turns about the bow's end
     z_strip = len(mb.verts)
-    mb.prism(geom.rect(pvx, st_["z"][0], catch_x + st_["length"], st_["z"][1]), "XZ", sy0, sy1, "steel_dark")
-    for rx in st_["rivets_dx"]:
-        cxr = catch_x + rx + (1.8 if rx == st_["rivets_dx"][0] else 0.0)   # the first just past the bend
-        mb.prism([(cxr + u, st_["z"][1] - 2.2 + w) for u, w in geom.circle(1.2, 10)], "XZ", sy0 - 0.5, sy1 + 0.01, "steel_dark", smooth=True)
-    # a lug from the floor plate down the strip's back at each rivet
-    for rx in st_["rivets_dx"]:
-        lx0 = catch_x + rx + (0.3 if rx == st_["rivets_dx"][0] else -2.0)
-        mb.prism(geom.rect(lx0, sy1 - 0.01, lx0 + 4.0, lfa["y"][0] - 0.3), "XY", st_["z"][1] - 4.4, fz0_ + 0.01, "brass_satin")
+    fx = [bw_["end"] + 0.2, st_["length"]]
+    upright_strip(mb, [(catch_x + d, sy0) for d in fx], rail_top, [h_at(d) for d in fx], s_t, "steel_dark")
+    sx_ = catch_x + st_["screw_dx"]
+    mb.prism([(sx_ + u, rail_top - 4.0 + w) for u, w in geom.circle(1.4, 10)], "XZ", sy0 - 0.6, sy0 + 0.01, "steel_dark", smooth=True)
+    mb.prism(geom.rect(sx_ - 3.0, sy0 + s_t - 0.01, sx_ + 3.0, lfa["y"][0] - 0.3), "XY", rail_top - 8.0, fz0_ + 0.01, "brass_satin")
     czones.append(bl.zone(mb, z_strip, "part.detentCatch"))
     # the nut (K. Badur's sheet 4, Pos. 49): a brass cylinder round the lead screw, with a collar
     # at its left end, and three guide pins pressed in from outside, 120 deg apart, each riding
@@ -791,39 +861,60 @@ def build(p):
     bl.set_motion(carriage, "translate", (1, 0, 0), "Carriage (pars mobilis)", "Schlitten (pars mobilis)", unit="mm")
     bl.parent(carriage, root)
 
-    # the detent catch's free part (K. Badur's sheet 7, Pos. 75; it can only be released by hand,
-    # before the lead screw is turned): the strip from its first rivet to its free end, just
-    # beyond the carriage's left end; there the pin, pointing back into its pit, its end rounded
-    # (it sits in the pit's ball shape), and the hook bent forward to pull it by, with a lip
-    # turned left. The animator pulls it forward about the rivet before a shift and lets go after
-    # (js/scene/m2Pose.js catchAngle). Built in its node's frame, the origin at the rivet.
+    # the detent catch's free part (K. Badur's sheet 7, Pos. 75, read with the owner's drawing;
+    # it can only be released by hand, before the lead screw is turned): the strip from its free
+    # end to the bow's end, bowed forward between; at its free end the cross-shaped base riveted
+    # to its front, the pin through it pointing back into its pit (a cone at its end, inside the
+    # pit's ball shape), and the hook, a rod rising from the base, forward, round to the left (how
+    # it meets the base is a guess). The animator pulls it forward about the bow's end before a
+    # shift and lets go after (js/scene/m2Pose.js catchAngle). Built in its node's frame, the
+    # origin at the bow's end.
     mb = MeshBuilder()
-    fz0s, fz1s = st_["free_z"]
-    xe = -st_["rivets_dx"][0]                          # the pin, from the rivet
-    hk_ = cat_["hook"]
-    xh = xe + hk_["x_from_pin"]                        # the hook, at the strip's free end
-    ys0, ys1 = sy0 - pvy, sy1 - pvy
-    mb.prism(geom.rect(xh, fz0s, -0.2, fz1s), "XZ", ys0, ys1, "steel_dark")   # 0.2 short of the fixed part
-    # the pin: a cylinder from the strip back to the rail's face, its end a rounded cap in the pit
-    pn_ = cat_["pin"]
-    pr_ = pn_["radius"]
-    pit_c = lfa["z"][1] - cat_["pit"]["z_depth"] + cat_["pit"]["width"] / 2.0   # the pit's ball centre height
+
+    def bow_y(d):
+        """How far forward of the line the strip lies, d from the pin (R10, R30, R10)."""
+        a0, a1, a2, a3, dp = bw_["start"], bw_["full"], bw_["full_end"], bw_["end"], bw_["depth"]
+        if d <= a0 or d >= a3:
+            return 0.0
+        if d < a1:
+            return dp * (1 - math.cos(math.pi * (d - a0) / (a1 - a0))) / 2.0
+        if d <= a2:
+            return dp
+        return dp * (1 + math.cos(math.pi * (d - a2) / (a3 - a2))) / 2.0
+    cr = cat_["cross"]
+    d0 = -cr["width"] / 2.0                            # the strip's free end, under the base
+    ds = [d0, 0.0, bw_["start"]] + [bw_["start"] + (bw_["full"] - bw_["start"]) * k / 6 for k in range(1, 7)] + \
+         [bw_["full_end"] + (bw_["end"] - bw_["full_end"]) * k / 4 for k in range(1, 5)]
+    ox = -bw_["end"]                                   # the pin, from the bow's end
+    upright_strip(mb, [(ox + d, sy0 - bow_y(d) - pvy) for d in ds], rail_top, [h_at(max(d, 0.0)) for d in ds], s_t, "steel_dark")
+    # the cross-shaped base on the strip's front at the free end: an upright bar over the strip's
+    # height and an arm across it at the pin, with two rivets
+    pit_c = rail_top - cat_["pit"]["z_depth"] + cat_["pit"]["width"] / 2.0   # the pit's ball centre height
+    yb1, yb0 = sy0 - pvy + 0.01, sy0 - pvy - cr["depth"]
+    zb_lo = rail_top - h_at(0.0)
+    mb.prism(geom.rect(ox - cr["bar_width"] / 2.0, yb0, ox + cr["bar_width"] / 2.0, yb1), "XY", zb_lo, rail_top, "steel_dark")
+    mb.prism(geom.rect(ox - cr["width"] / 2.0, yb0 + 0.6, ox + cr["width"] / 2.0, yb1), "XY", pit_c - cr["arm_height"] / 2.0, pit_c + cr["arm_height"] / 2.0, "steel_dark")
+    for zr in (zb_lo + 2.0, pit_c - cr["arm_height"] / 2.0 - 2.2):
+        mb.prism([(ox + u, zr + w) for u, w in geom.circle(1.0, 8)], "XZ", yb0 - 0.4, yb0 + 0.01, "steel_dark", smooth=True)
+    # the pin: through the base and the strip to the rail's face, its end a cone (about 90 deg)
+    pr_ = cat_["pin"]["radius"]
     face = lfa["y"][0] - pvy
-    pin_circ = [(xe + u, pit_c + w) for u, w in geom.circle(pr_, 12)]
-    mb.prism(pin_circ, "XZ", ys1 - 0.01, face + 0.1, "steel_dark", smooth=True)
-    # its end a cone (about 90 deg, its tip slightly blunted), inside the pit's ball shape
+    mb.prism([(ox + u, pit_c + w) for u, w in geom.circle(pr_, 12)], "XZ", yb0 - 0.3, face + 0.1, "steel_dark", smooth=True)
     n0 = len(mb.verts)
     lathe(mb, [(0.0, 0.1), (pr_, 0.1), (0.12, 0.1 + (pr_ - 0.12)), (0.0, 0.1 + pr_)], "steel_dark", (0.0, 0.0, 0.0), 12)
-    mb.verts[n0:] = [(xe + vx, face + vz, pit_c - vy) for vx, vy, vz in mb.verts[n0:]]   # its axis from up to back
-    # a tab joining the pin to the strip, down from the strip at the free end
-    mb.prism(geom.rect(xe - pr_ - 0.4, pit_c - pr_, xe + pr_ + 0.4, fz0s + 0.01), "XZ", ys0, ys1, "steel_dark")
-    # the hook: the strip bent forward at its free end, reach long, then a lip turned left
-    hw_, (hz0, hz1), lip = hk_["width"], hk_["z"], hk_["lip"]
-    yf = ys0 - hk_["reach"]
-    mb.prism(geom.rect(xh, yf, xh + hw_, ys1), "XY", hz0, hz1, "steel_dark")
-    mb.prism(geom.rect(xh - lip, yf, xh + 0.01, yf + hw_), "XY", hz0, hz1, "steel_dark")
+    mb.verts[n0:] = [(ox + vx, face + vz, pit_c - vy) for vx, vy, vz in mb.verts[n0:]]
+    # the hook: a rod up from the base's bar to just above the rail's top, forward, round to the left
+    hk_ = cat_["hook"]
+    rr, hz, Rb = hk_["rod_radius"], hk_["z"], hk_["bend_radius"]   # (not R: the register digits)
+    hy0 = yb0 + rr                                     # the rod starts in the base's front
+    yfront = sy0 - pvy - hk_["reach"]
+    path = [(ox, hy0, rail_top - 1.5), (ox, hy0, hz - rr), (ox, hy0 - rr, hz)]
+    path += [(ox, yfront + Rb, hz)]
+    path += [(ox - Rb + Rb * math.cos(math.radians(a)), yfront + Rb - Rb * math.sin(math.radians(a)), hz) for a in range(15, 91, 15)]
+    path += [(ox - hk_["end_left"], yfront, hz)]
+    tube(mb, path, rr, "steel_dark", 8)
     catch = mb.build("pm.carriage_catch", col, (pvx, pvy, 0.0))
-    bl.set_motion(catch, "rotate", (0, 0, 1), "Carriage detent catch (pulled out of its pit by hand before a shift)", "Rasthebel des Schlittens (vor dem Verschieben von Hand ausgerastet)")
+    bl.set_motion(catch, "rotate", (0, 0, 1), "Carriage detent catch (pulled out of its pit by hand before a shift)", "Schlittenrastung (vor dem Verschieben von Hand ausgerastet)")
     bl.parent(catch, carriage)
 
     # front panel (hideable)
