@@ -193,6 +193,15 @@ def bent_band(mb, front, tops, bots, t, mat):
         _quad_out(mb, [F(i, bots[i]), F(i, tops[i]), B(i, tops[i]), B(i, bots[i])], (front[i][0] - front[j][0], front[i][1] - front[j][1], 0.0), mi)
 
 
+def scalloped(r, ct):
+    """The counter's dial plate's outline, radius r with ct['scallops'] small scallops (Badur's
+    photo of the original), as [(x, y)] about its centre."""
+    n, d = ct["scallops"], ct["scallop_depth"]
+    m = n * 8
+    return [((r - d + d * abs(math.cos(math.pi * n * i / m))) * math.cos(2 * math.pi * i / m),
+             (r - d + d * abs(math.cos(math.pi * n * i / m))) * math.sin(2 * math.pi * i / m)) for i in range(m)]
+
+
 def pit_half_width(s_, r, e):
     """The detent pit's half width at depth s_ behind the rail's face (mm): a half circle r
     centred on the face, its edges rounded into the face by e."""
@@ -288,12 +297,13 @@ def plate_with_hole_row(mb, x0, y0, x1, y1, hy0, hy1, holes, z0, z1, mat):
             mb.prism(geom.rect(a, hy0, b, hy1), "XY", z0, z1, mat)
 
 
-def ripple_frame(mb, outline, closed, n_ridges, ridge_w, ridge_h, samples, base, plane, face, mat):
+def ripple_frame(mb, outline, closed, n_ridges, ridge_w, ridge_h, samples, base, plane, face, mat, widths=None):
     """A moulded frame of n_ridges convex ridges side by side (an oil painting's frame), laid on a
     face along a polyline outline: the frame lies to the left of the outline's direction (inside a
     counter-clockwise closed outline). plane "XZ": the face is y = face, outline (x, z), the
     ridges stand towards -y; "XY": the face is z = face, outline (x, y), the ridges stand up.
-    Each ridge is an arc rising ridge_h above a base; the frame's edges sink 0.2 into the face."""
+    Each ridge is an arc rising ridge_h above a base; the frame's edges sink 0.2 into the face.
+    widths: the frame's width along each segment (n_ridges x ridge_w if not given)."""
     n = len(outline)
     W = n_ridges * ridge_w
 
@@ -308,17 +318,24 @@ def ripple_frame(mb, outline, closed, n_ridges, ridge_w, ridge_h, samples, base,
         ux, uy = unit(x1 - x0, y1 - y0)
         nrm.append((-uy, ux))                                 # left of the direction
 
+    sc = [1.0] * segs if widths is None else [w_ / W for w_ in widths]
+
     def offset(d):
         out = []
         for i in range(n):
-            a = nrm[i - 1] if (closed or i > 0) else None
-            b = nrm[i] if (closed or i < n - 1) else None
-            if a is None:
-                a = b
-            if b is None:
-                b = a
-            k = 1.0 + a[0] * b[0] + a[1] * b[1]
-            out.append((outline[i][0] + d * (a[0] + b[0]) / k, outline[i][1] + d * (a[1] + b[1]) / k))
+            ia = (i - 1) % segs if (closed or i > 0) else None
+            ib = i if (closed or i < n - 1) else None
+            ia = ib if ia is None else ia
+            ib = ia if ib is None else ib
+            a, b = nrm[ia], nrm[ib]
+            da, db = d * sc[ia], d * sc[ib]
+            px, py_ = outline[i]
+            det = a[0] * b[1] - a[1] * b[0]
+            if abs(det) < 1e-9:                       # straight on: the plain offset
+                out.append((px + da * a[0], py_ + da * a[1]))
+            else:                                     # where the two offset lines meet
+                ca, cb = px * a[0] + py_ * a[1] + da, px * b[0] + py_ * b[1] + db
+                out.append(((ca * b[1] - cb * a[1]) / det, (a[0] * cb - b[0] * ca) / det))
         return out
 
     prof = [(0.0, -0.2)]
@@ -1397,7 +1414,18 @@ def build(p):
     ws_, wz_, wy1, wt_ = cx0 + fw["x0_dx"], fw["top_z"], fw["y1"], fw["thickness"]
     # the top behind the short front wall (the knobs' part, at the counter's height), and to the
     # wall's left, where it reaches the front
-    mb.prism_holes([(cx0, ky0), (ws_, ky0), (ws_, wy1), (xt, wy1), (xt, ky1), (cx0, ky1)], knob_holes, "XY", kz0, kz1, "brass_polished")
+    # knob 0's plate reaches past this top's right edge (xt, the counter's section, as on the
+    # original: Badur's photo): that hole becomes a bite out of the edge, and the counter's top
+    # has the rest of it
+    k0c = (X[0] + x_pl + pin_g.rp, py)
+    k0_bite, k0_rest = [], []
+    if k0c[0] + hr_ > xt:
+        hy0 = math.sqrt(hr_ * hr_ - (xt - k0c[0]) ** 2)
+        a0 = math.degrees(math.atan2(hy0, xt - k0c[0]))
+        k0_bite = [(k0c[0] + hr_ * math.cos(math.radians(-a0 - (360.0 - 2 * a0) * i / 96)), k0c[1] + hr_ * math.sin(math.radians(-a0 - (360.0 - 2 * a0) * i / 96))) for i in range(97)]
+        k0_rest = [(k0c[0] + hr_ * math.cos(math.radians(a0 - 2 * a0 * i / 24)), k0c[1] + hr_ * math.sin(math.radians(a0 - 2 * a0 * i / 24))) for i in range(25)]
+        knob_holes = knob_holes[1:]
+    mb.prism_holes([(cx0, ky0), (ws_, ky0), (ws_, wy1), (xt, wy1)] + k0_bite + [(xt, ky1), (cx0, ky1)], knob_holes, "XY", kz0, kz1, "brass_polished")
     # the short wall at the front (the owner's schematic and the photo of the original): its top,
     # its back, and its two ends standing on the top; its front is the front panel's upper part
     mb.prism(geom.rect(ws_, ky0, xt, wy1), "XY", wz_ - wt_, wz_, "brass_polished")
@@ -1417,8 +1445,8 @@ def build(p):
     # the hole the put-away pin stands in
     park_hole = [(u + cdx + ctp["park_r"] * math.cos(pa0), w + cdy + ctp["park_r"] * math.sin(pa0)) for u, w in geom.circle(ctp["hole_radius"], 20)]
     if cdx - rh > xt:
-        # the dial lies inside this top: a round hole for it
-        mb.prism_holes(geom.rect(xt, ky0, xr, ky1), [[(u + cdx, w + cdy) for u, w in geom.circle(rh, 96)], park_hole], "XY", zt - 2.0, zt, "brass_polished")
+        # the dial lies inside this top: a hole for it, scalloped like the dial plate's edge
+        mb.prism_holes([(xt, ky0), (xr, ky0), (xr, ky1), (xt, ky1)] + k0_rest[::-1], [[(u + cdx, w + cdy) for u, w in scalloped(rh, ctp)], park_hole], "XY", zt - 2.0, zt, "brass_polished")
     else:
         # the dial reaches past the top's left edge: one outline with a round bite out of it
         hy = math.sqrt(rh * rh - (cdx - xt) ** 2)
@@ -1438,7 +1466,10 @@ def build(p):
     # from the left frame's inner edge to the counter's section; the knobs then stand a little
     # behind the middle of the framed area, as on the photo
     ripple_frame(mb, [(cx0 + 3 * rf["ridge_width"], wy1), (xt, wy1)], False, 3, rf["front_ridge_width"], rf["ridge_height"], 4, rf["base"], "XY", kz1, "brass_polished")
-    ripple_frame(mb, [(xt, ky1), (xt, ky0), (xr, ky0), (xr, ky1)], False, 2, rf["thin_ridge_width"], rf["thin_ridge_height"], 4, rf["base"], "XY", zt, "brass_polished")
+    # three ridges a side, as wide as the other frames' (counter_widths: left, front, right); it lies 0.25 above the top,
+    # so that it passes over knob 0's plate's edge, as on the photo
+    cw_ = rf["counter_widths"]
+    ripple_frame(mb, [(xt, ky1), (xt, ky0), (xr, ky0), (xr, ky1)], False, 3, max(cw_) / 3.0, rf["ridge_height"], 4, rf["base"], "XY", zt + 0.25, "brass_polished", widths=cw_)
     wz0 = cs["carriage_wall_z0"]
     mb.prism(geom.rect(cx0, pnl1, cx0 + 3.0, ky1), "XY", wz0, kz0, "brass_satin")       # left end
     mb.prism(geom.rect(xs - 3.0, pnl1, xr, ky1), "XY", zn, zn + 2.0, "brass_satin")       # underside of the right part
@@ -1473,10 +1504,7 @@ def build(p):
     # cut straight where it passes the top's left edge (xt), flush with the top's bite
     u_cut = xt - dx + 0.05
     rdp = ct["dial_plate_radius"]
-    dial = []
-    for i in range(192):
-        a = 2.0 * math.pi * i / 192
-        dial.append((max(rdp * math.cos(a), u_cut), rdp * math.sin(a)))
+    dial = [(max(u, u_cut), w) for u, w in scalloped(rdp, ct)]
     mb.prism_holes(dial, [geom.circle(sleeve_hole, 64)], "XY", dz - 2.0, dz, "brass_polished")
     mb.prism(geom.circle(r_in - 0.3, 64), "XY", dz, dz + ct["centre_z"][1], "brass_satin", smooth=True)
     # the centre: a turned steel tower of five rings with a small ball on top (photos of the
