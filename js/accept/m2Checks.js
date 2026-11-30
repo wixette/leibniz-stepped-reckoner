@@ -14,7 +14,7 @@ import { CollisionSweep } from "./collisions.js";
 import { anchors, ANGLE_TOL_DEG, CONTACT_PIN_MM, coplanarOverlaps, fmt, intersects, minDistance, nearestIndex, node, rayHits, result, topEdgeTilt } from "./harness.js";
 /** @import { CheckResult } from "./harness.js" */
 
-export const MAX_TRIANGLES = 300_000;
+export const MAX_TRIANGLES = 320_000;
 export const MAX_BYTES = 15 * 1024 * 1024;
 /** Room for fingers round a crank knob at the bottom of its sweep (mm). */
 export const HAND_MM = 10;

@@ -12,7 +12,7 @@ The model is done when:
 1. **It is operable.** Students can set 8 digits, insert the multiplier pin, turn the main crank both ways, and shift the carriage. The result windows and the counter show exactly what the simulation logic computes, for every test in `research/data/worked_examples.json` and for random 8×8-digit multiplications and divisions.
 2. **The mechanism is visible.** Students can watch any digit's drum → receiving gear → result wheel → Einzahn → Fünfhorn → Zweihorn chain move, in slow motion, with a cut-away or x-ray view.
 3. **It is plausible.** Overlaid on the reference photos (§8), outlines and the positions of the main parts match within about 5 %. Gear meshes never visibly interpenetrate during animation.
-4. **It performs.** It stays under 300 k triangles and 15 MB of `.glb`, and runs at 60 fps on an M1 and at least 30 fps on a mid-range school Chromebook.
+4. **It performs.** It stays under 320 k triangles (300 k until 1.5.0) and 15 MB of `.glb`, and runs at 60 fps on an M1 and at least 30 fps on a mid-range school Chromebook.
 
 ## 2. Architecture: three layers
 
@@ -235,7 +235,7 @@ M2 design decisions:
 | A2-5 | **623785 ÷ 1709** by repeated subtraction and shifting gives quotient digits 3, 6, 5 (read on the Magna Rota) and remainder 0. | readout |
 | A2-6 | Ripple: **999999999 + 1** at offset 0 reads 000000000 with the carry for digit 8 stored (pentagon tilted, no lever there). After a shift to offset 1 and an idle turn, it reads 1000000000 with every pentagon level. | readout |
 | A2-7 | Historical: **9999 + 1** reads 9900 (tens pentagon tilted) after the first turn and 10000 after one idle turn. Secondary carries are deferred, not lost. (GWLB's exact 3-turn sequence is not reproducible with this lever geometry; see decision 0001's correction.) | readout |
-| A2-8 | Budget: at most 300 k triangles and at most 15 MB of `.glb`. | budget |
+| A2-8 | Budget: at most 320 k triangles (300 k until 1.5.0) and at most 15 MB of `.glb`. | budget |
 | A2-9 | Sampled clearance at the runtime transforms across add and subtract turns, carriage shifts and a multiplier run. | clearance |
 | A2-10 | The M0 and M1 specs still pass (shared-code regression). | regression |
 | A2-11 | A carry store holds one carry. With digit 8's carry waiting above the carriage and digits 0–8 at 9, a turn adding 1 is refused (nothing moves; store 8 stays at 18°). After a shift, an idle turn and the shift back, the same addition completes, and the register holds the exact value (2 000 000 000). | readout |

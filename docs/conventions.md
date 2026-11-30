@@ -32,7 +32,7 @@ Do not set Blender's unit scale to 0.001. The glTF exporter ignores it, and mode
   - glTF 2.0 binary (`.glb`), modifiers applied, no cameras or lights, exported straight from the build's scene, which holds only the model, with its textures as JPEG;
   - then compressed for the web ([tools/compress-model.mjs](../tools/compress-model.mjs), part of `pnpm build:model`): vertex and index data packed with meshoptimizer (`EXT_meshopt_compression`, a required extension) and the normals stored as 8-bit integers. Positions and texture coordinates stay 32-bit floats, so the nodes keep the transforms the rig turns and slides, and the acceptance checks measure the geometry Blender built. The page and the tests decode it with three.js's meshopt decoder.
 - **The rest pose is exported. No baked animation is used in the interactive model.** Runtime code drives every part from simulator state. Baked clips are allowed only in separate `*-cinematic.glb` files.
-- **Budgets** (school Chromebook target): **under 300 k triangles** and **under 15 MB of compressed `.glb`** for the interactive model. Gear teeth can use lower-poly LODs when far from the camera.
+- **Budgets** (school Chromebook target): **under 320 k triangles** (300 k until 1.5.0, raised for the detail Badur's drawings brought; the frame rate on a slow device is the real test: the page drops to lite quality by itself, and `?perf` shows it) and **under 15 MB of compressed `.glb`** for the interactive model. Gear teeth can use lower-poly LODs when far from the camera.
 
 ## Developer pages (none since 1.3.0)
 

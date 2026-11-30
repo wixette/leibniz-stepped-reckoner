@@ -1313,7 +1313,7 @@
       "feet": {
         "v": {
           "board": {
-            "margin": 20.0,
+            "margin": 33.0,
             "thickness": 18.0
           },
           "pad": [
@@ -1347,7 +1347,7 @@
         },
         "unit": "mm (profile: [radius, depth below the base plate])",
         "conf": "doc",
-        "src": "NL183/465 p. 25 ('Fuesse', brass, 2 x 2): a turned foot 40 high under its M6 thread: a collar 14 across, a neck 10.5, a bead 17 (14 shoulders), a neck 7 flaring into a dished base 33/36 across and 8 thick (the Commons photo 'Die Rechenmaschine von Leibniz (Nachbau) 2001 07' and TSD (13) show it). The curves between the drawn diameters by eye from the photo. Two under each side wall, at lower_frame.feet_y (frame). Under each foot a wooden block (block: side, height; TSD (03): the replica stands on four such blocks), as low as lets the end crank's handle clear the board (2.8; the owner, 2026-11-27: lower blocks look steadier; 1.4.0: 8.2 higher, 33.2, since the lead screw and its end crank moved down with Badur's base frame, the owner's decision of 2026-11-28). A steel pad (pad: side, thickness) under the side wall at each foot: the foot's collar (14 across) is wider than the wall (10). The blocks stand on a wooden board (board: its margin beyond the blocks on every side, thickness; the main crank's handle reaches over its front edge), as the replica does in its museum; the oak case is not rebuilt (the owner: its walls would hide the mechanism)."
+        "src": "NL183/465 p. 25 ('Fuesse', brass, 2 x 2): a turned foot 40 high under its M6 thread: a collar 14 across, a neck 10.5, a bead 17 (14 shoulders), a neck 7 flaring into a dished base 33/36 across and 8 thick (the Commons photo 'Die Rechenmaschine von Leibniz (Nachbau) 2001 07' and TSD (13) show it). The curves between the drawn diameters by eye from the photo. Two under each side wall, at lower_frame.feet_y (frame). Under each foot a wooden block (block: side, height; TSD (03): the replica stands on four such blocks), as low as lets the end crank's handle clear the board (2.8; the owner, 2026-11-27: lower blocks look steadier; 1.4.0: 8.2 higher, 33.2, since the lead screw and its end crank moved down with Badur's base frame, the owner's decision of 2026-11-28). A steel pad (pad: side, thickness) under the side wall at each foot: the foot's collar (14 across) is wider than the wall (10). The blocks stand on a wooden board (board: its margin beyond the blocks on every side, thickness; the main crank's handle reaches over its front edge), as the replica does in its museum; the oak case is not rebuilt (the owner: its walls would hide the mechanism). 1.5.0: the board's margin 33 (was 20), even on all sides, so that its front edge stays in front of the Magna Rota after the carriage's front moved 19 forward (the owner, 2026-11-30); the counter section still hangs past its right edge at the carriage's first place, as on the original."
       },
       "magna_rota_crank": {
         "v": {
