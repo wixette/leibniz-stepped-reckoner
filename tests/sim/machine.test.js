@@ -153,6 +153,32 @@ describe("Machine (16-digit register, 8-digit carriage)", () => {
     }
   });
 
+  it("Wagner's protocol backward: the same turns subtracted bring 1201865089503204 back to 0, and dividing by 12405897 gives 96878532", () => {
+    // Badur computed the protocol "vorwärts und rückwärts" (forward and backward)
+    const a = 12405897;
+    for (const mode of /** @type {const} */ (["ripple", "simultaneous"])) {
+      const m = new Machine();
+      m.setMode(mode);
+      m.setResult(1201865089503204);
+      m.setNumber(a);
+      String(96878532).split("").reverse().forEach((d, o) => {
+        m.setOffset(o);
+        for (let t = 0; t < Number(d); t++) assert.equal(m.turn(-1), true, `${mode}: a turn refused`);
+      });
+      assert.equal(BigInt(registerValue(m)), 0n, `${mode}: the register's value`);
+      m.setNumber(0);
+      for (let t = 0; t < 2; t++) m.turn(-1);
+      m.setOffset(0);
+      for (let t = 0; t < 2; t++) m.turn(-1);
+      assert.equal(BigInt(m.shownText()), 0n, `${mode}: all borrows finished`);
+      const d = new Machine();
+      d.setMode(mode);
+      d.setResult(1201865089503204);
+      assert.equal(divide(d, a).join(""), "96878532", `${mode}: the quotient`);
+      assert.equal(BigInt(registerValue(d)), 0n);
+    }
+  });
+
   it("a carry above the carriage stays stored until the carriage is shifted over it", () => {
     const m = new Machine();
     m.setResult(999_999_999);
