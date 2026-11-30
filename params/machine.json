@@ -860,6 +860,7 @@
           "ridge_width": 4.27,
           "ridge_height": 1.1,
           "thin_ridge_width": 3.0,
+          "front_ridge_width": 5.67,
           "thin_ridge_height": 0.8,
           "samples": 6,
           "base": 0.2,
@@ -867,7 +868,7 @@
         },
         "unit": "mm",
         "conf": "design",
-        "src": "The moulded frames on the carriage box (owner's schematic design/drawings/carriage-box-schematic.svg; photos of the original and TSD (02) of the replica): three convex ridges side by side, like an oil painting's frame; on the front: left of the Magna Rota, right of it to the counter's section, and round the counter section's L-shaped front; on the counter's top two thinner ridges on three sides (left, right, front; none at the back, TSD (02)). Ridges by eye: the schematic draws a frame as 6 bands, 12.8 wide (3 ridges, owner)."
+        "src": "The moulded frames on the carriage box (owner's schematic design/drawings/carriage-box-schematic.svg; photos of the original and TSD (02) of the replica): three convex ridges side by side, like an oil painting's frame; on the front: left of the Magna Rota, right of it to the counter's section, and round the counter section's L-shaped front; on the counter's top two thinner ridges on three sides (left, right, front; none at the back, TSD (02)). Ridges by eye: the schematic draws a frame as 6 bands, 12.8 wide (3 ridges, owner). 1.5.0 (owner, after TSD's DSC4411): a frame of three wider ridges (front_ridge_width, 17 in all, as on the photo) along the knobs' part's front, right behind the short front wall, so that the knobs stand a little behind the middle of the framed area."
       },
       "carriage_counter_section": {
         "v": {

@@ -1434,7 +1434,11 @@ def build(p):
     # and round the knobs' part on its back and left sides (the owner): three ridges, from the
     # counter's section along the back and down the left end to the front
     ripple_frame(mb, [(xt, ky1), (cx0, ky1), (cx0, ky0)], False, 3, rf["ridge_width"], rf["ridge_height"], rf["samples"], rf["base"], "XY", kz1, "brass_polished")
-    ripple_frame(mb, [(xt, ky1), (xt, ky0), (xr, ky0), (xr, ky1)], False, 2, rf["thin_ridge_width"], rf["thin_ridge_height"], rf["samples"], rf["base"], "XY", zt, "brass_polished")
+    # and along its front, right behind the short front wall (TSD's DSC4411): three wider ridges,
+    # from the left frame's inner edge to the counter's section; the knobs then stand a little
+    # behind the middle of the framed area, as on the photo
+    ripple_frame(mb, [(cx0 + 3 * rf["ridge_width"], wy1), (xt, wy1)], False, 3, rf["front_ridge_width"], rf["ridge_height"], 4, rf["base"], "XY", kz1, "brass_polished")
+    ripple_frame(mb, [(xt, ky1), (xt, ky0), (xr, ky0), (xr, ky1)], False, 2, rf["thin_ridge_width"], rf["thin_ridge_height"], 4, rf["base"], "XY", zt, "brass_polished")
     wz0 = cs["carriage_wall_z0"]
     mb.prism(geom.rect(cx0, pnl1, cx0 + 3.0, ky1), "XY", wz0, kz0, "brass_satin")       # left end
     mb.prism(geom.rect(xs - 3.0, pnl1, xr, ky1), "XY", zn, zn + 2.0, "brass_satin")       # underside of the right part
