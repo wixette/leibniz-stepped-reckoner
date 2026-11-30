@@ -2,7 +2,7 @@
 
 What changed in each release. Versions follow `package.json` and are tagged `vX.Y.Z` ([docs/development.md](docs/development.md), *Versions and releases*). The design decisions cited (U1, U2, …) are in [docs/ui-design.md](docs/ui-design.md).
 
-## 1.5.0 (unreleased)
+## 1.5.0
 
 Klaus Badur answered the questions of 1.4.0 and sent his remaining drawing sheet, a photo of the original's revolution counter and the protocol of a multiplication Leibniz's assistant R. C. Wagner made in 1706. This release follows them.
 
