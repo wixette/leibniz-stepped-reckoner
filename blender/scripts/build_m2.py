@@ -808,7 +808,17 @@ def build(p):
     (fy0_, fy1_), (fz0_, fz1_) = cr_["front"]["y"], cr_["front"]["z"]
     rx_ = X[0] + cr_["right_x_dx"]
     ci0, ci1 = cx0 + 0.3, cx1 - 0.3                  # 0.3 inside the carriage's ends (the cover's faces)
-    mb.prism(geom.rect(ci0, fy0_, rx_, fy1_), "XY", fz0_, fz1_, "brass_satin")
+    # the floor plate reaches forward only to the plane the detent catch's strip hangs in (gap in
+    # front of the rail's face); along its front edge a bar above the rail, standing in for the
+    # lower front of Badur's carriage frame, carries the strip's tab (the owner, 2026-11-30)
+    s_plane = lfa["y"][0] - cr_["catch"]["strip"]["gap"]
+    fb_ = cr_["front_bar"]
+    mb.prism(geom.rect(ci0, s_plane, rx_, fy1_), "XY", fz0_, fz1_, "brass_satin")
+    mb.prism(geom.rect(ci0, s_plane + 0.1, ci1, s_plane + 0.1 + fb_["depth"]), "XY", fb_["z"][0], fb_["z"][1], "brass_satin")   # 0.1 behind the strip
+    # the narrow side wall: the carriage's left end coming down in front of the rail, from the
+    # front panel back to just in front of the catch (Badur's replica, the photos)
+    nw_ = cr_["narrow_wall"]
+    mb.prism(geom.rect(ci0, p.v(M2 + "carriage_front_panel_y")[1] + 0.1, ci0 + nw_["thickness"], nw_["y_back"]), "XY", nw_["z"][0], nw_["z"][1], "brass_satin")
     bar_zone = bl.zone(mb, z_bar, "part.bearingBar")
     (sy0_, sy1_), (sz0_, sz1_) = cr_["shoe_y"], cr_["shoe_z"]
     gap_ = cr_["pad_gap"]
@@ -867,15 +877,17 @@ def build(p):
     piv = st_["pivot_dx"]
     pvx = catch_x + piv
     pvy = sy1 - s_t / 2.0
-    # its fixed part, from pivot_dx on, and the screw that holds it on a lug from the floor plate
+    # its fixed part, from pivot_dx on, its tab screwed through its slot onto the bar above
     z_strip = len(mb.verts)
-    fixed_d = [piv + 0.2] + [piv + 4.0 * k for k in range(1, 4)] + [d_hi - 2.5, d_hi - 1.0, d_hi]
+    tab_u = [q[0] for q in sf if (q[0] - pxu) * ks_ > piv and loop_span(sf, q[0]) and (yrail_u - loop_span(sf, q[0])[0]) * ks_ > 1.5]
+    tab_d = [(min(tab_u) - pxu) * ks_, (max(tab_u) - pxu) * ks_] if tab_u else []
+    fixed_d = sorted(set([piv + 0.2, piv + 2.0, d_hi - 2.5, d_hi - 1.0, d_hi] +
+                         [d + e for d in tab_d for e in (-0.15, 0.15)] + [piv + 4.0 * k for k in range(1, 4)]))
     rows = [strip_at(d) for d in fixed_d]
     bent_band(mb, [(catch_x + d, r[0]) for d, r in zip(fixed_d, rows)], [r[1] for r in rows], [r[2] for r in rows], s_t, "steel_dark")
     sx_ = catch_x + st_["screw_dx"]
     syf = strip_at(st_["screw_dx"])[0]
-    mb.prism([(sx_ + u, rail_top - 3.0 + w) for u, w in geom.circle(1.4, 10)], "XZ", syf - 0.6, syf + 0.01, "steel_dark", smooth=True)
-    mb.prism(geom.rect(sx_ - 3.0, syf + s_t - 0.01, sx_ + 3.0, lfa["y"][0] - 0.3), "XY", rail_top - 7.0, fz0_ + 0.01, "brass_satin")
+    mb.prism([(sx_ + u, st_["screw_z"] + w) for u, w in geom.circle(1.4, 8)], "XZ", syf - 0.6, syf + 0.01, "steel_dark", smooth=True)
     czones.append(bl.zone(mb, z_strip, "part.detentCatch"))
     # the nut (K. Badur's sheet 4, Pos. 49): a brass cylinder round the lead screw, with a collar
     # at its left end, and three guide pins pressed in from outside, 120 deg apart, each riding
@@ -901,7 +913,7 @@ def build(p):
         if px_ > pcx + pitch_x / 2.0:
             px_ -= pitch_x
         n0 = len(mb.verts)
-        mb.prism([(px_ + u, w) for u, w in geom.circle(nt_["pin_radius"], 12)], "XY", tip_r, nt_["radius"] + 0.4, "brass_polished", smooth=True)
+        mb.prism([(px_ + u, w) for u, w in geom.circle(nt_["pin_radius"], 10)], "XY", tip_r, nt_["radius"] + 0.4, "brass_polished", smooth=True)
         # turn it from pointing up (+z) to pointing out at a_deg in the screw's section
         ca, sa = math.cos(math.radians(a_deg - 90.0)), math.sin(math.radians(a_deg - 90.0))
         mb.verts[n0:] = [(vx, ny - vz * sa, nz + vz * ca) for vx, vy, vz in mb.verts[n0:]]

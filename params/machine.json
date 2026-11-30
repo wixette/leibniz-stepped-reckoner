@@ -998,6 +998,21 @@
             ]
           },
           "carriage_runners": {
+            "front_bar": {
+              "depth": 4.0,
+              "z": [
+                25.3,
+                32.0
+              ]
+            },
+            "narrow_wall": {
+              "thickness": 2.6,
+              "y_back": -91.8,
+              "z": [
+                -15.0,
+                30.05
+              ]
+            },
             "front": {
               "y": [
                 -101.0,
@@ -1059,12 +1074,13 @@
                 "mouth_fillet": 0.3
               },
               "strip": {
-                "gap": 3.9,
+                "gap": 2.0,
                 "thickness": 0.6,
                 "length": 120.0,
                 "pivot_dx": 90.0,
-                "top_clip": 26.2,
-                "screw_dx": 96.7
+                "top_clip": 31.8,
+                "screw_dx": 97.0,
+              "screw_z": 30.0
               },
               "pin": {
                 "radius": 1.0
