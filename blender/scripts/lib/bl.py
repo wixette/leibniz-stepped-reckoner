@@ -455,9 +455,10 @@ def _font(path):
     return _FONTS[path]
 
 
-def glyph_loops(text, size_mm, font_path=None, tol_mm=0.02):
-    """The outline loops of a centred text string (mm, in its plane; centred as glyph_mesh
-    centres it), as [(loop, is_counter)]: a counter is a loop inside another (the hole in a 0)."""
+def glyph_loops(text, size_mm, font_path=None, tol_mm=0.02, _raw=False):
+    """The outline loops of a centred text string (mm, in its plane), as [(loop, is_counter)]: a
+    counter is a loop inside another (the hole in a 0). With the built-in font centred as
+    glyph_mesh centres it; with a font of old-style figures, on the small figures' middle."""
     curve = bpy.data.curves.new("glyph_tmp", "FONT")
     curve.body = text
     if font_path:
@@ -509,6 +510,13 @@ def glyph_loops(text, size_mm, font_path=None, tol_mm=0.02):
             if (y0 > y) != (y1 > y) and x < x0 + (x1 - x0) * (y - y0) / (y1 - y0):
                 c = not c
         return c
+    if font_path and not _raw:
+        # an old-style figure: centred on the middle of the small figures' band (the 0's, as the
+        # font sets it), so that the rising and falling figures reach above and below it evenly,
+        # not on the font's line (which left them all low)
+        z0 = [q[1] for lp, _ in glyph_loops("0", size_mm, font_path, tol_mm, _raw=True) for q in lp]
+        dy = -(min(z0) + max(z0)) / 2.0
+        loops = [[(x, y + dy) for x, y in lp] for lp in loops]
     return [(lp, sum(inside(lp[0], o) for o in loops if o is not lp) % 2 == 1) for lp in loops]
 
 
