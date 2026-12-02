@@ -1287,7 +1287,7 @@ def build(p):
             holes_.append([(u + pt_["pin_r"] * math.cos(a), w + pt_["pin_r"] * math.sin(a)) for u, w in geom.circle(pl_["hole_radius"], 10)])
             gx, gy = dl["setting_glyph_r"] * math.cos(a), dl["setting_glyph_r"] * math.sin(a)
             pg.append((gx, gy, z_plate + 2.25))
-            eng.append((str(s_), dl["setting_glyph_size"] * dfac, (gx, gy), (1.0, 0.0), "ink_black"))
+            eng.append((str(s_), dl["setting_glyph_size"] * dfac * dl["setting_plate_glyph_scale"], (gx, gy), (1.0, 0.0), "ink_black"))
         engraved_plate(mb, geom.circle(dl["setting_plate_r"], 72), holes_, z_plate, z_plate + 2.0, "brass_satin", eng, edepth, dfont)
         plate = static(mb.build(f"pm.setting_plate.{j}", col, (px, py, 0)))
         bl.set_anchors(plate, "glyph_anchors", pg)

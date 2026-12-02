@@ -510,12 +510,12 @@ def glyph_loops(text, size_mm, font_path=None, tol_mm=0.02, _raw=False):
             if (y0 > y) != (y1 > y) and x < x0 + (x1 - x0) * (y - y0) / (y1 - y0):
                 c = not c
         return c
-    if font_path and not _raw:
-        # an old-style figure: centred on the middle of the small figures' band (the 0's, as the
-        # font sets it), so that the rising and falling figures reach above and below it evenly,
-        # not on the font's line (which left them all low)
-        z0 = [q[1] for lp, _ in glyph_loops("0", size_mm, font_path, tol_mm, _raw=True) for q in lp]
-        dy = -(min(z0) + max(z0)) / 2.0
+    if font_path and not _raw and loops:
+        # an old-style figure: centred on its own visible middle, so that a row or circle of
+        # figures lines up on one centre line (the owner, 2026-12-03); the font's line would leave
+        # them low, and its baseline would set the rising 6, 8 above the falling 3, 4, 5
+        ys = [q[1] for lp in loops for q in lp]
+        dy = -(min(ys) + max(ys)) / 2.0
         loops = [[(x, y + dy) for x, y in lp] for lp in loops]
     return [(lp, sum(inside(lp[0], o) for o in loops if o is not lp) % 2 == 1) for lp in loops]
 
