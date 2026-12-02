@@ -297,13 +297,15 @@ def plate_with_hole_row(mb, x0, y0, x1, y1, hy0, hy1, holes, z0, z1, mat):
             mb.prism(geom.rect(a, hy0, b, hy1), "XY", z0, z1, mat)
 
 
-def ripple_frame(mb, outline, closed, n_ridges, ridge_w, ridge_h, samples, base, plane, face, mat, widths=None):
+def ripple_frame(mb, outline, closed, n_ridges, ridge_w, ridge_h, samples, base, plane, face, mat, widths=None, cut=None):
     """A moulded frame of n_ridges convex ridges side by side (an oil painting's frame), laid on a
     face along a polyline outline: the frame lies to the left of the outline's direction (inside a
     counter-clockwise closed outline). plane "XZ": the face is y = face, outline (x, z), the
     ridges stand towards -y; "XY": the face is z = face, outline (x, y), the ridges stand up.
     Each ridge is an arc rising ridge_h above a base; the frame's edges sink 0.2 into the face.
-    widths: the frame's width along each segment (n_ridges x ridge_w if not given)."""
+    widths: the frame's width along each segment (n_ridges x ridge_w if not given).
+    cut: for each outline vertex, how far into the frame a round opening is cut there (0: none);
+    the ridges drop to the base inside it, so the cut's edge stands as a face."""
     n = len(outline)
     W = n_ridges * ridge_w
 
@@ -352,7 +354,18 @@ def ripple_frame(mb, outline, closed, n_ridges, ridge_w, ridge_h, samples, base,
     for d, h in prof:
         rings.append([len(mb.verts) + k for k in range(n)])
         # 0.05 inside the outline: on a box's edge the frame's sunk sides would share its faces (A2-14)
-        mb.verts.extend(to3(u, w, h) for u, w in offset(d + 0.05))
+        pts = offset(d + 0.05)
+        if cut is not None:
+            o0 = offset(0.05)
+            for k in range(n):
+                c = cut[k]
+                if c > 0 and d * sc[min(k, segs - 1)] < c:
+                    # inside the opening: down to the base, on the opening's edge
+                    nx_, ny_ = nrm[min(k, segs - 1)]
+                    pts[k] = (o0[k][0] + nx_ * c, o0[k][1] + ny_ * c)
+            mb.verts.extend(to3(u, w, (-0.2 if (cut[k] > 0 and d * sc[min(k, segs - 1)] < cut[k]) else h)) for k, (u, w) in enumerate(pts))
+            continue
+        mb.verts.extend(to3(u, w, h) for u, w in pts)
     mi = mb._mat(mat)
     faces = []
     for a, b in zip(rings, rings[1:]):
@@ -1475,17 +1488,19 @@ def build(p):
     # three ridges a side, as wide as the other frames' (counter_widths: left, front, right); it lies 0.25 above the top,
     # so that it passes over knob 0's plate's edge, as on the photo
     cw_ = rf["counter_widths"]
-    # where knob 0's plate reaches into the section, the left frame curves round it (Badur's
-    # photo of the original: a round opening in the frame, the whole dial visible)
+    # where knob 0's plate reaches into the section, a round opening is cut in the straight left
+    # frame (Badur's photo of the original): the whole dial shows
     left_side = [(xt, ky1), (xt, ky0)]
+    cuts = None
     if k0_rest:
         rk = hr_ + 0.4
-        ak = math.degrees(math.acos((xt - k0c[0]) / rk))
-        arc_k = [(k0c[0] + rk * math.cos(math.radians(ak - 2 * ak * i / 16)), k0c[1] + rk * math.sin(math.radians(ak - 2 * ak * i / 16))) for i in range(17)]
-        left_side = [(xt, ky1)] + arc_k + [(xt, ky0)]
+        ys_ = [k0c[1] + rk * math.sin(math.radians(a_)) for a_ in range(90, -91, -6)]
+        left_side = [(xt, ky1)] + [(xt, y_) for y_ in ys_] + [(xt, ky0)]
+        cut_at = lambda y_: max(0.0, k0c[0] + math.sqrt(max(0.0, rk * rk - (y_ - k0c[1]) ** 2)) - xt)
+        cuts = [0.0] + [cut_at(y_) for y_ in ys_] + [0.0, 0.0, 0.0]
     c_out = left_side + [(xr, ky0), (xr, ky1)]
     c_w = [cw_[0]] * (len(left_side) - 1) + [cw_[1], cw_[2]]
-    ripple_frame(mb, c_out, False, 3, max(cw_) / 3.0, rf["ridge_height"], 4, rf["base"], "XY", zt + 0.25, "brass_polished", widths=c_w)
+    ripple_frame(mb, c_out, False, 3, max(cw_) / 3.0, rf["ridge_height"], 4, rf["base"], "XY", zt + 0.25, "brass_polished", widths=c_w, cut=cuts)
     wz0 = cs["carriage_wall_z0"]
     mb.prism(geom.rect(cx0, pnl1, cx0 + 3.0, ky1), "XY", wz0, kz0, "brass_satin")       # left end
     mb.prism(geom.rect(xs - 3.0, pnl1, xr, ky1), "XY", zn, zn + 2.0, "brass_satin")       # underside of the right part
