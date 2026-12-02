@@ -350,6 +350,13 @@ def ripple_frame(mb, outline, closed, n_ridges, ridge_w, ridge_h, samples, base,
     def to3(u, w, h):
         return (u, face - h, w) if plane == "XZ" else (u, w, face + h)
 
+    def prof_h(dd):
+        """The profile's height at dd across the frame (linear between its samples)."""
+        for (d0, h0), (d1, h1) in zip(prof, prof[1:]):
+            if d0 <= dd <= d1 and d1 > d0:
+                return h0 + (h1 - h0) * (dd - d0) / (d1 - d0)
+        return prof[-1][1]
+
     rings = []
     for d, h in prof:
         rings.append([len(mb.verts) + k for k in range(n)])
@@ -357,13 +364,18 @@ def ripple_frame(mb, outline, closed, n_ridges, ridge_w, ridge_h, samples, base,
         pts = offset(d + 0.05)
         if cut is not None:
             o0 = offset(0.05)
+            hs = []
             for k in range(n):
-                c = cut[k]
-                if c > 0 and d * sc[min(k, segs - 1)] < c:
-                    # inside the opening: down to the base, on the opening's edge
+                c, sk = cut[k], sc[min(k, segs - 1)]
+                if c > 0 and d * sk < c:
+                    # inside the opening: on its edge, the first sample at the base, the others at
+                    # the profile's height there, so that the edge runs smoothly along the circle
                     nx_, ny_ = nrm[min(k, segs - 1)]
                     pts[k] = (o0[k][0] + nx_ * c, o0[k][1] + ny_ * c)
-            mb.verts.extend(to3(u, w, (-0.2 if (cut[k] > 0 and d * sc[min(k, segs - 1)] < cut[k]) else h)) for k, (u, w) in enumerate(pts))
+                    hs.append(-0.2 if d == 0.0 and h < 0 else prof_h(c / sk))
+                else:
+                    hs.append(h)
+            mb.verts.extend(to3(u, w, hk) for (u, w), hk in zip(pts, hs))
             continue
         mb.verts.extend(to3(u, w, h) for u, w in pts)
     mi = mb._mat(mat)
