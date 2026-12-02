@@ -1475,7 +1475,17 @@ def build(p):
     # three ridges a side, as wide as the other frames' (counter_widths: left, front, right); it lies 0.25 above the top,
     # so that it passes over knob 0's plate's edge, as on the photo
     cw_ = rf["counter_widths"]
-    ripple_frame(mb, [(xt, ky1), (xt, ky0), (xr, ky0), (xr, ky1)], False, 3, max(cw_) / 3.0, rf["ridge_height"], 4, rf["base"], "XY", zt + 0.25, "brass_polished", widths=cw_)
+    # where knob 0's plate reaches into the section, the left frame curves round it (Badur's
+    # photo of the original: a round opening in the frame, the whole dial visible)
+    left_side = [(xt, ky1), (xt, ky0)]
+    if k0_rest:
+        rk = hr_ + 0.4
+        ak = math.degrees(math.acos((xt - k0c[0]) / rk))
+        arc_k = [(k0c[0] + rk * math.cos(math.radians(ak - 2 * ak * i / 16)), k0c[1] + rk * math.sin(math.radians(ak - 2 * ak * i / 16))) for i in range(17)]
+        left_side = [(xt, ky1)] + arc_k + [(xt, ky0)]
+    c_out = left_side + [(xr, ky0), (xr, ky1)]
+    c_w = [cw_[0]] * (len(left_side) - 1) + [cw_[1], cw_[2]]
+    ripple_frame(mb, c_out, False, 3, max(cw_) / 3.0, rf["ridge_height"], 4, rf["base"], "XY", zt + 0.25, "brass_polished", widths=c_w)
     wz0 = cs["carriage_wall_z0"]
     mb.prism(geom.rect(cx0, pnl1, cx0 + 3.0, ky1), "XY", wz0, kz0, "brass_satin")       # left end
     mb.prism(geom.rect(xs - 3.0, pnl1, xr, ky1), "XY", zn, zn + 2.0, "brass_satin")       # underside of the right part
