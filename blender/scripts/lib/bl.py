@@ -32,8 +32,10 @@ MATERIALS = {
     # (js/scene/teachScene.js, veil)
     "steel_pentagon": ((0.55, 0.56, 0.58), 1.0, 0.28, "brushed"),
     "enamel_white": ((0.85, 0.83, 0.76), 0.0, 0.30, None),
-    "ink_black": ((0.02, 0.02, 0.02), 0.0, 0.6, None),
-    "ink_red": ((0.62, 0.06, 0.04), 0.0, 0.55, None),
+    # wax filling the engraved figures, as on engraved brass of the period: an aged lampblack
+    # (#2B2620) and an aged vermilion (#8E3A2C), matte (the owner, 2026-12-03)
+    "ink_black": ((0.024, 0.019, 0.015), 0.0, 0.8, None),
+    "ink_red": ((0.27, 0.042, 0.025), 0.0, 0.8, None),
     "wood_dark": ((0.035, 0.022, 0.016), 0.0, 0.35, None),
     "oak": ((0.16, 0.085, 0.04), 0.0, 0.55, "oak"),
     "oak_handle": ((0.16, 0.085, 0.04), 0.0, 0.5, "oak"),   # the cranks' handles: a lighter oak than the board's (owner), not the casing's (A2-12)
@@ -223,7 +225,7 @@ class MeshBuilder:
             c, d = b + n, a + n
             self._add([a, d, c, b] if flip else [a, b, c, d], mi, smooth)
 
-    def prism_holes(self, rim, holes, plane, t0, t1, mat, offset=(0.0, 0.0, 0.0)):
+    def prism_holes(self, rim, holes, plane, t0, t1, mat, offset=(0.0, 0.0, 0.0), islands=()):
         """Extrude a plate: the closed outline `rim` with the closed outlines `holes` cut out,
         from t0 to t1 along the plane's normal axis. The faces are triangulated with Blender's
         polygon filler, which takes the holes as loops inside the rim."""
@@ -232,7 +234,9 @@ class MeshBuilder:
 
         rim = rim if _signed_area(rim) > 0 else list(reversed(rim))
         holes = [h if _signed_area(h) < 0 else list(reversed(h)) for h in holes]
-        loops = [rim] + holes
+        # islands: solid again inside a hole (the inside of a 0 cut into a plate), walls facing out
+        islands = [h if _signed_area(h) > 0 else list(reversed(h)) for h in islands]
+        loops = [rim] + holes + islands
         pts = [p for lp in loops for p in lp]
         tris = tessellate_polygon([[Vector((u, w, 0.0)) for u, w in lp] for lp in loops])
         mi = self._mat(mat)
@@ -277,6 +281,22 @@ class MeshBuilder:
         for a, b, c in tessellate_polygon([flat]):
             pa, pb, pc = (Vector(pts[i]) for i in (a, b, c))
             if (pb - pa).cross(pc - pa).dot(n) < 0:
+                b, c = c, b
+            self._add([base + a, base + b, base + c], mi, False)
+
+    def flat_fill(self, outer, holes, z, mat):
+        """A flat face at height z facing +Z: the loops `outer` (each filled) with `holes` cut out
+        of them, triangulated with Blender's polygon filler."""
+        from mathutils.geometry import tessellate_polygon
+
+        loops = list(outer) + list(holes)
+        pts = [p for lp in loops for p in lp]
+        tris = tessellate_polygon([[Vector((u, w, 0.0)) for u, w in lp] for lp in loops])
+        mi = self._mat(mat)
+        base = len(self.verts)
+        self.verts.extend((u, w, z) for u, w in pts)
+        for a, b, c in tris:
+            if _signed_area([pts[a], pts[b], pts[c]]) < 0:
                 b, c = c, b
             self._add([base + a, base + b, base + c], mi, False)
 
@@ -423,15 +443,86 @@ def parent(child, par):
     child.location = child.location - par.location
 
 
-def glyph_mesh(text, size_mm, depth_mm):
+_FONTS = {}
+
+
+def _font(path):
+    """A font loaded once (None: Blender's built-in one)."""
+    if path is None:
+        return None
+    if path not in _FONTS:
+        _FONTS[path] = bpy.data.fonts.load(path)
+    return _FONTS[path]
+
+
+def glyph_loops(text, size_mm, font_path=None, tol_mm=0.02):
+    """The outline loops of a centred text string (mm, in its plane; centred as glyph_mesh
+    centres it), as [(loop, is_counter)]: a counter is a loop inside another (the hole in a 0)."""
+    curve = bpy.data.curves.new("glyph_tmp", "FONT")
+    curve.body = text
+    if font_path:
+        curve.font = _font(font_path)
+    curve.size = size_mm
+    curve.fill_mode = "NONE"
+    curve.align_x = "CENTER"
+    curve.align_y = "CENTER"
+    curve.resolution_u = 3 if font_path is None else 2
+    obj = bpy.data.objects.new("glyph_tmp", curve)
+    bpy.context.scene.collection.objects.link(obj)
+    dg = bpy.context.evaluated_depsgraph_get()
+    dg.update()
+    me = bpy.data.meshes.new_from_object(obj.evaluated_get(dg))
+    pts = [(v.co.x, v.co.y) for v in me.vertices]
+    nb = {}
+    for e in me.edges:
+        a, b = e.vertices
+        nb.setdefault(a, []).append(b)
+        nb.setdefault(b, []).append(a)
+    bpy.data.objects.remove(obj)
+    bpy.data.curves.remove(curve)
+    bpy.data.meshes.remove(me)
+    seen, loops = set(), []
+    for start in nb:
+        if start in seen:
+            continue
+        loop, prev, cur = [start], None, start
+        seen.add(start)
+        while True:
+            nxt = [q for q in nb[cur] if q != prev and q not in seen]
+            if not nxt:
+                break
+            prev, cur = cur, nxt[0]
+            seen.add(cur)
+            loop.append(cur)
+        if len(loop) >= 3:
+            lp = [pts[i] for i in loop]
+            if font_path:
+                from .svgplate import _simplify
+                lp = _simplify(lp, tol_mm)
+            if len(lp) >= 3:
+                loops.append(lp)
+
+    def inside(pt, lp):
+        x, y, c = pt[0], pt[1], False
+        for i in range(len(lp)):
+            (x0, y0), (x1, y1) = lp[i], lp[i - 1]
+            if (y0 > y) != (y1 > y) and x < x0 + (x1 - x0) * (y - y0) / (y1 - y0):
+                c = not c
+        return c
+    return [(lp, sum(inside(lp[0], o) for o in loops if o is not lp) % 2 == 1) for lp in loops]
+
+
+def glyph_mesh(text, size_mm, depth_mm, font_path=None):
     """Mesh data (verts in mm, faces) of a centred, extruded text string, facing +Z."""
     curve = bpy.data.curves.new("glyph_tmp", "FONT")
     curve.body = text
+    if font_path:
+        curve.font = _font(font_path)
     curve.size = size_mm
     curve.extrude = depth_mm / 2.0
     curve.align_x = "CENTER"
     curve.align_y = "CENTER"
-    curve.resolution_u = 3
+    curve.resolution_u = 3 if font_path is None else 2
     obj = bpy.data.objects.new("glyph_tmp", curve)
     bpy.context.scene.collection.objects.link(obj)
     dg = bpy.context.evaluated_depsgraph_get()

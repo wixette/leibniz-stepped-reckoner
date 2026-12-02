@@ -193,6 +193,43 @@ def bent_band(mb, front, tops, bots, t, mat):
         _quad_out(mb, [F(i, bots[i]), F(i, tops[i]), B(i, tops[i]), B(i, bots[i])], (front[i][0] - front[j][0], front[i][1] - front[j][1], 0.0), mi)
 
 
+GLYPH_TOL = 0.06   # how closely the digits' outlines follow the font's curves (mm)
+
+
+def glyph_into(mb, text, size, font, matrix, mat, depth=0.0):
+    """A digit from the font's simplified outlines: a flat face (depth 0) or a solid depth thick,
+    centred and facing +Z in its own frame, placed by matrix (bl.frame_matrix)."""
+    t = MeshBuilder()
+    loops = bl.glyph_loops(text, size, font, GLYPH_TOL)
+    outs = [lp for lp, c in loops if not c]
+    ins = [lp for lp, c in loops if c]
+    if depth <= 0.0:
+        t.flat_fill(outs, ins, 0.0, mat)
+    else:
+        inside = lambda pt, lp: sum(1 for i in range(len(lp)) if (lp[i][1] > pt[1]) != (lp[i - 1][1] > pt[1]) and pt[0] < lp[i][0] + (lp[i - 1][0] - lp[i][0]) * (pt[1] - lp[i][1]) / (lp[i - 1][1] - lp[i][1])) % 2 == 1
+        for o in outs:
+            t.prism_holes(o, [h for h in ins if inside(h[0], o)], "XY", -depth / 2.0, depth / 2.0, mat)
+    mb.add_mesh_data(t.verts, t.faces, matrix, mat)
+
+
+def engraved_plate(mb, rim, holes, z0, z1, mat, glyphs, depth, font, smooth_rim=False):
+    """A flat plate (XY, z0 to z1) with digits engraved in its top: its top layer, depth deep, has
+    the glyphs' outlines cut out (their counters left standing), and each glyph's floor is filled
+    with wax (the period's way of making engraved figures read). glyphs: [(text, size, (cx, cy),
+    (ux, uy), wax material)], u the text's x axis in the plane."""
+    g_holes, g_isl = [], []
+    for text, size, (cx, cy), (ux, uy), wax in glyphs:
+        to_w = lambda x, y: (cx + x * ux - y * uy, cy + x * uy + y * ux)
+        outs, ins = [], []
+        for lp, counter in bl.glyph_loops(text, size, font, GLYPH_TOL):
+            (ins if counter else outs).append([to_w(x, y) for x, y in lp])
+        g_holes += outs
+        g_isl += ins
+        mb.flat_fill(outs, ins, z1 - depth + 0.02, wax)   # the wax at the engraving's floor
+    mb.prism_holes(rim, holes, "XY", z0, z1 - depth, mat)
+    mb.prism_holes(rim, holes + g_holes, "XY", z1 - depth - 0.01, z1, mat, islands=g_isl)
+
+
 def scalloped(r, ct):
     """The counter's dial plate's outline, radius r with ct['scallops'] small scallops (Badur's
     photo of the original), as [(x, y)] about its centre."""
@@ -463,6 +500,13 @@ def build(p):
     cp = p.v(M2 + "carry_planes")
     pair, ov = cp["pair"], cp["mesh_overhang"]
     dl = p.v(M2 + "digit_labels")  # enlarged for teaching (see params: not a documented size)
+    # the digits: EB Garamond's old-style figures (blender/fonts), sized so that its
+    # tallest figures (6, 8) stand as tall as the plain digits did; the others are smaller, as on
+    # the original's engraved figures (the owner, after Badur's photo, 2026-12-03)
+    dfont = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", dl["font"])
+    _h = lambda t, f: (lambda ys: max(ys) - min(ys))([q[1] for lp, _ in bl.glyph_loops(t, 1.0, f) for q in lp])
+    dfac = _h("0", None) / _h("6", dfont)
+    edepth = dl["engrave_depth"]
     dy0, dy1 = dl["result_disc_y"]
     rd = dl["result_disc_r"]                    # the disc, without its rim
     rim_dr, rim_t = dl["result_rim"]
@@ -501,8 +545,7 @@ def build(p):
             nrm, tan = (math.cos(a), 0.0, math.sin(a)), (math.sin(a), 0.0, -math.cos(a))
             o = (nrm[0] * (r_out + 0.12), (dy0 + dy1) / 2.0, nrm[2] * (r_out + 0.12))
             glyphs.append(o)
-            verts, faces = bl.glyph_mesh(str(d), dl["result_glyph_size"], 0.25)
-            mb.add_mesh_data(verts, faces, bl.frame_matrix(o, tan, (0, 1, 0)), "ink_black")
+            glyph_into(mb, str(d), dl["result_glyph_size"] * dfac, dfont, bl.frame_matrix(o, tan, (0, 1, 0)), "ink_black", 0.25)
         # the Einzahn (one pointed tooth on a ring) in the plane of its own store's five-horn p,
         # and the small ten-wheel in the plane of the store below (k - 1), which turns it
         ea, eb = pair[k % 2]
@@ -1221,8 +1264,7 @@ def build(p):
             ur, ut = (math.cos(ph), math.sin(ph)), (math.sin(ph), -math.cos(ph))
             gx, gy = dk_["glyph_r"] * ur[0], dk_["glyph_r"] * ur[1]
             wg.append((gx, gy, dz1 + 0.15))
-            verts, faces = bl.glyph_mesh(str(s_), dl["setting_glyph_size"], 0.0)   # flat: read from above only
-            mb.add_mesh_data(verts, faces, bl.frame_matrix((gx, gy, dz1 + 0.05), (ut[0], ut[1], 0), (ur[0], ur[1], 0)), "ink_black")
+            glyph_into(mb, str(s_), dl["setting_glyph_size"] * dfac, dfont, bl.frame_matrix((gx, gy, dz1 + 0.05), (ut[0], ut[1], 0), (ur[0], ur[1], 0)), "ink_black")   # flat: read from above only
         kzones += [bl.zone(mb, z_disc, "part.digitDisc"), lever_zone]
         dial = mb.build(f"pm.setting_dial.{j}", col, (px, py, 0))
         bl.set_zones(dial, kzones)
@@ -1236,7 +1278,7 @@ def build(p):
         # the window, a hole beside each for the lever's pin, the window in the middle of the blank
         # between 9 and 0 (at the back); it lies in a round hole of the carriage's cover, flush with it
         mb = MeshBuilder()
-        holes_, pg = [], []
+        holes_, pg, eng = [], [], []
         wr0, wr1 = pl_["window_r"]
         hw_ = pl_["window_half_width"]
         holes_.append([(-hw_, wr0), (hw_, wr0), (hw_, wr1), (-hw_, wr1)])
@@ -1245,9 +1287,8 @@ def build(p):
             holes_.append([(u + pt_["pin_r"] * math.cos(a), w + pt_["pin_r"] * math.sin(a)) for u, w in geom.circle(pl_["hole_radius"], 10)])
             gx, gy = dl["setting_glyph_r"] * math.cos(a), dl["setting_glyph_r"] * math.sin(a)
             pg.append((gx, gy, z_plate + 2.25))
-            verts, faces = bl.glyph_mesh(str(s_), dl["setting_glyph_size"], 0.0)   # flat (the triangle budget)
-            mb.add_mesh_data(verts, faces, bl.frame_matrix((gx, gy, z_plate + 2.05), (1, 0, 0), (0, 1, 0)), "ink_black")
-        mb.prism_holes(geom.circle(dl["setting_plate_r"], 72), holes_, "XY", z_plate, z_plate + 2.0, "brass_satin")
+            eng.append((str(s_), dl["setting_glyph_size"] * dfac, (gx, gy), (1.0, 0.0), "ink_black"))
+        engraved_plate(mb, geom.circle(dl["setting_plate_r"], 72), holes_, z_plate, z_plate + 2.0, "brass_satin", eng, edepth, dfont)
         plate = static(mb.build(f"pm.setting_plate.{j}", col, (px, py, 0)))
         bl.set_anchors(plate, "glyph_anchors", pg)
         bl.set_anchors(plate, "window", [(0.0, (wr0 + wr1) / 2.0, z_plate)])
@@ -1548,8 +1589,7 @@ def build(p):
     u_cut = xt - dx + 0.05
     rdp = ct["dial_plate_radius"]
     dial = [(max(u, u_cut), w) for u, w in scalloped(rdp, ct)]
-    mb.prism_holes(dial, [geom.circle(sleeve_hole, 64)], "XY", dz - 2.0, dz, "brass_polished")
-    mb.prism(geom.circle(r_in - 0.3, 64), "XY", dz, dz + ct["centre_z"][1], "brass_satin", smooth=True)
+    # (the dial plate and the brass centre are built with their engraved numbers, below)
     # the centre: a turned steel tower of five rings with a small ball on top (photos of the
     # original and the replica, Brandt's Abb. II 5), standing on the brass centre
     zc = dz + ct["centre_z"][1] - 0.3            # its foot just inside the brass, not on its face
@@ -1569,17 +1609,19 @@ def build(p):
     tower.append((0.0, z_hi + 2.65))
     lathe(mb, tower, "steel")
     black, red = [], []
+    eng_b, eng_r = [], []
     # as on the original (Badur's photo): the centre's numbers run clockwise from 0 at the stop
-    # and count additions (black), the outer circle's anticlockwise and count subtractions (red)
+    # and count additions (black), the outer circle's anticlockwise and count subtractions (red);
+    # engraved, upright for the operator at the front
     for k in range(10):
-        for rr, a_deg, txt, mat, z, store in ((ct["red_r"], 72.0 - 36.0 * k, str(k), "ink_black", dz + ct["centre_z"][1] + 0.05, black),
-                                              (ct["black_r"], 108.0 + 36.0 * k, str(k), "ink_red", dz + 0.05, red)):
+        for rr, a_deg, txt, mat, z, store, eng_ in ((ct["red_r"], 72.0 - 36.0 * k, str(k), "ink_black", dz + ct["centre_z"][1] + 0.05, black, eng_b),
+                                                    (ct["black_r"], 108.0 + 36.0 * k, str(k), "ink_red", dz + 0.05, red, eng_r)):
             a = math.radians(a_deg)
             gx, gy = rr * math.cos(a), rr * math.sin(a)
             store.append((gx, gy, z))
-            verts, faces = bl.glyph_mesh(txt, gs, 0.2)
-            # lying on the top, upright for the operator at the front
-            mb.add_mesh_data(verts, faces, bl.frame_matrix((gx, gy, z), (1, 0, 0), (0, 1, 0)), mat)
+            eng_.append((txt, gs * dfac, (gx, gy), (1.0, 0.0), mat))
+    engraved_plate(mb, dial, [geom.circle(sleeve_hole, 64)], dz - 2.0, dz, "brass_polished", eng_r, edepth, dfont)
+    engraved_plate(mb, geom.circle(r_in - 0.3, 64), [], dz, dz + ct["centre_z"][1], "brass_satin", eng_b, edepth, dfont)
     # the stop: a tapered steel strip raised over the ring in the pin's neck's plane, its wide end
     # on two screws on the plate beyond the ring, its tip on a screw on the brass centre by the tower
     ua = math.radians(stop_a)

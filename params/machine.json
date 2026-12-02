@@ -1129,6 +1129,8 @@
       },
       "digit_labels": {
         "v": {
+          "font": "blender/fonts/LeibnizDigits-OldStyle.ttf",
+          "engrave_depth": 0.3,
           "result_disc_r": 17.35,
           "result_rim": [
             0.4,
