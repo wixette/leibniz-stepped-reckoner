@@ -850,17 +850,23 @@ def build(p):
             mb.prism(geom.rect(sx_, r0 - 1.5, sx_ + 8.0, r0 - 0.3), "XY", sz0_, rt + gap_ + 0.01, "brass_satin")
             mb.prism(geom.rect(sx_, b0, sx_ + 8.0, b1), "XY", sz0_, rt + gap_ + 0.01, "brass_satin")
             czones.append(bl.zone(mb, z0_, "part.slideShoe"))
-    shoes(lfa, (bx0 + 2.0, rx_ - 10.0), fz0_, (sy0_, sy1_))
+    # the two guide frames on the front rail, centred under drums 7 and 0 (K. Badur, 2026-12-02:
+    # 'Mittig zu den Lagerbohrungen 2 und 16' of his carriage frame, the drum shafts 7 and 0)
+    shoes(lfa, (X[C - 1] - 4.0, X[0] - 4.0), fz0_, (sy0_, sy1_))
     (my0_, my1_), (mz0_, mz1_) = cr_["middle"]["y"], cr_["middle"]["z"]
     mb.prism(geom.rect(ci0, my0_, ci1, my1_), "XY", mz0_, mz1_, "brass_satin")
     shoes(lfb, (cx0 + 6.0, cx1 - 14.0), mz0_, (lfb["y"][1] + 0.3, my1_))
     # its rear bearings stand on a bar at the back, carried by the end bars
     (ry0_, ry1_), (rz0_, rz1_) = cr_["rear"]["y"], cr_["rear"]["z"]
     z0_ = len(mb.verts)
-    mb.prism(geom.rect(cx0, ry0_, cx1, ry1_), "XY", rz0_, rz1_, "brass_satin")
+    # within the drums' span: at the carriage's ends only its front part passes over the side
+    # walls' low parts (K. Badur: in its first place the carriage reaches 3.5 past the right wall)
+    em_ = cr_["end_bar"]["drum_margin"]
+    rbx0, rbx1 = X[C - 1] - em_, X[0] + em_
+    mb.prism(geom.rect(rbx0, ry0_, rbx1, ry1_), "XY", rz0_, rz1_, "brass_satin")
     rear_zone = bl.zone(mb, z0_, "part.rearBearings")
     ew_, (ez0_, ez1_) = cr_["end_bar"]["width"], cr_["end_bar"]["z"]
-    for ex0_ in (ci0, ci1 - ew_):
+    for ex0_ in (rbx0, rbx1 - ew_):
         mb.prism(geom.rect(ex0_, fy0_, ex0_ + ew_, ry1_), "XY", ez0_, ez1_, "brass_satin")
         mb.prism(geom.rect(ex0_, ry0_, ex0_ + ew_, ry1_), "XY", rz0_, ez0_ + 0.01, "brass_satin")
     # the detent catch (K. Badur's sheet 7, Pos. 75, as the owner reads it): its shapes from the
@@ -952,8 +958,7 @@ def build(p):
     bl.set_motion(carriage, "translate", (1, 0, 0), "Carriage (pars mobilis)", "Schlitten (pars mobilis)", unit="mm")
     bl.parent(carriage, root)
 
-    # the detent catch's free part (gold: the base, the pin and the hook; silver: the strip and the
-    # rivets, as on the replica's photos; it can only be released by hand, before the lead screw is
+    # the detent catch's free part (all steel, as K. Badur's are: only the rail's inserts are brass; it can only be released by hand, before the lead screw is
     # turned): the strip from its free end to pivot_dx, bent along the drawing's top view; at its
     # free end the cross-shaped base riveted to its front, the pin through it into its pit (a cone
     # at its end, inside the pit's ball shape), and the hook on top of the base, a bar of upright
@@ -972,7 +977,7 @@ def build(p):
     ct_ = big("CrossTop", ks_)
     cdep = (max(q[1] for q in ct_) - min(q[1] for q in ct_)) * ks_
     cf_ = big("CrossFront", ks_)
-    mb.prism([(mmx(u) - pvx, max(zf(v), 0.3)) for u, v in cf_], "XZ", sy0p - cdep, sy0p + 0.01, "brass_polished")
+    mb.prism([(mmx(u) - pvx, max(zf(v), 0.3)) for u, v in cf_], "XZ", sy0p - cdep, sy0p + 0.01, "steel")
     for rid in ("CrossRivetTop", "CrossRivetBottom"):
         rv = big(rid, ks_, 0.15)
         mb.prism([(mmx(u) - pvx, zf(v)) for u, v in rv], "XZ", sy0p - cdep - 0.4, sy0p - cdep + 0.01, "steel", smooth=True)
@@ -980,9 +985,9 @@ def build(p):
     pr_ = cat_["pin"]["radius"]
     pit_c = rail_top - cat_["pit"]["z_depth"] + cat_["pit"]["width"] / 2.0   # the pit's ball centre height
     face = lfa["y"][0] - pvy
-    mb.prism([(ox + u, pit_c + w) for u, w in geom.circle(pr_, 12)], "XZ", sy0p - cdep / 2.0, face + 0.1, "brass_polished", smooth=True)
+    mb.prism([(ox + u, pit_c + w) for u, w in geom.circle(pr_, 12)], "XZ", sy0p - cdep / 2.0, face + 0.1, "steel", smooth=True)
     n0 = len(mb.verts)
-    lathe(mb, [(0.0, 0.1), (pr_, 0.1), (0.12, 0.1 + (pr_ - 0.12)), (0.0, 0.1 + pr_)], "brass_polished", (0.0, 0.0, 0.0), 12)
+    lathe(mb, [(0.0, 0.1), (pr_, 0.1), (0.12, 0.1 + (pr_ - 0.12)), (0.0, 0.1 + pr_)], "steel", (0.0, 0.0, 0.0), 12)
     mb.verts[n0:] = [(ox + vx, face + vz, pit_c - vy) for vx, vy, vz in mb.verts[n0:]]
     # the hook: the drawing's top-view outline at the front view's height, on a stem on the base
     hf_ = big("HookFront", ks_)
@@ -990,10 +995,10 @@ def build(p):
     hook_top = big("HookTop", ks_, 0.12)
     hz0 = zf(loop_span(hf_, min(q[0] for q in hf_) + 1.0 / ks_)[1])   # its bottom, at its left end
     ymm = lambda v: sy1 - (v - ytop_u) * ks_ - pvy
-    mb.prism_holes([(mmx(u) - pvx, ymm(v)) for u, v in hook_top], [], "XY", hz0, hz1, "brass_polished")
+    mb.prism_holes([(mmx(u) - pvx, ymm(v)) for u, v in hook_top], [], "XY", hz0, hz1, "steel")
     stem_x = [mmx(u) - pvx for u, v in hf_ if zf(v) < hz0 - 0.1]
     if stem_x:
-        mb.prism(geom.rect(min(stem_x), sy0p - cdep + 0.3, max(stem_x), sy0p - 0.3), "XY", rail_top - 0.01, hz0 + 0.01, "brass_polished")
+        mb.prism(geom.rect(min(stem_x), sy0p - cdep + 0.3, max(stem_x), sy0p - 0.3), "XY", rail_top - 0.01, hz0 + 0.01, "steel")
     catch = mb.build("pm.carriage_catch", col, (pvx, pvy, 0.0))
     bl.set_motion(catch, "rotate", (0, 0, 1), "Carriage detent catch (pulled out of its pit by hand before a shift)", "Schlittenrastung (vor dem Verschieben von Hand ausgerastet)")
     bl.parent(catch, carriage)

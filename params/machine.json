@@ -945,14 +945,14 @@
       },
       "frame_x": {
         "v": {
-          "inner_left": 31.5,
-          "inner_right": 34.0,
+          "inner_left": 42.25,
+          "inner_right": 23.25,
           "side_wall": 10.0,
           "end_bar_left": 11.0
         },
         "unit": "mm",
         "conf": "doc",
-        "src": "Current (1.4.0+): 613 between the side walls, K. Badur's base frame (sheet 10, Pos. 1: 613 between its end plates), the 3 more than Lehmann's 610 at the left (inner_left 31.5, was 28.5): the carriage's detent catch, at its left end, then clears the left wall at the last place (2026-11-30). Current (v1.3.0): end_bar_left places the lead screw's start; the right end bar is not built. NL183/465 p. 13, 47, 107-110 (610 between the side walls; register digit 15 is 28.5 from the crank-side wall, digit 0 is 34 from the other), p. 95, 99 (side walls 10 thick), p. 93 (lower frame 629: end bars 11 on the crank side, 8 on the other)",
+        "src": "1.6.0: the frame 10.75 further left against the register and the carriage (inner_left 42.25, inner_right 23.25; 613 between the walls as before): K. Badur, 2026-12-02: from the base frame's left inner face to the carriage's left edge 28 (its leftmost place) to 283.5 (its first place), where it reaches 3.5 past the right inner face. Current (1.4.0+): 613 between the side walls, K. Badur's base frame (sheet 10, Pos. 1: 613 between its end plates), the 3 more than Lehmann's 610 at the left (inner_left 31.5, was 28.5): the carriage's detent catch, at its left end, then clears the left wall at the last place (2026-11-30). Current (v1.3.0): end_bar_left places the lead screw's start; the right end bar is not built. NL183/465 p. 13, 47, 107-110 (610 between the side walls; register digit 15 is 28.5 from the crank-side wall, digit 0 is 34 from the other), p. 95, 99 (side walls 10 thick), p. 93 (lower frame 629: end bars 11 on the crank side, 8 on the other)",
         "note": "The lower frame's plan view is drawn with the front at the top, so its right end bar (11) is on the crank side, the left in the front view."
       },
       "frame": {
@@ -1052,6 +1052,7 @@
             },
             "end_bar": {
               "width": 4.0,
+              "drum_margin": 22.0,
               "z": [
                 26.3,
                 29.9
@@ -1068,7 +1069,7 @@
             ],
             "catch": {
               "drawing": "design/drawings/catch-pos75.svg",
-              "pin_dx": -2.9,
+              "pin_dx": -5.5,
               "insert": {
                 "width": 11.0,
                 "depth": 4.0,
