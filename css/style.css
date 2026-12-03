@@ -598,7 +598,7 @@ body.resizing-rows, body.resizing-rows * { cursor: row-resize !important; }
   text-decoration: none;
 }
 .ref-list a:hover { background: var(--md-surface-high); }
-.ref-list b { font-weight: 600; color: var(--md-primary-text); }
+.ref-list b { font-weight: 600; color: var(--link); } /* a link's title, blue as the 8800 simulator's links */
 .ref-list span { grid-column: 1; color: var(--md-on-surface-variant); font-size: 13px; }
 .ref-list .icon { grid-row: 1 / span 2; grid-column: 2; width: 18px; height: 18px; color: var(--md-on-surface-variant); align-self: center; }
 .ref-list em { font-style: normal; font-size: 12px; color: var(--md-outline); }
