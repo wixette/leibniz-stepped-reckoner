@@ -236,31 +236,47 @@ export class CourseUI {
 
   /**
    * The controls a task asks for, as buttons in the task line (U18). Each works the toolbar's own
-   * control, so the same locks, lesson rules and reasons apply.
+   * control, so the same locks, lesson rules and reasons apply. Alternatives (an inner list) stand
+   * with "or" between them, so that they do not read as steps to take one after the other.
    * @private
-   * @param {import("./app.js").StripControl[]} controls
+   * @param {import("../teach/player.js").Task["controls"]} controls
    */
   taskButtons(controls) {
     return el(
       "span",
       { class: "task-controls" },
-      controls.flatMap((k) =>
-        TASK_CONTROLS[k].map(({ id, icon: ic, label, sign, tip }) => {
-          const iconOnly = !label && !sign;
-          const b = el("button", { class: `btn tonal${ic ? " has-icon" : ""}${iconOnly ? " icon-only" : ""}`, "data-for": id }, [
-            ic ? icon(ic) : null,
-            label ? el("span", { text: t(label) }) : null,
-            sign ? el("span", { class: "sym", "aria-hidden": "true", text: sign }) : null,
-          ]);
-          if (tip) setTip(b, t(tip));
-          b.addEventListener("click", () => {
-            const target = document.getElementById(id);
-            if (id === "numInput") target?.focus();
-            else target?.click();
-          });
-          return b;
-        }),
-      ),
+      controls.flatMap((group) => {
+        const alts = Array.isArray(group) ? group : [group];
+        const buttons = alts.map((k) => this.taskButtonGroup(k));
+        return buttons.flatMap((b, j) => (j === 0 ? [b] : [el("span", { class: "task-or", text: t("course.or") }), b]));
+      }),
+    );
+  }
+
+  /**
+   * The buttons of one control (the carriage has two arrows), kept together.
+   * @private
+   * @param {import("../teach/player.js").TaskControlName} k
+   */
+  taskButtonGroup(k) {
+    return el(
+      "span",
+      { class: "task-group" },
+      TASK_CONTROLS[k].map(({ id, icon: ic, label, sign, tip }) => {
+        const iconOnly = !label && !sign;
+        const b = el("button", { class: `btn tonal${ic ? " has-icon" : ""}${iconOnly ? " icon-only" : ""}`, "data-for": id }, [
+          ic ? icon(ic) : null,
+          label ? el("span", { text: t(label) }) : null,
+          sign ? el("span", { class: "sym", "aria-hidden": "true", text: sign }) : null,
+        ]);
+        if (tip) setTip(b, t(tip));
+        b.addEventListener("click", () => {
+          const target = document.getElementById(id);
+          if (id === "numInput") target?.focus();
+          else target?.click();
+        });
+        return b;
+      }),
     );
   }
 

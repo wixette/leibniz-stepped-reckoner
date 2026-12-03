@@ -628,6 +628,8 @@ body.resizing-rows, body.resizing-rows * { cursor: row-resize !important; }
 /* the controls the step asks for, right in the task line (U18) */
 .taskline { flex-wrap: wrap; }
 .taskline .task-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.taskline .task-group { display: flex; gap: 6px; }
+.taskline .task-or { align-self: center; padding: 0 2px; font-size: 0.875em; color: var(--md-on-surface-variant); }
 .taskline .btn { height: 32px; padding: 0 12px; }
 .taskline .btn.has-icon { padding-left: 10px; }
 .taskline .btn.icon-only { width: 32px; padding: 0; }

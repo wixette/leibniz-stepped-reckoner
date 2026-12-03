@@ -102,7 +102,7 @@ Free play has no tab: its controls are the machine toolbar, under the machine (P
 
 - **Machine toolbar** (floating at the stage's bottom, centered under the machine, U18): the number on the setting knobs, turn forward (+) and back (−) as one pair, carriage left and right with its place as another, boxed and named like the number box (U21), the revolution counter's pin (a dropdown box, U22) with a run to the stop on each side, backward and forward (U23), how the carry levers act (a dropdown box, U30), reset (U20), and the machine's sound on or off (U29). Icon plus short label where there is room, icons with tooltips where there is not (U18).
 - **Readouts** sit on the stage's top edge: the result as on the machine, grouped in threes; the turns the revolution counter has counted (red when backward); the carriage's place.
-- **View controls** float at the stage's top right (U15): a Reset view button (⌂), a − / + zoom pair (U24) and the Views menu, whose button names the view on show. The menu holds the eight views (two of them inside views, U11, and Taken apart) and three switches, Show the frame (U32), Color by part (U31) and Slow motion (U33). Opening the front, fading and taking apart follow the view (U14, U15). They change how the machine is *shown*, not its state, so they stay enabled in a lesson, except where a step depends on them.
+- **View controls** float at the stage's top right (U15): a Reset view button (⌂), a − / + zoom pair (U24) and the Views menu, whose button names the view on show. The menu holds the nine views (two of them inside views, U11, and Taken apart) and three switches, Show the frame (U32), Color by part (U31) and Slow motion (U33). Opening the front, fading and taking apart follow the view (U14, U15). They change how the machine is *shown*, not its state, so they stay enabled in a lesson, except where a step depends on them.
 
 ### U5 — A dark Material 3 theme for a classroom: blue, with one color per meaning
 
@@ -452,3 +452,12 @@ The crank turns at 300° a second, so one turn takes 1.2 s, and the quick moment
 - **The sounds follow the motion,** since they are struck by the parts as they pass, not by a clock.
 - It is not remembered: a page opens at the normal speed.
 - The status line says what it does.
+
+### U34 — The Carriage view, and alternatives in the task line
+
+Two things in the lessons read wrong (the owner, 2026-12-03).
+
+- **Sliding the carriage is watched from the front.** The overview looks at the machine on a diagonal, so "slide the carriage to the left" had no plain left and right. The **Carriage** view shows the whole machine straight from the front and about 37° above, the lead screw across the picture. Every lesson step that slides the carriage uses it, and it is in the Views menu after Counter.
+- **Alternatives stand with "or" between them.** A task line's buttons read as steps to take in order (set the number, then turn), so "[Run to stop] [+]" read as "run to the stop, then turn". A task names alternatives as an inner list (`controls: ["pin", ["toStop", "add"]]`), and the task line puts "or" between them: "[Pin] [Run to stop] or [+]".
+- **A step highlights only the setting dials its number takes:** "Set 2000" lights the four lowest dials, as "Set 3" lights the units dial alone (`dials(n)` in js/teach/lessons.js). Only the steps that introduce the knobs light them all.
+- **A step about the counter's pin highlights the ring and the pin, not the plate:** the highlight's tint made the plate's black numbers hard to tell from the red, while the text names them by color.

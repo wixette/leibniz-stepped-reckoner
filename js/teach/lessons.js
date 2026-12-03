@@ -13,6 +13,13 @@ export const settingNumber = (m) => m.settings.reduce((a, s, i) => a + s * 10 **
 const allLevel = (m) => m.pending.every((p) => p === 0);
 
 /**
+ * The setting dials a number of `n` digits takes, units first: a step that asks for a number
+ * highlights only these, as a step asking for 3 highlights the units dial alone.
+ * @param {number} n
+ */
+const dials = (n) => Array.from({ length: n }, (_, i) => `pm.setting_dial.${i}`);
+
+/**
  * @param {number} n
  * @param {number} wrong
  * @returns {Task}
@@ -89,7 +96,7 @@ const add = {
     {
       do: [{ reset: {} }],
       view: "overview",
-      highlight: ["pm.setting_dial.*"],
+      highlight: dials(4),
       text: "l.add.wholeNumber",
       task: {
         check: (m) => m.turns === 1 && m.shownNumber() === 1234,
@@ -143,7 +150,7 @@ const carry = {
     {
       do: [{ reset: { result: 99 } }],
       view: "knobs",
-      highlight: ["pm.setting_dial.*"],
+      highlight: dials(1),
       text: "l.carry.yourTurn",
       task: {
         check: (m) => m.turns === 1 && m.shownNumber() === 100 && allLevel(m),
@@ -285,10 +292,10 @@ const subtract = {
     },
     {
       view: "knobs",
-      highlight: ["pm.setting_dial.*"],
+      highlight: dials(4),
       text: "l.sub.tooMuch",
       task: {
-        check: (m) => registerValue(m) < 0,
+        check: (m) => settingNumber(m) === 2000 && m.turns === -2 && registerValue(m) === -1001,
         solve: (m) => {
           m.setNumber(2000);
           m.turn(-1);
@@ -300,7 +307,7 @@ const subtract = {
         controls: ["input", "sub"],
       },
     },
-    { view: "register", highlight: ["pi.window"], text: "l.sub.belowZero" },
+    { view: "register", highlight: ["pi.window"], text: "l.sub.belowZero", expect: (m) => registerValue(m) === -1001 },
   ],
   finalCheck: (m) => registerValue(m) < 0,
 };
@@ -312,9 +319,9 @@ const carriage = {
   title: "l.shift.title",
   summary: "l.shift.summary",
   steps: [
-    { do: [{ reset: {} }], view: "knobs", highlight: ["pm.setting_dial.*"], text: "l.shift.intro", task: setInput(12, 21) },
+    { do: [{ reset: {} }], view: "knobs", highlight: dials(2), text: "l.shift.intro", task: setInput(12, 21) },
     { view: "overview", highlight: ["pm.main_crank"], text: "l.shift.turnOnce", task: turnTo(12, 1) },
-    { highlight: ["pm.carriage", "frame.lead_screw"], text: "l.shift.slide", task: shiftTo(1, 2) },
+    { view: "carriage", highlight: ["pm.carriage", "frame.lead_screw"], text: "l.shift.slide", task: shiftTo(1, 2) },
     {
       view: "register",
       highlight: ["pi.window"],
@@ -338,10 +345,10 @@ const multiply = {
   title: "l.mul.title",
   summary: "l.mul.summary",
   steps: [
-    { do: [{ reset: {} }], view: "knobs", highlight: ["pm.setting_dial.*"], text: "l.mul.intro", task: setInput(1709, 1790) },
+    { do: [{ reset: {} }], view: "knobs", highlight: dials(4), text: "l.mul.intro", task: setInput(1709, 1790) },
     {
       view: "counter",
-      highlight: ["pm.counter_ring", "pm.counter_pin", "pm.counter_plate"],
+      highlight: ["pm.counter_ring", "pm.counter_pin"],
       callouts: [{ node: "pm.counter_plate", text: "l.mul.stop", anchor: "stop_point", value: false }],
       text: "l.mul.pin5",
       task: { check: (m) => m.pin === 5 && m.offset === 0, solve: (m) => m.setPin(5), wrong: (m) => m.setPin(6), controls: ["pin"] },
@@ -353,11 +360,11 @@ const multiply = {
         check: (m) => m.pin === 5 && m.offset === 0 && m.blocked,
         solve: (m) => m.runToStop(),
         wrong: (m) => m.turn(1),
-        controls: ["toStop", "add"],
+        controls: [["toStop", "add"]],
       },
     },
     { view: "register", highlight: ["pi.window"], text: "l.mul.first", expect: (m) => m.shownNumber() === 8545 },
-    { view: "overview", highlight: ["pm.carriage"], text: "l.mul.shift1", task: shiftTo(1, 2) },
+    { view: "carriage", highlight: ["pm.carriage"], text: "l.mul.shift1", task: shiftTo(1, 2) },
     {
       view: "counter",
       highlight: ["pm.counter_ring", "pm.counter_pin"],
@@ -372,7 +379,7 @@ const multiply = {
           m.setPin(5);
           m.runToStop();
         },
-        controls: ["pin", "toStop", "add"],
+        controls: ["pin", ["toStop", "add"]],
       },
     },
     {
@@ -389,7 +396,7 @@ const multiply = {
           m.setPin(3);
           m.turn(1);
         },
-        controls: ["shift", "pin", "toStop", "add"],
+        controls: ["shift", "pin", ["toStop", "add"]],
       },
     },
     { view: "register", highlight: ["pi.window"], text: "l.mul.recap", expect: (m) => m.shownNumber() === 623785 },
@@ -405,13 +412,18 @@ const divide = {
   summary: "l.div.summary",
   steps: [
     { do: [{ reset: { result: 623785 } }], view: "register", highlight: ["pi.window"], text: "l.div.intro" },
-    { view: "knobs", highlight: ["pm.setting_dial.*"], text: "l.div.setDivisor", task: setInput(1709, 1790) },
-    { view: "overview", highlight: ["pm.carriage"], text: "l.div.shift2", task: shiftTo(2, 1) },
+    { view: "knobs", highlight: dials(4), text: "l.div.setDivisor", task: setInput(1709, 1790) },
+    { view: "carriage", highlight: ["pm.carriage"], text: "l.div.shift2", task: shiftTo(2, 1) },
     {
       // the pin beside the stop, at black 0: each subtraction moves it on one black number, so it
       // counts them (K. Badur: for dividing, the pin goes in front of the inner circle's 0)
-      do: [{ pin: 0 }, { turn: -1, times: 3 }],
       view: "counter",
+      highlight: ["pm.counter_ring", "pm.counter_pin"],
+      text: "l.div.pin0",
+      task: { check: (m) => m.pin === 0 && m.ringTurns === 0, solve: (m) => m.setPin(0), wrong: (m) => m.setPin(9), controls: ["pin"] },
+    },
+    {
+      do: [{ turn: -1, times: 3 }],
       highlight: ["pm.counter_ring"],
       text: "l.div.three",
       expect: (m) => m.ringTurns === -3 && registerValue(m) === 111085,
@@ -424,7 +436,7 @@ const divide = {
       text: "l.div.addBack",
       expect: (m) => m.ringTurns === -3 && registerValue(m) === 111085,
     },
-    { view: "overview", highlight: ["pm.carriage"], text: "l.div.shift1", task: shiftTo(1, 0) },
+    { view: "carriage", highlight: ["pm.carriage"], text: "l.div.shift1", task: shiftTo(1, 0) },
     {
       do: [{ pin: 0 }, { divideDigit: true }],
       view: "counter",
@@ -432,7 +444,7 @@ const divide = {
       text: "l.div.six",
       expect: (m) => m.ringTurns === -6 && registerValue(m) === 8545,
     },
-    { view: "overview", highlight: ["pm.carriage"], text: "l.div.shift0", task: shiftTo(0, 1) },
+    { view: "carriage", highlight: ["pm.carriage"], text: "l.div.shift0", task: shiftTo(0, 1) },
     {
       do: [{ pin: 0 }, { divideDigit: true }],
       view: "counter",

@@ -110,6 +110,10 @@ export function viewSubjects(root) {
     // straight from the front (x 0): a sideways tilt turns the picture about the view axis, and
     // a round dial in a turned box fills less of it (A3-14)
     counter: view({ x: 0, y: 1, z: 0.35 }, ["pm.counter_ring", "pm.counter_plate"]),
+    // the whole machine straight from the front and above (about 37 deg up), so that the carriage
+    // moves plainly left and right along the lead screw (the owner, 2026-12-03: the overview's
+    // diagonal hid which way it went)
+    carriage: of({ x: 0, y: 0.75, z: 1 }, () => [root]),
     drum: {
       ...view({ x: 0.95, y: 0.35, z: 0.3 }, ["pm.drum.0", "pi.sum_wheel.0", "pm.setting_rack.0"]),
       inside: ["pm.drum.0", "pm.setting_rack.0", "pi.sum_wheel.0"],

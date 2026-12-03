@@ -161,7 +161,7 @@ export class App {
     const c = this.course;
     if (!c || c.finished) return null;
     const task = c.lesson.steps[c.i].task;
-    return new Set(task && !c.playing ? task.controls : []);
+    return new Set(task && !c.playing ? task.controls.flat() : []);
   }
 
   /**
