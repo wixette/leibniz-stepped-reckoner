@@ -437,6 +437,7 @@ Inside the machine most moving parts are brass, as they are on the original, and
 - **The numbers stay readable:** the digits and the white bands they are printed on keep their colors.
 - **Every part has its color:** acceptance check A3-17 fails if a mesh keeps its own look in this mode, other than the digits, their bands and the stand's wood. (Until 1.4.0 the frame did: a pattern for numbered parts, `frame.*`, named it and matched nothing.)
 - The status line says what the colors are for, and to hover over a part for its name.
+- **Neighbors differ** (the owner, 2026-12-03): the gray fixed frame, the slate carriage frame, the lime lead screw and its indigo end crank, the red-orange catch (its whole strip, the fixed end too), the gold nut, the teal main crank on the brown Magna Rota; the carriage's narrow left wall is part of the carriage's cover, as the end wall above it is. A colour may name materials (`PART_COLOURS`' third entry), for a part built within another's node: the end crank within its screw's, the strip's fixed end and the nut within the carriage's.
 
 ### U32 — Show the frame
 
@@ -444,6 +445,7 @@ With the frame off the reader wants the mechanism, and since v1.3.0 much of it s
 
 - The carriage's own floor and bearing bar are in the node that carries everything riding on it, so the page does not hide that node: it draws its own meshes with an invisible material (js/app/stage.js `structure()`, the Highlighter's `setConcealed`); clicks and hover labels pass through them.
 - The inside views hide all of it, as they hid the case.
+- **The parts that move the carriage stay** (the owner, 2026-12-03): the lead screw's nut with its pins and bracket, and the detent catch with its whole strip. The nut and the strip's fixed part are in the carriage's node, so they have materials of their own (`brass_nut`, `brass_nut_pin`, `steel_strip`) that the page leaves shown (js/scene/teachScene.js `KEEP_SHOWN`). The carriage's own meshes are told by their numbered names (`pmcarriage_3`); a name prefix alone had also caught the catch (`pmcarriage_catch`).
 
 
 ### U33 — Slow motion

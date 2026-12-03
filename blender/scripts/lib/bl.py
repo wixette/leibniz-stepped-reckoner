@@ -31,6 +31,15 @@ MATERIALS = {
     # the pentagons: steel, named apart so the Carry view can draw them half-transparent
     # (js/scene/teachScene.js, veil)
     "steel_pentagon": ((0.55, 0.56, 0.58), 1.0, 0.28, "brushed"),
+    # the end crank's steel, named apart from its lead screw's so that "Color by part" can tell
+    # the two apart within the screw's node (js/scene/teachScene.js, PART_COLOURS)
+    "steel_crank": ((0.55, 0.56, 0.58), 1.0, 0.28, "brushed"),
+    # the detent strip's fixed part and the lead screw's nut (with its bracket and pins), named
+    # apart from the carriage's frame that holds them: "Color by part" colours them as their own
+    # parts, and hiding the frame keeps them (js/app/stage.js, KEEP_SHOWN)
+    "steel_strip": ((0.55, 0.56, 0.58), 1.0, 0.28, "brushed"),
+    "brass_nut": ((0.78, 0.58, 0.26), 1.0, 0.38, "brushed"),
+    "brass_nut_pin": ((0.86, 0.64, 0.28), 1.0, 0.20, "brushed"),
     "enamel_white": ((0.85, 0.83, 0.76), 0.0, 0.30, None),
     # wax filling the engraved figures, as on engraved brass of the period: an aged lampblack
     # (#2B2620) and an aged vermilion (#8E3A2C), matte (the owner, 2026-12-03)

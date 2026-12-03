@@ -852,13 +852,13 @@ def build(p):
 
     hz_ = ez(ec["handle_axis_y"])
     sl, axs, bo_ = ec["sleeve"], ec["axis"], ec["boss"]
-    mb.prism(geom.circle(axs["radius"] * es, 24), "YZ", ex(axs["x"][0]) - 0.01, ex(axs["x"][1]), "steel", smooth=True)
-    mb.prism(geom.circle(sl["radius"] * es, 32), "YZ", ex(sl["x"][0]), ex(sl["x"][1]), "steel", smooth=True)
-    mb.prism([(u, w + ez(bo_["centre_y"])) for u, w in geom.circle(bo_["radius"] * es, 32)], "YZ", ex(bo_["x"][0]), ex(bo_["x"][1]), "steel", smooth=True)
+    mb.prism(geom.circle(axs["radius"] * es, 24), "YZ", ex(axs["x"][0]) - 0.01, ex(axs["x"][1]) + 0.3, "steel_crank", smooth=True)
+    mb.prism(geom.circle(sl["radius"] * es, 32), "YZ", ex(sl["x"][0]), ex(sl["x"][1]), "steel_crank", smooth=True)
+    mb.prism([(u, w + ez(bo_["centre_y"])) for u, w in geom.circle(bo_["radius"] * es, 32)], "YZ", ex(bo_["x"][0]), ex(bo_["x"][1]), "steel_crank", smooth=True)
     bar = max(_ec_loops(edwg, ec["bar"], es, 0.03), key=lambda lp: abs(_ec_area(lp)))
     hw_ = ec["bar_half_width"] * es
-    mb.prism([(ex(xd), ez(yd)) for xd, yd in bar], "XZ", -hw_, hw_, "steel")
-    turned_x(ec["cap"], hz_, "steel", 24)
+    mb.prism([(ex(xd), ez(yd)) for xd, yd in bar], "XZ", -hw_, hw_, "steel_crank")
+    turned_x(ec["cap"], hz_, "steel_crank", 24)
     turned_x(ec["wood"], hz_, "oak_handle", 32)
     turned_x(ec["ball"], hz_, "brass_polished", 20)
     mb.cylinder_uvs("oak_handle", (0.0, 0.0, hz_), (1.0, 0.0, 0.0), 10.0)
@@ -900,10 +900,6 @@ def build(p):
     fb_ = cr_["front_bar"]
     mb.prism(geom.rect(ci0, s_plane, rx_, fy1_), "XY", fz0_, fz1_, "brass_satin")
     mb.prism(geom.rect(ci0, s_plane + 0.1, ci1, s_plane + 0.1 + fb_["depth"]), "XY", fb_["z"][0], fb_["z"][1], "brass_satin")   # 0.1 behind the strip
-    # the narrow side wall: the carriage's left end coming down in front of the rail, from the
-    # front panel back to just in front of the catch (Badur's replica, the photos)
-    nw_ = cr_["narrow_wall"]
-    mb.prism(geom.rect(ci0, p.v(M2 + "carriage_front_panel_y")[1] + 0.1, ci0 + nw_["thickness"], nw_["y_back"]), "XY", nw_["z"][0], nw_["z"][1], "brass_satin")
     bar_zone = bl.zone(mb, z_bar, "part.bearingBar")
     (sy0_, sy1_), (sz0_, sz1_) = cr_["shoe_y"], cr_["shoe_z"]
     gap_ = cr_["pad_gap"]
@@ -975,10 +971,12 @@ def build(p):
     fixed_d = sorted(set([piv + 0.2, piv + 2.0, d_hi - 2.5, d_hi - 1.0, d_hi] +
                          [d + e for d in tab_d for e in (-0.15, 0.15)] + [piv + 4.0 * k for k in range(1, 4)]))
     rows = [strip_at(d) for d in fixed_d]
-    bent_band(mb, [(catch_x + d, r[0]) for d, r in zip(fixed_d, rows)], [r[1] for r in rows], [r[2] for r in rows], s_t, "steel")
+    # (its own material, though the carriage's node holds it: "Color by part" colours it as the
+    # catch, and hiding the frame keeps it; js/scene/teachScene.js, js/app/stage.js)
+    bent_band(mb, [(catch_x + d, r[0]) for d, r in zip(fixed_d, rows)], [r[1] for r in rows], [r[2] for r in rows], s_t, "steel_strip")
     sx_ = catch_x + st_["screw_dx"]
     syf = strip_at(st_["screw_dx"])[0]
-    mb.prism([(sx_ + u, st_["screw_z"] + w) for u, w in geom.circle(1.4, 8)], "XZ", syf - 0.6, syf + 0.01, "steel", smooth=True)
+    mb.prism([(sx_ + u, st_["screw_z"] + w) for u, w in geom.circle(1.4, 8)], "XZ", syf - 0.6, syf + 0.01, "steel_strip", smooth=True)
     czones.append(bl.zone(mb, z_strip, "part.detentCatch"))
     # the nut (K. Badur's sheet 4, Pos. 49): a brass cylinder round the lead screw, with a collar
     # at its left end, and three guide pins pressed in from outside, 120 deg apart, each riding
@@ -989,11 +987,13 @@ def build(p):
     z_nut = len(mb.verts)
     ring_o = [(ny + u, nz + w) for u, w in geom.circle(nt_["radius"], 32)]
     ring_i = [(ny + u, nz + w) for u, w in geom.circle(bore, 32)]
-    mb.prism_holes(ring_o, [ring_i], "YZ", nx0, nx1, "brass_satin")
+    # (the nut and its bracket in materials of their own, as the strip's fixed part: its own
+    # colour, and kept when the frame is hidden, since it drives the carriage)
+    mb.prism_holes(ring_o, [ring_i], "YZ", nx0, nx1, "brass_nut")
     co_ = nt_["collar"]
-    mb.prism_holes([(ny + u, nz + w) for u, w in geom.circle(co_["radius"], 32)], [ring_i], "YZ", nx0 - co_["length"], nx0 + 0.01, "brass_satin")
+    mb.prism_holes([(ny + u, nz + w) for u, w in geom.circle(co_["radius"], 32)], [ring_i], "YZ", nx0 - co_["length"], nx0 + 0.01, "brass_nut")
     bx0_, bx1_ = X[0] + nt_["bracket_x"][0], X[0] + nt_["bracket_x"][1]
-    mb.prism(geom.rect(bx0_, fy1_ - 0.5, bx1_, ny), "XY", nz + nt_["radius"] - 0.5, fz1_, "brass_satin")
+    mb.prism(geom.rect(bx0_, fy1_ - 0.5, bx1_, ny), "XY", nz + nt_["radius"] - 0.5, fz1_ - 0.1, "brass_nut")   # 0.1 under the floor plate's top: no shared face
     # the pins: the groove's middle passes the top (90 deg) at the nut's middle (the screw's
     # phase, above), and an angle a further round at lead x a / 360 further along
     pcx = (nx0 + nx1) / 2.0
@@ -1004,7 +1004,7 @@ def build(p):
         if px_ > pcx + pitch_x / 2.0:
             px_ -= pitch_x
         n0 = len(mb.verts)
-        mb.prism([(px_ + u, w) for u, w in geom.circle(nt_["pin_radius"], 10)], "XY", tip_r, nt_["radius"] + 0.4, "brass_polished", smooth=True)
+        mb.prism([(px_ + u, w) for u, w in geom.circle(nt_["pin_radius"], 10)], "XY", tip_r, nt_["radius"] + 0.4, "brass_nut_pin", smooth=True)
         # turn it from pointing up (+z) to pointing out at a_deg in the screw's section
         ca, sa = math.cos(math.radians(a_deg - 90.0)), math.sin(math.radians(a_deg - 90.0))
         mb.verts[n0:] = [(vx, ny - vz * sa, nz + vz * ca) for vx, vy, vz in mb.verts[n0:]]
@@ -1556,6 +1556,11 @@ def build(p):
     ripple_frame(mb, c_out, False, 3, max(cw_) / 3.0, rf["ridge_height"], 4, rf["base"], "XY", zt + 0.25, "brass_polished", widths=c_w, cut=cuts)
     wz0 = cs["carriage_wall_z0"]
     mb.prism(geom.rect(cx0, pnl1, cx0 + 3.0, ky1), "XY", wz0, kz0, "brass_satin")       # left end
+    # the narrow side wall: the carriage's left end coming down in front of the rail, from the
+    # front panel back to just in front of the catch (Badur's replica, the photos); it continues
+    # the left end, so the two are one part (and one colour in "Color by part")
+    nw_ = fr["carriage_runners"]["narrow_wall"]
+    mb.prism(geom.rect(ci0, p.v(M2 + "carriage_front_panel_y")[1] + 0.1, ci0 + nw_["thickness"], nw_["y_back"]), "XY", nw_["z"][0], nw_["z"][1], "brass_satin")
     mb.prism(geom.rect(xs - 3.0, pnl1, xr, ky1), "XY", zn, zn + 2.0, "brass_satin")       # underside of the right part
     mb.prism(geom.rect(xr - 3.0, pnl1, xr, ky1), "XY", zn + 2.0, zt - 2.0, "brass_satin") # right end
     dx, dy, dz = X[0] + cs_["counter_dx"], py + cs_["counter_dy"], zt   # the revolution counter's centre: 64 right of the 17th shaft, in line with the knobs (Badur)

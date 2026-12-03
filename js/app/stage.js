@@ -7,7 +7,7 @@ import { applyM2Pose, m2NodeNames } from "../scene/m2Pose.js";
 import { gltfName, Rig } from "../scene/rig.js";
 import { centreOnFreeArea, frame } from "../scene/framing.js";
 /** @import { Insets } from "../scene/framing.js" */
-import { Callouts, Exploder, fillLabel, findNodes, Highlighter, viewSubjects } from "../scene/teachScene.js";
+import { Callouts, Exploder, fillLabel, findNodes, Highlighter, KEEP_SHOWN, viewSubjects } from "../scene/teachScene.js";
 import { Viewer } from "../scene/viewer.js";
 /** @import { Machine } from "../sim/machine.js" */
 import { CRANK_COMMIT, CrankDrag, crankAt, intentAt, intentHint } from "../teach/partActions.js";
@@ -249,10 +249,16 @@ export class Stage {
     const out = new Set();
     if (!this.root) return out;
     for (const n of STRUCTURE) for (const o of findNodes(this.root, n)) o.traverse((x) => (/** @type {THREE.Mesh} */ (x)).isMesh && out.add(x));
+    /** @param {THREE.Mesh} x */
+    const kept = (x) => (Array.isArray(x.material) ? x.material : [x.material]).every((m) => KEEP_SHOWN.has(m.name));
     for (const c of findNodes(this.root, "pm.carriage")) {
       if ((/** @type {THREE.Mesh} */ (c)).isMesh) out.add(c);
-      // a carriage drawn as several meshes: its own are the unnamed primitives beside the parts
-      else for (const x of c.children) if ((/** @type {THREE.Mesh} */ (x)).isMesh && x.name.startsWith(c.name + "_")) out.add(x);
+      // a carriage drawn as several meshes: its own are the numbered primitives beside the parts
+      // ("pmcarriage_3"; not "pmcarriage_catch", a part riding on it), less those it keeps
+      else {
+        const own = new RegExp(`^${c.name}_\\d+$`);
+        for (const x of c.children) if ((/** @type {THREE.Mesh} */ (x)).isMesh && own.test(x.name) && !kept(/** @type {THREE.Mesh} */ (x))) out.add(x);
+      }
     }
     return out;
   }

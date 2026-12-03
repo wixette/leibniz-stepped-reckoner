@@ -137,18 +137,24 @@ export function viewSubjects(root) {
 /**
  * "Colour by part" (the Views menu): every kind of part in a colour of its own, so that the parts
  * can be told apart inside the machine. Later patterns override earlier ones (a node's colour goes to
- * the parts it holds). The digits (ink) and the dishes' white bands keep their colours.
- * @type {[string, number][]}
+ * the parts it holds). The digits (ink) and the dishes' white bands keep their colours. A third
+ * entry limits a colour to the node's meshes of those materials: a part within another's node
+ * (the end crank within its lead screw's, which it turns with).
+ * @type {[string, number, string[]?][]}
  */
 export const PART_COLOURS = [
   // the frame, and the feet with their pads (the board and blocks under them keep their wood)
   ["frame.static", 0x9aa0a8],
   ["frame.base", 0x9aa0a8],
   ["pi.window", 0xc9b79c],
-  ["pm.carriage", 0xa7abb1],
+  // the carriage's frame a slate blue, apart from the gray fixed frame it slides on
+  ["pm.carriage", 0x8296b8],
   ["pm.carriage_cover", 0xc9b79c],
   ["pm.carriage_panel", 0xc9b79c],
-  ["frame.lead_screw", 0x7c828c],
+  // the lead screw lime, and its end crank indigo (the owner, 2026-12-03: the frame, the screw
+  // and the catch were three grays)
+  ["frame.lead_screw", 0xa6c255],
+  ["frame.lead_screw", 0x5b6ee1, ["steel_crank", "oak_handle", "brass_polished"]],
   ["pm.drum_shaft.*", 0x646a73],
   ["pm.drum.*", 0xcc8f66],
   ["pm.setting_rack.*", 0xc4a85a],
@@ -164,7 +170,7 @@ export const PART_COLOURS = [
   ["pi.five_horn_s.*", 0x6db5c0],
   ["pi.five_horn_sr.*", 0x6db5c0],
   ["pm.magna_rota", 0xa8805a],
-  ["pm.main_crank", 0xa8805a],
+  ["pm.main_crank", 0x4fa3a5], // teal, apart from the Magna Rota it sits on
   ["pm.large_gear_a", 0xa77aa5],
   ["pm.large_gear_b", 0xa77aa5],
   ["pm.large_gear_c", 0xa77aa5],
@@ -177,7 +183,18 @@ export const PART_COLOURS = [
   ["pm.counter_pin_park", 0xd4aa5c],
   ["pm.counter_plate", 0xe5e7eb],
   ["pm.counter_frame", 0x8a8f98],
+  // the detent catch, red-orange against the rail it holds, its strip's fixed part (in the
+  // carriage's node) with it; the lead screw's nut, its bracket and pins, gold
+  ["pm.carriage_catch", 0xe0604f],
+  ["pm.carriage", 0xe0604f, ["steel_strip"]],
+  ["pm.carriage", 0xe0b13a, ["brass_nut", "brass_nut_pin"]],
 ];
+
+/**
+ * Materials of parts the carriage's node holds that are not its structure: hiding the frame keeps
+ * them (the detent strip's fixed part, the lead screw's nut), as they drive the carriage's motion.
+ */
+export const KEEP_SHOWN = new Set(["steel_strip", "brass_nut", "brass_nut_pin"]);
 /**
  * Materials "Colour by part" leaves alone: the digits and the white bands they are printed on,
  * and the dark wood of the board and blocks the machine stands on (the stand, not a part).
@@ -243,8 +260,11 @@ export class Highlighter {
       if (m.isMesh) this.originals.set(m, m.material);
     });
     // each mesh's colour for "Colour by part": the last pattern that holds it wins
-    for (const [pattern, hex] of PART_COLOURS) {
-      for (const mesh of this.meshes([pattern])) this.partColour.set(mesh, hex);
+    for (const [pattern, hex, mats] of PART_COLOURS) {
+      for (const mesh of this.meshes([pattern])) {
+        const names = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map((m) => m.name);
+        if (!mats || names.every((n) => mats.includes(n))) this.partColour.set(mesh, hex);
+      }
     }
   }
 
