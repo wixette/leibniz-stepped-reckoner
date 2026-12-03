@@ -756,7 +756,7 @@ def build(p):
     # owner's reading, 2026-12-03): three per place, from above, each a small spring-bronze strip
     # with a riveted steel tip (a pin ending in a 90 deg cone) under a longer limiting strip, both
     # screwed to a bar: over the ten-wheel r and the Einzahn o of each result shaft, and over the
-    # detent wheel behind p. A bar along the rear and an L piece per place over the front plane
+    # detent wheel behind p. A bar along the rear, with an L arm per place over the front plane,
     # hold them. Each tip stands clear of its wheel's outermost point (the model
     # does not bend the springs). Working parts: a node apart from the frame, shown with it hidden.
     ds = p.v(M2 + "detent_springs")
@@ -768,32 +768,30 @@ def build(p):
     ein_ra = cg["einzahn"]["tooth_radius"]
     det_ra = cg["detent"]["radius"]
     mb = MeshBuilder()
-    # as on the TU Dresden replica (TSD (02); the owner, 2026-12-04): one narrow bar along the
-    # rear, lying on the frame bar, holds the springs of the rear plane and the detent wheels; a
-    # copper L piece per place, screwed on top of the bar, reaches forward over the front plane
-    # and holds the spring there (each place has one: o of the even wheels, r of the odd ones)
+    # as on the TU Dresden replica (TSD (02); the owner, 2026-12-04): a narrow bar along the rear,
+    # lying on the frame bar, and an L arm per place reaching forward over the front plane, in
+    # plan an L (the leg forward from the bar, the foot to the right), all one plate at one
+    # height: the rear plane's and the detent wheels' springs hang under the bar, the front
+    # plane's (one a place: o of the even wheels, r of the odd ones) under the L's foot
     ry0, ry1 = ds["rail_y"]
-    mb.prism(geom.rect(in_x0, rz0, in_x1, rz1), "XZ", ry0, ry1, "brass_satin")
+    bk_ = ds["bracket"]
+    py0, py1 = bk_["foot_y"]
+    outline = [(in_x0, ry0)]
+    for k in sorted(range(R), key=lambda k: X[k]):   # along the front edge, left to right
+        lx0, lx1 = X[k] + bk_["leg_dx"][0], X[k] + bk_["leg_dx"][1]
+        fx1 = X[k] + bk_["foot_dx"][1]
+        assert in_x0 < lx0 and fx1 < in_x1
+        outline += [(lx0, ry0), (lx0, py0), (fx1, py0), (fx1, py1), (lx1, py1), (lx1, ry0)]
+    outline += [(in_x1, ry0), (in_x1, ry1), (in_x0, ry1)]
+    mb.prism(outline, "XY", rz0, rz1, "brass_satin")
     # its foot, sunk into the frame bar's top
     mb.prism(geom.rect(in_x0 + 0.5, fb["z"][1] - 0.5, in_x1 - 0.5, rz0 + 0.01), "XZ", fb["y"][0] + 0.2, fb["y"][1] - 0.2, "brass_satin")
-    bk_ = ds["bracket"]
-    bt_ = bk_["thickness"]
-    py0, py1 = bk_["pad_y"]
-    for k in range(R):
-        x_ = X[k]
-        lx0, lx1 = x_ + bk_["leg_dx"][0], x_ + bk_["leg_dx"][1]
-        # the L in plan: the pad over the front plane, the leg back along the bar's top
-        mb.prism([(x_ + bk_["pad_dx"], py0), (lx1, py0), (lx1, ry1 - 2.0), (lx0, ry1 - 2.0), (lx0, py1), (x_ + bk_["pad_dx"], py1)],
-                 "XY", rz1, rz1 + bt_, "bronze_spring")
-        # its two screws into the bar
-        for sy_ in (ry0 + 3.0, ry1 - 5.0):
-            mb.prism(geom.circle(1.4, 8), "XY", rz1 + bt_ - 0.01, rz1 + bt_ + 0.9, "steel", offset=((lx0 + lx1) / 2.0, sy_, 0.0))
     rails = static(mb.build("frame.spring_bars", col))
     bl.parent(rails, root)
 
     def spring(mb, x_tip, yc, point_z, end_z, under_z=rz0):
         """One spring: its tip's point at (x_tip, point_z), its strip screwed screw_dx to the
-        right under the bar or L piece (its underside at under_z), sloping down to end_z at the
+        right under the bar or an L arm (their underside at under_z), sloping down to end_z at the
         tip; the limiting strip above it."""
         xs = x_tip + ds["screw_dx"]
         y0, y1 = yc - sw_ / 2.0, yc + sw_ / 2.0
@@ -818,12 +816,12 @@ def build(p):
     for k in range(R):
         # over the Einzahn o of wheel k (in its store's plane) and the ten-wheel r of wheel k
         # (in the plane of the store below)
-        # (the front plane's under the L piece, the rear plane's under the bar)
+        # (the front plane's under the L's foot, the rear plane's under the bar)
         pa_ = pair[k % 2]
-        spring(mb, X[k], (pa_[0] + pa_[1]) / 2.0, zs + ein_ra + g_, ds["strip_end_z"], rz1 if k % 2 == 0 else rz0)
+        spring(mb, X[k], (pa_[0] + pa_[1]) / 2.0, zs + ein_ra + g_, ds["strip_end_z"])
         if k >= 1:
             pr_ = pair[(k - 1) % 2]
-            spring(mb, X[k], (pr_[0] + pr_[1]) / 2.0, zs + ten_ra + g_, ds["strip_end_z"], rz1 if (k - 1) % 2 == 0 else rz0)
+            spring(mb, X[k], (pr_[0] + pr_[1]) / 2.0, zs + ten_ra + g_, ds["strip_end_z"])
     for k in range(R - 1):
         # over the detent wheel behind p of store k
         spring(mb, X[k] + Fdx, ds["detent_strip_y"], zf + det_ra + g_, ds["detent_strip_end_z"])
