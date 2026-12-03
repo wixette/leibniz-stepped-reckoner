@@ -115,7 +115,10 @@ export function viewSubjects(root) {
       inside: ["pm.drum.0", "pm.setting_rack.0", "pi.sum_wheel.0"],
     },
     carry: {
-      dirRipple: { x: -0.3, y: -0.15, z: -0.95 },
+      // the ripple set from behind and above, about 60 deg up: the result wheels, stores, stars s',
+      // long levers and pentagons each stand apart (the owner, 2026-12-03; it looked from behind
+      // and a little below before, where they crowded into one band)
+      dirRipple: { x: -0.2, y: 1.5, z: -0.85 },
       // the pentagons only show a stored carry (their tilt still shows through); s' and the
       // ripple horns work right in front of them
       veil: ["steel_pentagon"],
