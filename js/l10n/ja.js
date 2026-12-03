@@ -110,12 +110,18 @@ export default {
   "status.stepDoneClosed": "できました！次のステップはレッスンを開いてください（上部のバー）。",
   "status.lessonDone": "レッスン完了：{title}。",
   "status.tutorialDone": "チュートリアル完了。レッスンでさらに詳しく学べます。",
+  "status.progressCleared": "学習の進み具合を消しました。",
 
   "mode.free": "自由操作",
   "mode.step": "{title} · {i}/{n}",
   "mode.lessons": "レッスンを選ぶ…",
   "mode.resume": "再開：{title}、ステップ {i}/{n}",
   "mode.tutorialAgain": "チュートリアルをもう一度",
+  "mode.clear": "学習の進み具合を消す…",
+  "clear.title": "学習の進み具合を消す",
+  "clear.text": "「はじめに」とすべてのレッスンのチェックマーク、それに続きから再開するレッスンを消しますか？ 元に戻すことはできません。",
+  "clear.action": "消す",
+  "confirm.cancel": "キャンセル",
   "mode.leave": "自由操作",
   "mode.tip.free": "自由操作：機械を自由に動かせます。ここからチュートリアルやレッスンを始められます。",
   "mode.tip.show": "レッスンを表示",
@@ -157,7 +163,7 @@ export default {
   "start.look.keys": "キーボードでは：Tab で機械を選び、矢印キーで回転、Shift と矢印で移動、+ と − で拡大・縮小します。",
   "start.then": "そのあとはレッスンに進みましょう。",
 
-  "lessons.lead": "足し算から割り算まで、前のレッスンを土台に進む 7 つの短いレッスン。",
+  "lessons.lead": "足し算から割り算まで、前のレッスンを土台に進む 8 つの短いレッスン。",
   "lessons.steps.one": "{n} ステップ",
   "lessons.steps.other": "{n} ステップ",
 

@@ -727,6 +727,9 @@ dialog::backdrop { background: var(--md-scrim); }
 .dialog-logo { width: 200px; height: auto; display: block; margin: 0 0 12px; }
 /* About's buttons (U8): References, where the credits are, and Close */
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+/* A confirmation (U35): one paragraph and two buttons */
+dialog.confirm { width: min(440px, calc(100vw - 32px)); }
+dialog.confirm .dialog-body p { color: var(--md-on-surface); }
 
 /* ---- self-test panel (?selftest) --------------------------------------------------------------------- */
 .selftest { margin: 12px 0; padding: 12px; border-radius: var(--radius-m); background: var(--md-surface-high); font-size: 12px; }

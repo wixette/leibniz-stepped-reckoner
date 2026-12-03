@@ -110,12 +110,18 @@ export default {
   "status.stepDoneClosed": "Réussi ! Ouvrez la leçon (barre du haut) pour l’étape suivante.",
   "status.lessonDone": "Leçon terminée : {title}.",
   "status.tutorialDone": "Tutoriel terminé. Les leçons vont plus loin.",
+  "status.progressCleared": "Progression effacée.",
 
   "mode.free": "Jeu libre",
   "mode.step": "{title} · {i}/{n}",
   "mode.lessons": "Choisir une leçon…",
   "mode.resume": "Reprendre : {title}, étape {i} sur {n}",
   "mode.tutorialAgain": "Refaire le tutoriel",
+  "mode.clear": "Effacer la progression…",
+  "clear.title": "Effacer la progression",
+  "clear.text": "Effacer les coches de « Premiers pas » et de toutes les leçons, ainsi que la leçon à reprendre ? Cette action est irréversible.",
+  "clear.action": "Effacer",
+  "confirm.cancel": "Annuler",
   "mode.leave": "Jeu libre",
   "mode.tip.free": "Jeu libre : la machine est à vous. Commencez ici le tutoriel ou une leçon.",
   "mode.tip.show": "Afficher la leçon",
@@ -157,7 +163,7 @@ export default {
   "start.look.keys": "Au clavier : allez à la machine avec Tab ; les flèches la font tourner, Maj et les flèches la déplacent, + et − zooment.",
   "start.then": "Continuez ensuite avec les leçons.",
 
-  "lessons.lead": "Sept leçons courtes, de l’addition à la division, chacune s’appuyant sur la précédente.",
+  "lessons.lead": "Huit leçons courtes, de l’addition à la division, chacune s’appuyant sur la précédente.",
   "lessons.steps.one": "{n} étape",
   "lessons.steps.other": "{n} étapes",
 

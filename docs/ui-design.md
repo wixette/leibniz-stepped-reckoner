@@ -465,3 +465,13 @@ Two things in the lessons read wrong (the owner, 2026-12-03).
 - **The Pin box shows the hole the pin is in, not the count:** counting, the pin moves on while the box keeps the number it was set at. The counter lesson says so where the reader first counts, rather than the box changing its meaning. A lesson step may say its pin is counted by the red numbers (`pinRed`), so that the box keeps the number the reader chose.
 - **A step asks the reader to watch only what its view shows:** "watch the two carries" (lesson 2) is now a step in the Carry view of its own, after the step that sets 1 on the knobs.
 - **A step about the counter's pin highlights the ring and the pin, not the plate:** the highlight's tint made the plate's black numbers hard to tell from the red, while the text names them by color.
+
+### U35 — Clear lesson progress
+
+The check marks of the tutorial and the lessons, and the course to resume, are remembered in the browser (U27), and until 1.6.0 only clearing the site's data in the browser removed them: a classroom computer, or a reader who wants to start over, had no way to (the owner, 2026-12-03).
+
+- **The Free play menu's last item, after a divider:** *Clear lesson progress…*, shown only when there is something to clear. It is not in a lesson's menu, so no course is open when it runs.
+- **It asks first, in the page:** a small dialog in About's look, "Clear the check marks of the tutorial and all lessons, and the lesson to resume? This cannot be undone.", with *Cancel* (which has the focus) and *Clear* (js/app/confirm.js). Never the browser's own confirm(), which blocks the page.
+- **It clears only the progress:** the check marks and the course to resume. Language, sound, the dock and the machine stay. The status line says "Lesson progress cleared."
+
+*Rejected:* clearing at once with an Undo in the status line (easy to miss, and the page has no undo); the same action under the lesson list as well (the owner: the top bar only).

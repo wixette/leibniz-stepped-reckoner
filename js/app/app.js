@@ -15,6 +15,7 @@ import { Animator, SLOW_SPEED } from "./animator.js";
 import { Stage } from "./stage.js";
 import { CourseUI } from "./course.js";
 import { showAbout } from "./about.js";
+import { confirmAction } from "./confirm.js";
 import { wireDockHandle } from "./dockHandle.js";
 import { Sound } from "./sound.js";
 import { LESSONS } from "../teach/lessons.js";
@@ -591,6 +592,19 @@ export class App {
     this.render();
   }
 
+  /**
+   * Clear the check marks of the tutorial and the lessons and the course to resume, after asking
+   * (U35). Language, sound and the dock stay as they are.
+   */
+  async askClearProgress() {
+    if (!(await confirmAction({ title: "clear.title", text: "clear.text", action: "clear.action" }))) return;
+    store.set("lsr-done", "[]");
+    store.set("lsr-resume", "");
+    this.courseUI.rebuild();
+    this.say(() => t("status.progressCleared"));
+    this.render();
+  }
+
   /** Remember the course under way, if unfinished, at its step (U27). */
   keepPlace() {
     const c = this.course;
@@ -728,6 +742,8 @@ export class App {
           },
         },
       );
+      // only when there is something to clear (U35)
+      if (r || this.doneCourses().length > 0) items.push({ label: t("mode.clear"), divider: true, run: () => this.askClearProgress() });
       showMenu(modeFree, items);
     });
     $("modeShow").addEventListener("click", () => this.showCourse());

@@ -110,12 +110,18 @@ export default {
   "status.stepDoneClosed": "Geschafft! Öffne die Lektion (oben in der Leiste) für den nächsten Schritt.",
   "status.lessonDone": "Lektion abgeschlossen: {title}.",
   "status.tutorialDone": "Einführung abgeschlossen. Die Lektionen gehen weiter.",
+  "status.progressCleared": "Lernfortschritt gelöscht.",
 
   "mode.free": "Freies Rechnen",
   "mode.step": "{title} · {i}/{n}",
   "mode.lessons": "Lektion wählen …",
   "mode.resume": "Fortsetzen: {title}, Schritt {i} von {n}",
   "mode.tutorialAgain": "Einführung noch einmal",
+  "mode.clear": "Lernfortschritt löschen …",
+  "clear.title": "Lernfortschritt löschen",
+  "clear.text": "Die Häkchen der Einführung und aller Lektionen löschen, und die Lektion zum Fortsetzen? Das lässt sich nicht rückgängig machen.",
+  "clear.action": "Löschen",
+  "confirm.cancel": "Abbrechen",
   "mode.leave": "Freies Rechnen",
   "mode.tip.free": "Freies Rechnen: Die Maschine gehört dir. Starte hier die Einführung oder eine Lektion.",
   "mode.tip.show": "Lektion zeigen",
@@ -157,7 +163,7 @@ export default {
   "start.look.keys": "Mit der Tastatur: Mit Tab zur Maschine, dann drehen die Pfeiltasten sie, Umschalt und Pfeile verschieben sie, + und − zoomen.",
   "start.then": "Danach geht es mit den Lektionen weiter.",
 
-  "lessons.lead": "Sieben kurze Lektionen, vom Addieren bis zum Dividieren, jede baut auf der vorigen auf.",
+  "lessons.lead": "Acht kurze Lektionen, vom Addieren bis zum Dividieren, jede baut auf der vorigen auf.",
   "lessons.steps.one": "{n} Schritt",
   "lessons.steps.other": "{n} Schritte",
 

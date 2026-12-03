@@ -110,12 +110,18 @@ export default {
   "status.stepDoneClosed": "完成！请打开课程（顶栏）进入下一步。",
   "status.lessonDone": "课程完成：{title}。",
   "status.tutorialDone": "入门教程完成。课程会讲得更深入。",
+  "status.progressCleared": "学习进度已清除。",
 
   "mode.free": "自由操作",
   "mode.step": "{title} · {i}/{n}",
   "mode.lessons": "选择课程……",
   "mode.resume": "继续：{title}，第 {i}/{n} 步",
   "mode.tutorialAgain": "重新学习入门教程",
+  "mode.clear": "清除学习进度……",
+  "clear.title": "清除学习进度",
+  "clear.text": "清除入门和所有课程的完成标记，以及待继续的课程？此操作无法撤销。",
+  "clear.action": "清除",
+  "confirm.cancel": "取消",
   "mode.leave": "自由操作",
   "mode.tip.free": "自由操作：机器由你操作。可以在这里开始入门教程或课程。",
   "mode.tip.show": "显示课程",
@@ -157,7 +163,7 @@ export default {
   "start.look.keys": "用键盘：按 Tab 键选中机器，然后用方向键旋转，Shift 加方向键平移，+ 和 − 缩放。",
   "start.then": "然后继续学习课程。",
 
-  "lessons.lead": "七节短课，从加法到除法，每一节都以前一节为基础。",
+  "lessons.lead": "八节短课，从加法到除法，每一节都以前一节为基础。",
   "lessons.steps.one": "{n} 步",
   "lessons.steps.other": "{n} 步",
 

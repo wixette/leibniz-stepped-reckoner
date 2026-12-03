@@ -110,12 +110,18 @@ export default {
   "status.stepDoneClosed": "¡Hecho! Abre la lección (barra superior) para el paso siguiente.",
   "status.lessonDone": "Lección completada: {title}.",
   "status.tutorialDone": "Tutorial completado. Las lecciones van más allá.",
+  "status.progressCleared": "Progreso borrado.",
 
   "mode.free": "Juego libre",
   "mode.step": "{title} · {i}/{n}",
   "mode.lessons": "Elegir una lección…",
   "mode.resume": "Continuar: {title}, paso {i} de {n}",
   "mode.tutorialAgain": "Repetir el tutorial",
+  "mode.clear": "Borrar el progreso…",
+  "clear.title": "Borrar el progreso",
+  "clear.text": "¿Borrar las marcas de «Primeros pasos» y de todas las lecciones, y la lección para continuar? No se puede deshacer.",
+  "clear.action": "Borrar",
+  "confirm.cancel": "Cancelar",
   "mode.leave": "Juego libre",
   "mode.tip.free": "Juego libre: la máquina es tuya. Empieza aquí el tutorial o una lección.",
   "mode.tip.show": "Mostrar la lección",
@@ -157,7 +163,7 @@ export default {
   "start.look.keys": "Con el teclado: ve a la máquina con Tab; las flechas la giran, Mayús y las flechas la desplazan, + y − acercan y alejan.",
   "start.then": "Después sigue con las lecciones.",
 
-  "lessons.lead": "Siete lecciones cortas, de la suma a la división, cada una basada en la anterior.",
+  "lessons.lead": "Ocho lecciones cortas, de la suma a la división, cada una basada en la anterior.",
   "lessons.steps.one": "{n} paso",
   "lessons.steps.other": "{n} pasos",
 

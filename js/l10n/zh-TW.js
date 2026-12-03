@@ -110,12 +110,18 @@ export default {
   "status.stepDoneClosed": "完成！請打開課程（頂列）進入下一步。",
   "status.lessonDone": "課程完成：{title}。",
   "status.tutorialDone": "入門教學完成。課程會講得更深入。",
+  "status.progressCleared": "學習進度已清除。",
 
   "mode.free": "自由操作",
   "mode.step": "{title} · {i}/{n}",
   "mode.lessons": "選擇課程……",
   "mode.resume": "繼續：{title}，第 {i}/{n} 步",
   "mode.tutorialAgain": "重新學習入門教學",
+  "mode.clear": "清除學習進度……",
+  "clear.title": "清除學習進度",
+  "clear.text": "清除入門和所有課程的完成標記，以及待繼續的課程？此操作無法復原。",
+  "clear.action": "清除",
+  "confirm.cancel": "取消",
   "mode.leave": "自由操作",
   "mode.tip.free": "自由操作：機器由你操作。可以在這裡開始入門教學或課程。",
   "mode.tip.show": "顯示課程",
@@ -157,7 +163,7 @@ export default {
   "start.look.keys": "用鍵盤：按 Tab 鍵選取機器，然後用方向鍵旋轉，Shift 加方向鍵平移，+ 和 − 縮放。",
   "start.then": "接著繼續學習課程。",
 
-  "lessons.lead": "七堂短課，從加法到除法，每一堂都以前一堂為基礎。",
+  "lessons.lead": "八堂短課，從加法到除法，每一堂都以前一堂為基礎。",
   "lessons.steps.one": "{n} 步",
   "lessons.steps.other": "{n} 步",
 

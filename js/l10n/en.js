@@ -112,12 +112,18 @@ export default {
   "status.stepDoneClosed": "Done! Open the lesson (top bar) for the next step.",
   "status.lessonDone": "Lesson complete: {title}.",
   "status.tutorialDone": "Tutorial complete. The lessons go further.",
+  "status.progressCleared": "Lesson progress cleared.",
 
   "mode.free": "Free play",
   "mode.step": "{title} · {i}/{n}",
   "mode.lessons": "Choose a lesson…",
   "mode.resume": "Resume: {title}, step {i} of {n}",
   "mode.tutorialAgain": "Start the tutorial again",
+  "mode.clear": "Clear lesson progress…",
+  "clear.title": "Clear lesson progress",
+  "clear.text": "Clear the check marks of the tutorial and all lessons, and the lesson to resume? This cannot be undone.",
+  "clear.action": "Clear",
+  "confirm.cancel": "Cancel",
   "mode.leave": "Free play",
   "mode.tip.free": "Free play: the machine is yours. Start the tutorial or a lesson from here.",
   "mode.tip.show": "Show the lesson",
@@ -159,7 +165,7 @@ export default {
   "start.look.keys": "With the keyboard: Tab to the machine, then the arrow keys turn it, Shift and the arrows move it, + and − zoom.",
   "start.then": "Then go on with the lessons.",
 
-  "lessons.lead": "Seven short lessons, from adding to dividing, each building on the one before.",
+  "lessons.lead": "Eight short lessons, from adding to dividing, each building on the one before.",
   "lessons.steps.one": "{n} step",
   "lessons.steps.other": "{n} steps",
 
