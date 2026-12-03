@@ -387,7 +387,6 @@ export default {
   "l.sub.set1": "Réglez 1 sur les boutons.",
   "l.sub.turnBack": "Tournez la manivelle d’un tour en arrière : appuyez sur − sous la machine. Observez les roues et les pentagones.",
   "l.sub.borrow": "1000 − 1 = 999. La roue des unités est revenue de 0 à 9 et a gardé un emprunt, que les leviers de retenue ont transmis aux dizaines, aux centaines et aux milliers : une retenue à l’envers.",
-  "l.sub.red": "Le compte-tours, en haut à droite du chariot, compte les tours : son anneau à dix trous avance d’un trou à chaque tour, en avant quand on additionne et en arrière quand on soustrait. Une cheville dans l’un de ses trous montre le compte ; les leçons suivantes s’en servent.",
   "l.sub.tooMuch": "Et si l’on enlève plus qu’il n’y a ? Réglez 2000 et tournez une fois en arrière.",
   "l.sub.belowZero": "999 − 2000 = −1001, sous zéro. La machine n’a pas de signe moins : les roues affichent 999998999 à la place, et l’emprunt sorti par le haut attend dans le pentagone suivant, hors de portée du chariot. Les 9 en tête montrent que le résultat est passé sous zéro : en division, c’est ainsi qu’on sait qu’on a soustrait une fois de trop.",
 
@@ -399,6 +398,21 @@ export default {
   "l.shift.slide": "Décalez maintenant le chariot d’un rang vers la gauche : avec les flèches du chariot sous la machine, ou en cliquant sur la manivelle latérale à gauche.",
   "l.shift.turnAgain": "Les unités des boutons se trouvent maintenant au-dessus des dizaines du totalisateur. Tournez encore une fois en avant.",
   "l.shift.recap": "12 + 120 = 132 : un rang à gauche compte dix fois plus, deux rangs cent fois plus. C’est ainsi que la machine multiplie par des nombres de plusieurs chiffres.",
+
+  // ---- the revolution counter ------------------------------------------------------------
+  "l.cnt.title": "Le compte-tours : arrêter ou compter",
+  "l.cnt.summary": "Sa cheville arrête la manivelle après un nombre de tours, ou compte les tours, en addition comme en soustraction.",
+  "l.cnt.intro": "Dans cette leçon : le compte-tours, en haut à droite du chariot. Son anneau de dix trous avance d’un trou à chaque tour de manivelle : dans un sens quand on additionne, dans l’autre quand on soustrait. Autour, deux cercles de chiffres, noirs à l’intérieur et rouges à l’extérieur, et en haut la butée. Une cheville dans l’un des trous fait l’un de deux travaux : elle arrête la manivelle après un nombre de tours, ou elle compte les tours.",
+  "l.cnt.zeros": "Regardez à côté de la butée : le trou à sa droite est le 0 noir, le trou à sa gauche le 0 rouge. Les chiffres noirs tournent dans un sens, les rouges dans l’autre : chaque trou a un chiffre noir et un chiffre rouge, dont la somme fait 9.",
+  "l.cnt.pin3": "Premier travail : une butée pour additionner. Mettez la cheville au 3 noir : dans la case Cheville sous la machine, choisissez Chiffres noirs et 3, ou cliquez sur le trou à côté du 3 noir.",
+  "l.cnt.run3": "Tournez en avant jusqu’à ce que la manivelle s’arrête : appuyez sur Jusqu’à la butée, ou sur + tour après tour. Chaque tour rapproche la cheville d’un trou de la butée, et après 3 tours elle bloque la manivelle. La multiplication s’en sert : la cheville est mise sur un chiffre du multiplicateur.",
+  "l.cnt.pinRed2": "Une butée pour soustraire : en arrière, l’anneau tourne dans l’autre sens, alors ce sont les chiffres rouges qui comptent. Mettez la cheville au 2 rouge : dans la case Cheville, choisissez Chiffres rouges et 2, ou cliquez sur le trou à côté du 2 rouge.",
+  "l.cnt.runBack2": "Tournez en arrière jusqu’à ce que la manivelle s’arrête : appuyez sur Tourner en arrière jusqu’à la butée, ou sur − tour après tour. Après 2 tours en arrière, la cheville est à la butée.",
+  "l.cnt.pin0": "Deuxième travail : compter. Pour compter des soustractions, mettez la cheville dans le trou à droite de la butée, au 0 noir : dans la case Cheville, choisissez Chiffres noirs et 0, ou cliquez sur ce trou.",
+  "l.cnt.count3": "Tournez trois fois en arrière : appuyez trois fois sur −. La cheville s’éloigne de la butée et montre le 3 noir : elle a compté trois soustractions. C’est ainsi qu’on compte en division. (La case Cheville montre toujours 0 : elle indique le trou où est la cheville. Le compte se lit sur le compte-tours.)",
+  "l.cnt.pinRed0": "Pour compter des additions, on part de l’autre côté de la butée : mettez la cheville dans le trou à sa gauche, au 0 rouge. Dans la case Cheville, choisissez Chiffres rouges et 0, ou cliquez sur ce trou.",
+  "l.cnt.count2": "Tournez deux fois en avant : appuyez deux fois sur +. La cheville montre le 2 rouge : elle a compté deux additions.",
+  "l.cnt.recap": "Noir ou rouge, arrêter ou compter. Pour s’arrêter après un nombre de tours, mettez la cheville sur ce nombre : en noir pour additionner, en rouge pour soustraire. Pour compter, mettez-la à côté de la butée, au 0 rouge pour additionner ou au 0 noir pour soustraire, et lisez la même couleur. Leçon suivante : la multiplication, avec la cheville comme butée.",
 
   // ---- leçon 5 : multiplier ------------------------------------------------------------------------------------
   "l.mul.title": "Multiplier : 1709 × 365",

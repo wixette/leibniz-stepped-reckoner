@@ -93,6 +93,7 @@ export const APART_VIEW = /** @type {const} */ ("apart");
  * @property {Callout[]} [callouts]
  * @property {Action[]} [do]
  * @property {Task} [task]
+ * @property {boolean} [pinRed] the Pin box counts this step's pin by the red numbers (else the black)
  * @property {(m: Machine) => boolean} [expect] What must be true when the step's actions are done (tests).
  */
 

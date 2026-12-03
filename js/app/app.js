@@ -425,7 +425,7 @@ export class App {
     const c = this.course;
     if (!c) return;
     this.animator.stop();
-    this.pinRed = false; // a lesson sets its pin by the black number
+    this.pinRed = !!c.lesson.steps[i].pinRed; // a lesson sets its pin by the black number, unless the step says red
     if (replay) {
       replayTo(c.lesson, i, this.machine);
       this.sound.resync(this.machine); // set up for the step, not operated: silent

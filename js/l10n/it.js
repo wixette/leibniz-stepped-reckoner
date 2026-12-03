@@ -387,7 +387,6 @@ export default {
   "l.sub.set1": "Imposta 1 sulle manopole.",
   "l.sub.turnBack": "Gira la manovella di un giro all’indietro: premi − sotto la macchina. Osserva le ruote e i pentagoni.",
   "l.sub.borrow": "1000 − 1 = 999. La ruota delle unità è tornata da 0 a 9 e ha memorizzato un prestito, che le leve di riporto hanno passato alle decine, alle centinaia e alle migliaia: un riporto al contrario.",
-  "l.sub.red": "Il contagiri, in alto a destra sul carrello, conta i giri: il suo anello di dieci fori avanza di un foro a ogni giro, in avanti quando sommi e all’indietro quando sottrai. Un perno in uno dei fori mostra il conteggio; le prossime lezioni lo usano.",
   "l.sub.tooMuch": "E se si toglie più di quanto c’è? Imposta 2000 e gira una volta all’indietro.",
   "l.sub.belowZero": "999 − 2000 = −1001, sotto zero. La macchina non ha il segno meno: le ruote mostrano invece 999998999, e il prestito uscito in cima aspetta nel pentagono successivo, fuori dalla portata del carrello. I 9 in testa dicono che il risultato è sceso sotto zero: nella divisione, è così che si capisce di aver sottratto una volta di troppo.",
 
@@ -399,6 +398,21 @@ export default {
   "l.shift.slide": "Ora sposta il carrello di una posizione a sinistra: con le frecce del carrello sotto la macchina, oppure facendo clic sulla manovella laterale a sinistra.",
   "l.shift.turnAgain": "Le unità delle manopole ora stanno sopra le decine del totalizzatore. Gira ancora una volta in avanti.",
   "l.shift.recap": "12 + 120 = 132: una posizione a sinistra conta dieci volte di più, due posizioni cento volte di più. È così che la macchina moltiplica per numeri di più cifre.",
+
+  // ---- the revolution counter ------------------------------------------------------------
+  "l.cnt.title": "Il contagiri: fermare o contare",
+  "l.cnt.summary": "Il suo perno ferma la manovella dopo un numero di giri, o conta i giri, sommando e sottraendo.",
+  "l.cnt.intro": "In questa lezione: il contagiri, in alto a destra sul carrello. Il suo anello di dieci fori avanza di un foro a ogni giro di manovella: in un verso quando si somma, nell’altro quando si sottrae. Intorno ci sono due cerchi di numeri, neri dentro e rossi fuori, e in alto il fermo. Un perno in uno dei fori fa uno di due lavori: ferma la manovella dopo un numero di giri, oppure conta i giri.",
+  "l.cnt.zeros": "Guarda accanto al fermo: il foro alla sua destra è lo 0 nero, quello alla sua sinistra lo 0 rosso. I numeri neri girano in un verso, i rossi nell’altro: così ogni foro ha un numero nero e uno rosso, e insieme fanno 9.",
+  "l.cnt.pin3": "Primo lavoro: un fermo per sommare. Metti il perno al 3 nero: nella casella Perno sotto la macchina scegli Numeri neri e 3, oppure fai clic sul foro accanto al 3 nero.",
+  "l.cnt.run3": "Gira in avanti finché la manovella si ferma: premi Fino all’arresto, oppure + un giro alla volta. Ogni giro porta il perno un foro più vicino al fermo, e dopo 3 giri blocca la manovella. La moltiplicazione lo usa: il perno si mette su una cifra del moltiplicatore.",
+  "l.cnt.pinRed2": "Un fermo per sottrarre: all’indietro l’anello gira nell’altro verso, quindi contano i numeri rossi. Metti il perno al 2 rosso: nella casella Perno scegli Numeri rossi e 2, oppure fai clic sul foro accanto al 2 rosso.",
+  "l.cnt.runBack2": "Gira all’indietro finché la manovella si ferma: premi Indietro fino all’arresto, oppure − un giro alla volta. Dopo 2 giri all’indietro il perno è al fermo.",
+  "l.cnt.pin0": "Secondo lavoro: contare. Per contare le sottrazioni, metti il perno nel foro a destra del fermo, allo 0 nero: nella casella Perno scegli Numeri neri e 0, oppure fai clic su quel foro.",
+  "l.cnt.count3": "Gira tre volte all’indietro: premi − tre volte. Il perno si allontana dal fermo e indica il 3 nero: ha contato tre sottrazioni. Nella divisione si conta così. (La casella Perno mostra ancora 0: indica il foro in cui sta il perno. Il conto si legge sul contagiri.)",
+  "l.cnt.pinRed0": "Per contare le somme si parte dall’altro lato del fermo: metti il perno nel foro alla sua sinistra, allo 0 rosso. Nella casella Perno scegli Numeri rossi e 0, oppure fai clic su quel foro.",
+  "l.cnt.count2": "Gira due volte in avanti: premi + due volte. Il perno indica il 2 rosso: ha contato due somme.",
+  "l.cnt.recap": "Nero o rosso, fermare o contare. Per fermarsi dopo un numero di giri, metti il perno su quel numero: nero sommando, rosso sottraendo. Per contare, mettilo accanto al fermo, allo 0 rosso sommando o allo 0 nero sottraendo, e leggi lo stesso colore. Prossima lezione: la moltiplicazione, con il perno come fermo.",
 
   // ---- lezione 5: moltiplicare -------------------------------------------------------------------------
   "l.mul.title": "Moltiplicare: 1709 × 365",

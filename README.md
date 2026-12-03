@@ -62,7 +62,7 @@ When you want more, the panel on the right holds a five-minute **tutorial** (*Ge
 
 </details>
 
-## How it calculates, in seven lessons
+## How it calculates, in eight lessons
 
 The **Lessons** tab teaches the machine in seven short lessons, from adding to dividing. Each is a few steps in the panel: some show you something, and some are your turn (the control to use glows amber, and *Next* unlocks when you have done it). You can leave a lesson for free play at any time and pick it up later; finished lessons get a check mark.
 
@@ -94,7 +94,18 @@ The register at the back stays in place; the carriage at the front, with the kno
 
 <img src="images/readme/view-apart.jpg" alt="The machine taken apart: the register frame, the row of result wheels and the carriage's top lifted apart, the knobs, drums and gears of the carriage open, over the wooden board" width="640">
 
-### 6. Multiplying: 1709 × 365
+### 6. The revolution counter: stop or count
+
+The counter on the carriage's top right has a ring of ten holes that turns one hole with every turn of the crank, one way adding and the other way subtracting, inside two circles of numbers, black and red, with a stop at the top. A pin in a hole does one of two jobs:
+
+| | Stop after *n* turns | Count from 0 |
+|---|---|---|
+| Adding (**+**) | pin at black *n* | pin at red 0, read the red number |
+| Subtracting (**−**) | pin at red *n* | pin at black 0, read the black number |
+
+The two zeros are the holes on either side of the stop. Multiplying uses the stop, adding; dividing counts its subtractions.
+
+### 7. Multiplying: 1709 × 365
 
 Multiplying is adding again and again, one digit of the multiplier at a time. Put the revolution counter's pin at the digit's black number, and the crank stops after exactly that many turns; then slide the carriage one place and do the next digit.
 
@@ -108,7 +119,7 @@ Fourteen turns instead of 365 additions.
 
 <img src="images/readme/view-counter.jpg" alt="The Counter view two turns into 1709 × 5: the steel ring of ten holes between the black numbers on the center and the red ones round it, the pin set at black 5 turned two holes toward the stop at the top" width="640">
 
-### 7. Dividing: 623785 ÷ 1709
+### 8. Dividing: 623785 ÷ 1709
 
 Dividing is subtracting again and again. Put the pin beside the stop, at black 0: each turn back moves it one number on. Subtract until the result goes below zero (its front wheels turn to 9s), add the divisor back once, and read that digit of the answer at the black number the pin points at; then slide the carriage one place right for the next digit.
 

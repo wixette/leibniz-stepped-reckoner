@@ -387,7 +387,6 @@ export default {
   "l.sub.set1": "Stelle 1 an den Knöpfen ein.",
   "l.sub.turnBack": "Drehe die Kurbel einmal rückwärts: Drücke „−“ unter der Maschine. Achte auf die Räder und die Fünfecke.",
   "l.sub.borrow": "1000 − 1 = 999. Das Einerrad ging von 0 zurück auf 9 und speicherte ein Borgen, und die Übertragshebel gaben es an die Zehner, die Hunderter und die Tausender weiter: ein Übertrag in Gegenrichtung.",
-  "l.sub.red": "Der Umdrehungszähler oben rechts auf dem Schlitten zählt die Umdrehungen: Sein Ring mit zehn Löchern rückt bei jeder Umdrehung um ein Loch weiter, vorwärts beim Addieren und zurück beim Subtrahieren. Ein Stift in einem seiner Löcher zeigt die Zahl; die nächsten Lektionen nutzen ihn.",
   "l.sub.tooMuch": "Was, wenn man mehr abzieht, als da ist? Stelle 2000 ein und drehe einmal rückwärts.",
   "l.sub.belowZero": "999 − 2000 = −1001, kleiner als null. Die Maschine hat kein Minuszeichen: Die Räder zeigen stattdessen 999998999, und das Borgen, das oben hinausläuft, wartet in der nächsten Fünfeckscheibe, außerhalb der Reichweite des Schlittens. An den Neunen vorne erkennt man, dass das Ergebnis unter null gefallen ist: Beim Dividieren weiß man so, dass man einmal zu oft abgezogen hat.",
 
@@ -399,6 +398,21 @@ export default {
   "l.shift.slide": "Schiebe jetzt den Schlitten eine Stelle nach links: mit den Schlittenpfeilen unter der Maschine, oder klicke auf die Seitenkurbel links.",
   "l.shift.turnAgain": "Die Einer der Knöpfe stehen jetzt über den Zehnern des Resultatwerks. Drehe noch einmal vorwärts.",
   "l.shift.recap": "12 + 120 = 132: eine Stelle nach links zählt zehnmal so viel, zwei Stellen hundertmal so viel. So multipliziert die Maschine mit mehrstelligen Zahlen.",
+
+  // ---- the revolution counter ------------------------------------------------------------
+  "l.cnt.title": "Der Umdrehungszähler: anhalten oder zählen",
+  "l.cnt.summary": "Sein Stift hält die Kurbel nach einer Zahl von Umdrehungen an oder zählt die Umdrehungen, beim Addieren und beim Subtrahieren.",
+  "l.cnt.intro": "In dieser Lektion: der Umdrehungszähler oben rechts auf dem Schlitten. Sein Ring mit zehn Löchern dreht sich bei jeder Kurbelumdrehung um ein Loch weiter: beim Addieren in die eine Richtung, beim Subtrahieren in die andere. Um ihn herum stehen zwei Zahlenkreise, schwarz innen und rot außen, und oben der Anschlag. Ein Stift in einem der Löcher erfüllt eine von zwei Aufgaben: Er hält die Kurbel nach einer Zahl von Umdrehungen an, oder er zählt die Umdrehungen.",
+  "l.cnt.zeros": "Sieh neben den Anschlag: Das Loch rechts davon ist die schwarze 0, das Loch links davon die rote 0. Die schwarzen Zahlen laufen in die eine Richtung herum, die roten in die andere. So hat jedes Loch eine schwarze und eine rote Zahl, und beide ergeben zusammen 9.",
+  "l.cnt.pin3": "Erste Aufgabe: ein Anschlag beim Addieren. Setz den Stift auf die schwarze 3: Wähl im Feld Stift unter der Maschine „Schwarze Zahlen“ und 3, oder klick das Loch neben der schwarzen 3 an.",
+  "l.cnt.run3": "Drehe vorwärts, bis die Kurbel anhält: Drücke „Bis zum Anschlag“ oder Umdrehung für Umdrehung +. Jede Umdrehung bringt den Stift ein Loch näher an den Anschlag, und nach 3 Umdrehungen hält er die Kurbel fest. Das Multiplizieren nutzt das: Der Stift wird auf eine Ziffer des Multiplikators gesetzt.",
+  "l.cnt.pinRed2": "Ein Anschlag beim Subtrahieren: Rückwärts gedreht läuft der Ring andersherum, deshalb zählen die roten Zahlen. Setz den Stift auf die rote 2: Wähl im Feld Stift „Rote Zahlen“ und 2, oder klick das Loch neben der roten 2 an.",
+  "l.cnt.runBack2": "Drehe rückwärts, bis die Kurbel anhält: Drücke „Rückwärts bis zum Anschlag“ oder Umdrehung für Umdrehung −. Nach 2 Umdrehungen rückwärts steht der Stift am Anschlag.",
+  "l.cnt.pin0": "Zweite Aufgabe: zählen. Um Subtraktionen zu zählen, setz den Stift in das Loch rechts vom Anschlag, auf die schwarze 0: Wähl im Feld Stift „Schwarze Zahlen“ und 0, oder klick dieses Loch an.",
+  "l.cnt.count3": "Drehe dreimal rückwärts: Drücke dreimal −. Der Stift entfernt sich vom Anschlag und zeigt auf die schwarze 3: Er hat drei Subtraktionen gezählt. So zählt man beim Dividieren. (Das Feld Stift zeigt weiter 0: Es nennt das Loch, in dem der Stift steckt. Die Zahl liest man am Zähler ab.)",
+  "l.cnt.pinRed0": "Um Additionen zu zählen, fängst du auf der anderen Seite des Anschlags an: Setz den Stift in das Loch links davon, auf die rote 0. Wähl im Feld Stift „Rote Zahlen“ und 0, oder klick dieses Loch an.",
+  "l.cnt.count2": "Drehe zweimal vorwärts: Drücke zweimal +. Der Stift zeigt auf die rote 2: Er hat zwei Additionen gezählt.",
+  "l.cnt.recap": "Schwarz oder rot, anhalten oder zählen. Um nach einer Zahl von Umdrehungen anzuhalten, setz den Stift auf diese Zahl: schwarz beim Addieren, rot beim Subtrahieren. Zum Zählen setz ihn neben den Anschlag, auf die rote 0 beim Addieren oder die schwarze 0 beim Subtrahieren, und lies dieselbe Farbe ab. Nächste Lektion: Multiplizieren, mit dem Stift als Anschlag.",
 
   // ---- Lektion 5: Multiplizieren -------------------------------------------------------------------------
   "l.mul.title": "Multiplizieren: 1709 × 365",

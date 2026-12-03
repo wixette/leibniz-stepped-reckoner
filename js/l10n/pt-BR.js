@@ -387,7 +387,6 @@ export default {
   "l.sub.set1": "Ajuste 1 nos botões.",
   "l.sub.turnBack": "Gire a manivela uma volta para trás: clique em − abaixo da máquina. Observe as rodas e os pentágonos.",
   "l.sub.borrow": "1000 − 1 = 999. A roda das unidades voltou de 0 para 9 e guardou um empréstimo, que as alavancas de transporte passaram para as dezenas, as centenas e os milhares: um transporte ao contrário.",
-  "l.sub.red": "O contador de voltas, no alto à direita do carro, conta as voltas: seu anel de dez furos avança um furo a cada volta, para a frente quando você soma e para trás quando subtrai. Um pino em um dos furos mostra a contagem; as próximas lições usam isso.",
   "l.sub.tooMuch": "E se tirarmos mais do que há? Ajuste 2000 e gire uma vez para trás.",
   "l.sub.belowZero": "999 − 2000 = −1001, abaixo de zero. A máquina não tem sinal de menos: as rodas mostram 999998999 no lugar, e o empréstimo que saiu pelo alto espera no pentágono seguinte, fora do alcance do carro. Os noves na frente mostram que o resultado ficou abaixo de zero: na divisão, é assim que se percebe que se subtraiu uma vez a mais.",
 
@@ -399,6 +398,21 @@ export default {
   "l.shift.slide": "Agora mova o carro uma posição para a esquerda: com as setas do carro abaixo da máquina, ou clicando na manivela lateral à esquerda.",
   "l.shift.turnAgain": "As unidades dos botões agora ficam sobre as dezenas do registrador. Gire mais uma vez para a frente.",
   "l.shift.recap": "12 + 120 = 132: uma posição à esquerda vale dez vezes mais, duas posições cem vezes mais. É assim que a máquina multiplica por números de vários algarismos.",
+
+  // ---- the revolution counter ------------------------------------------------------------
+  "l.cnt.title": "O contador de voltas: parar ou contar",
+  "l.cnt.summary": "Seu pino para a manivela depois de um número de voltas, ou conta as voltas, ao somar e ao subtrair.",
+  "l.cnt.intro": "Nesta lição: o contador de voltas, no alto à direita do carro. Seu anel de dez furos avança um furo a cada volta da manivela: num sentido quando se soma, no outro quando se subtrai. Em volta há dois círculos de números, pretos por dentro e vermelhos por fora, e no alto o batente. Um pino num dos furos faz um de dois trabalhos: para a manivela depois de um número de voltas, ou conta as voltas.",
+  "l.cnt.zeros": "Olhe ao lado do batente: o furo à direita dele é o 0 preto, o furo à esquerda é o 0 vermelho. Os números pretos correm num sentido e os vermelhos no outro, então cada furo tem um número preto e um vermelho, que somam 9.",
+  "l.cnt.pin3": "Primeiro trabalho: um batente ao somar. Coloque o pino no 3 preto: na caixa Pino abaixo da máquina escolha Números pretos e 3, ou clique no furo ao lado do 3 preto.",
+  "l.cnt.run3": "Gire para a frente até a manivela parar: clique em Até o batente, ou em + volta a volta. Cada volta leva o pino um furo mais perto do batente, e depois de 3 voltas ele segura a manivela. A multiplicação usa isso: o pino é posto num algarismo do multiplicador.",
+  "l.cnt.pinRed2": "Um batente ao subtrair: para trás, o anel gira no outro sentido, então contam os números vermelhos. Coloque o pino no 2 vermelho: na caixa Pino escolha Números vermelhos e 2, ou clique no furo ao lado do 2 vermelho.",
+  "l.cnt.runBack2": "Gire para trás até a manivela parar: clique em Para trás até o batente, ou em − volta a volta. Depois de 2 voltas para trás, o pino está no batente.",
+  "l.cnt.pin0": "Segundo trabalho: contar. Para contar subtrações, coloque o pino no furo à direita do batente, no 0 preto: na caixa Pino escolha Números pretos e 0, ou clique nesse furo.",
+  "l.cnt.count3": "Gire três vezes para trás: clique três vezes em −. O pino se afasta do batente e aponta o 3 preto: contou três subtrações. É assim que se conta na divisão. (A caixa Pino continua mostrando 0: ela indica o furo onde está o pino. A contagem se lê no contador.)",
+  "l.cnt.pinRed0": "Para contar somas, comece do outro lado do batente: coloque o pino no furo à esquerda dele, no 0 vermelho. Na caixa Pino escolha Números vermelhos e 0, ou clique nesse furo.",
+  "l.cnt.count2": "Gire duas vezes para a frente: clique duas vezes em +. O pino aponta o 2 vermelho: contou duas somas.",
+  "l.cnt.recap": "Preto ou vermelho, parar ou contar. Para parar depois de um número de voltas, coloque o pino nesse número: preto ao somar, vermelho ao subtrair. Para contar, coloque-o ao lado do batente, no 0 vermelho ao somar ou no 0 preto ao subtrair, e leia a mesma cor. Próxima lição: multiplicar, com o pino como batente.",
 
   // ---- lição 5: multiplicar ---------------------------------------------------------------------------
   "l.mul.title": "Multiplicar: 1709 × 365",

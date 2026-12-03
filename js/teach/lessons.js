@@ -1,4 +1,4 @@
-// The lessons (docs/ui-design.md, U6), as data: a path of six, each building on the one
+// The lessons (docs/ui-design.md, U6), as data: a path of eight, each building on the one
 // before. Texts are message keys (js/l10n/*.js); A3-1 checks that every key exists in every
 // language, A3-2 runs every lesson headless, A3-4 checks the learner tasks, A3-6 the
 // visibility of what each step shows.
@@ -286,13 +286,6 @@ const subtract = {
     },
     { view: "register", highlight: ["pi.window"], text: "l.sub.borrow" },
     {
-      view: "counter",
-      highlight: ["pm.counter_ring"],
-      callouts: [{ node: "pm.counter_ring", text: "part.counter" }],
-      text: "l.sub.red",
-      expect: (m) => m.ringTurns === -1,
-    },
-    {
       view: "knobs",
       highlight: dials(4),
       text: "l.sub.tooMuch",
@@ -341,6 +334,99 @@ const carriage = {
 };
 
 // ---------------------------------------------------------------------------------------------
+/**
+ * The revolution counter's two jobs, each adding and subtracting: a stop after n turns (the pin
+ * at black n adding, red n subtracting) and a count from the hole beside the stop (red 0 adding,
+ * black 0 subtracting). Red n is black 9 - n's hole, so the two zeros flank the stop.
+ * @param {number} hole
+ * @param {number} wrong
+ * @returns {Task}
+ */
+const pinAt = (hole, wrong) => ({
+  check: (m) => m.pin === hole && m.ringTurns === 0,
+  solve: (m) => m.setPin(hole),
+  wrong: (m) => m.setPin(wrong),
+  controls: ["pin"],
+});
+
+/** @type {Lesson} */
+const counter = {
+  id: "counter",
+  title: "l.cnt.title",
+  summary: "l.cnt.summary",
+  steps: [
+    {
+      do: [{ reset: {} }],
+      view: "counter",
+      highlight: ["pm.counter_ring"],
+      callouts: [{ node: "pm.counter_plate", text: "l.mul.stop", anchor: "stop_point", value: false }],
+      text: "l.cnt.intro",
+    },
+    { highlight: ["pm.counter_ring"], callouts: [{ node: "pm.counter_plate", text: "l.mul.stop", anchor: "stop_point", value: false }], text: "l.cnt.zeros" },
+    // 1 · a stop, adding: black 3
+    { highlight: ["pm.counter_ring", "pm.counter_pin"], text: "l.cnt.pin3", task: pinAt(3, 6) },
+    {
+      highlight: ["pm.counter_ring"],
+      text: "l.cnt.run3",
+      task: {
+        check: (m) => m.pin === 3 && m.blocked && m.turns === 3,
+        solve: (m) => m.runToStop(),
+        wrong: (m) => m.turn(1),
+        controls: [["toStop", "add"]],
+      },
+    },
+    // 2 · a stop, subtracting: red 2 (hole 7)
+    { highlight: ["pm.counter_ring", "pm.counter_pin"], text: "l.cnt.pinRed2", task: pinAt(7, 2) },
+    {
+      pinRed: true,
+      highlight: ["pm.counter_ring"],
+      text: "l.cnt.runBack2",
+      task: {
+        check: (m) => m.pin === 7 && m.blockedBack && m.ringTurns === -2,
+        solve: (m) => m.runBackToStop(),
+        wrong: (m) => m.turn(-1),
+        controls: [["toStopBack", "sub"]],
+      },
+    },
+    // 3 · counting subtractions from black 0 (dividing)
+    { highlight: ["pm.counter_ring", "pm.counter_pin"], text: "l.cnt.pin0", task: pinAt(0, 9) },
+    {
+      highlight: ["pm.counter_ring"],
+      text: "l.cnt.count3",
+      task: {
+        check: (m) => m.pin === 0 && m.ringTurns === -3,
+        solve: (m) => {
+          for (let k = 0; k < 3; k++) m.turn(-1);
+        },
+        wrong: (m) => {
+          m.turn(-1);
+          m.turn(-1);
+        },
+        controls: ["sub"],
+      },
+    },
+    // 4 · counting additions from red 0 (hole 9)
+    { highlight: ["pm.counter_ring", "pm.counter_pin"], text: "l.cnt.pinRed0", task: pinAt(9, 0) },
+    {
+      pinRed: true,
+      highlight: ["pm.counter_ring"],
+      text: "l.cnt.count2",
+      task: {
+        check: (m) => m.pin === 9 && m.ringTurns === 2,
+        solve: (m) => {
+          m.turn(1);
+          m.turn(1);
+        },
+        wrong: (m) => m.turn(1),
+        controls: ["add"],
+      },
+    },
+    { pinRed: true, highlight: ["pm.counter_ring", "pm.counter_pin"], text: "l.cnt.recap", expect: (m) => m.pin === 9 && m.ringTurns === 2 },
+  ],
+  finalCheck: (m) => m.pin === 9 && m.ringTurns === 2,
+};
+
+// ---------------------------------------------------------------------------------------------
 /** @type {Lesson} */
 const multiply = {
   id: "multiply",
@@ -356,7 +442,7 @@ const multiply = {
       task: { check: (m) => m.pin === 5 && m.offset === 0, solve: (m) => m.setPin(5), wrong: (m) => m.setPin(6), controls: ["pin"] },
     },
     {
-      highlight: ["pm.counter_ring", "pm.main_crank"],
+      highlight: ["pm.counter_ring"],
       text: "l.mul.toStop",
       task: {
         check: (m) => m.pin === 5 && m.offset === 0 && m.blocked,
@@ -460,4 +546,4 @@ const divide = {
 };
 
 /** The learning path, in order. */
-export const LESSONS = [add, carry, carryOriginal, subtract, carriage, multiply, divide];
+export const LESSONS = [add, carry, carryOriginal, subtract, carriage, counter, multiply, divide];

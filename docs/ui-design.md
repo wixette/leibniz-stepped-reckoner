@@ -93,7 +93,7 @@ Starting the tutorial or a lesson enters **course mode**: the step player takes 
 ### U3 — Three dock tabs: Get started, Lessons, References
 
 - **Get started**: the tutorial in three short chapters: *What is it?* (the machine's story, with historical pictures), *What's inside?* (a tour of the parts in 3D, taking it apart), *Your first sum* (2 + 3, done by the reader).
-- **Lessons**: a path of seven lessons, each building on the one before (U6), with progress check marks remembered in the browser.
+- **Lessons**: a path of eight lessons, each building on the one before (U6), with progress check marks remembered in the browser.
 - **References**: where to see the machine and read more, grouped, each link with one line on why it is worth a click. It opens with a short text on the original and its replicas, and which of them the model follows (decision 0002). It ends with the credits, which About's *References* button opens.
 
 Free play has no tab: its controls are the machine toolbar, under the machine (P2).
@@ -135,8 +135,9 @@ The first version used a brass-gold primary on warm neutrals to match the machin
 3. **Carries that wait: the original** — 9999 + 1 again as on the original in Hannover, whose levers all act at once: 9900, then two idle turns with 0, the learner turning them; ends with the toolbar's *Carry* box. (Split from lesson 2 in 1.2.0, which had grown to 15 steps that cannot be skipped.)
 4. **Subtracting: turn the other way** — 1000 − 1, borrowing as the mirror of carrying.
 5. **The carriage: places and × 10** — shifting multiplies the step by 10.
-6. **Multiplying: 1709 × 365** — with the revolution counter's pin, in 14 turns.
-7. **Dividing: 623785 ÷ 1709** — subtracting until it goes below zero.
+6. **The revolution counter: stop or count** — the pin as a stop after n turns (black adding, red subtracting) and as a count from the hole beside the stop (red 0 adding, black 0 subtracting), the reader setting it each time. (Added in 1.6.0, the owner: the counter's two circles and two jobs had been left to the multiplying and dividing lessons, which used one case each; the subtracting lesson's counter step, a still ring, is gone.)
+7. **Multiplying: 1709 × 365** — with the revolution counter's pin, in 14 turns.
+8. **Dividing: 623785 ÷ 1709** — subtracting until it goes below zero.
 
 Every lesson opens with what you will learn, has a task the reader does at least every few steps, and ends with a one-line recap and a *Next lesson* button. A task names the control to use, and that control is the only one not grayed.
 
@@ -461,5 +462,6 @@ Two things in the lessons read wrong (the owner, 2026-12-03).
 - **Alternatives stand with "or" between them.** A task line's buttons read as steps to take in order (set the number, then turn), so "[Run to stop] [+]" read as "run to the stop, then turn". A task names alternatives as an inner list (`controls: ["pin", ["toStop", "add"]]`), and the task line puts "or" between them: "[Pin] [Run to stop] or [+]".
 - **A step highlights only the setting dials its number takes:** "Set 2000" lights the four lowest dials, as "Set 3" lights the units dial alone (`dials(n)` in js/teach/lessons.js). Only the steps that introduce the knobs light them all.
 - **The Pin box names its circles by color,** *Black numbers* and *Red numbers* (they were *Adding (black)* and *Subtracting (red)*): dividing counts subtractions on the black numbers, so the old names told the reader to choose "Adding" to subtract.
+- **The Pin box shows the hole the pin is in, not the count:** counting, the pin moves on while the box keeps the number it was set at. The counter lesson says so where the reader first counts, rather than the box changing its meaning. A lesson step may say its pin is counted by the red numbers (`pinRed`), so that the box keeps the number the reader chose.
 - **A step asks the reader to watch only what its view shows:** "watch the two carries" (lesson 2) is now a step in the Carry view of its own, after the step that sets 1 on the knobs.
 - **A step about the counter's pin highlights the ring and the pin, not the plate:** the highlight's tint made the plate's black numbers hard to tell from the red, while the text names them by color.

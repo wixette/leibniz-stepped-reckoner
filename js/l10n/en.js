@@ -389,7 +389,6 @@ export default {
   "l.sub.set1": "Set 1 on the knobs.",
   "l.sub.turnBack": "Turn the crank backward once: press − under the machine. Watch the wheels and the pentagons.",
   "l.sub.borrow": "1000 − 1 = 999. The units wheel went back from 0 to 9 and stored a borrow, and the carry levers passed it on to the tens, the hundreds and the thousands: a carry in reverse.",
-  "l.sub.red": "The revolution counter, on the carriage's top right, counts the turns: its ring of ten holes steps one hole a turn, forward when you add and back when you subtract. A pin in one of its holes shows the count; the next lessons use it.",
   "l.sub.tooMuch": "What if you take away more than there is? Set 2000 and turn backward once.",
   "l.sub.belowZero": "999 − 2000 = −1001, below zero. The machine has no minus sign: the wheels show 999998999 instead, and the borrow that ran out at the top waits in the next pentagon, beyond the carriage's reach. The 9s at the front tell you the result went below zero: when dividing, this is how you know you have subtracted once too often.",
 
@@ -401,6 +400,21 @@ export default {
   "l.shift.slide": "Now slide the carriage one place to the left: use the carriage arrows under the machine, or click the end crank on the left.",
   "l.shift.turnAgain": "The units of the knobs now stand over the tens of the register. Turn forward once more.",
   "l.shift.recap": "12 + 120 = 132: one place to the left counts ten times as much, two places a hundred times. This is how the machine multiplies by numbers with several digits.",
+
+  // ---- the revolution counter ------------------------------------------------------------
+  "l.cnt.title": "The revolution counter: stop or count",
+  "l.cnt.summary": "Its pin stops the crank after a number of turns, or counts the turns, adding or subtracting.",
+  "l.cnt.intro": "In this lesson: the revolution counter, on the carriage's top right. Its ring of ten holes turns one hole with every turn of the crank: one way when you add, the other way when you subtract. Around it are two circles of numbers, black inside and red outside, and at the top the stop. A pin in one of the holes does one of two jobs: it stops the crank after a number of turns, or it counts the turns.",
+  "l.cnt.zeros": "Look beside the stop: the hole on its right is black 0, the hole on its left is red 0. The black numbers run one way round, the red ones the other, so every hole has a black and a red number, and the two add up to 9.",
+  "l.cnt.pin3": "First job: a stop for adding. Put the pin at black 3: in the Pin box under the machine choose Black numbers and 3, or click the hole beside the black 3.",
+  "l.cnt.run3": "Turn forward until the crank stops: press Run to stop, or press + turn by turn. Each turn brings the pin one hole nearer the stop, and after 3 turns it holds the crank. Multiplying uses this: the pin is set to a digit of the multiplier.",
+  "l.cnt.pinRed2": "A stop for subtracting: turned back, the ring goes the other way, so the red numbers count. Put the pin at red 2: in the Pin box choose Red numbers and 2, or click the hole beside the red 2.",
+  "l.cnt.runBack2": "Turn back until the crank stops: press Run back to stop, or press − turn by turn. After 2 turns back the pin is at the stop.",
+  "l.cnt.pin0": "Second job: counting. To count subtractions, put the pin in the hole on the stop's right, at black 0: in the Pin box choose Black numbers and 0, or click that hole.",
+  "l.cnt.count3": "Turn back three times: press − three times. The pin moves away from the stop and points at black 3: it has counted three subtractions. Dividing counts this way. (The Pin box still shows 0: it names the hole the pin is in. The count is read on the counter.)",
+  "l.cnt.pinRed0": "To count additions, start on the stop's other side: put the pin in the hole on its left, at red 0. In the Pin box choose Red numbers and 0, or click that hole.",
+  "l.cnt.count2": "Turn forward twice: press + twice. The pin points at red 2: it has counted two additions.",
+  "l.cnt.recap": "Black or red, stop or count. To stop after a number of turns, put the pin at that number: black when adding, red when subtracting. To count, put it beside the stop, at red 0 when adding or black 0 when subtracting, and read the same color. Next lesson: multiplying, with the pin as a stop.",
 
   // ---- lesson 5: multiplying -------------------------------------------------------------------
   "l.mul.title": "Multiplying: 1709 × 365",

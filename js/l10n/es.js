@@ -387,7 +387,6 @@ export default {
   "l.sub.set1": "Ajusta 1 en las perillas.",
   "l.sub.turnBack": "Gira la manivela una vuelta hacia atrás: pulsa − debajo de la máquina. Observa las ruedas y los pentágonos.",
   "l.sub.borrow": "1000 − 1 = 999. La rueda de las unidades volvió de 0 a 9 y guardó un préstamo, y las palancas de acarreo lo pasaron a las decenas, a las centenas y a los millares: un acarreo al revés.",
-  "l.sub.red": "El contador de vueltas, arriba a la derecha del carro, cuenta las vueltas: su anillo de diez agujeros avanza un agujero por vuelta, hacia adelante al sumar y hacia atrás al restar. Una clavija en uno de sus agujeros muestra la cuenta; las próximas lecciones la usan.",
   "l.sub.tooMuch": "¿Y si quitas más de lo que hay? Ajusta 2000 y gira una vez hacia atrás.",
   "l.sub.belowZero": "999 − 2000 = −1001, menos de cero. La máquina no tiene signo menos: las ruedas muestran 999998999 en su lugar, y el préstamo que salió por arriba espera en el pentágono siguiente, fuera del alcance del carro. Los nueves delante indican que el resultado quedó bajo cero: al dividir, así se sabe que se ha restado una vez de más.",
 
@@ -399,6 +398,21 @@ export default {
   "l.shift.slide": "Ahora mueve el carro una posición a la izquierda: con las flechas del carro debajo de la máquina, o haciendo clic en la manivela lateral de la izquierda.",
   "l.shift.turnAgain": "Las unidades de las perillas quedan ahora sobre las decenas del registro. Gira otra vez hacia adelante.",
   "l.shift.recap": "12 + 120 = 132: una posición a la izquierda cuenta diez veces más, dos posiciones cien veces más. Así multiplica la máquina por números de varias cifras.",
+
+  // ---- the revolution counter ------------------------------------------------------------
+  "l.cnt.title": "El contador de vueltas: detener o contar",
+  "l.cnt.summary": "Su clavija detiene la manivela tras un número de vueltas, o cuenta las vueltas, al sumar y al restar.",
+  "l.cnt.intro": "En esta lección: el contador de vueltas, arriba a la derecha del carro. Su anillo de diez agujeros avanza un agujero con cada vuelta de la manivela: en un sentido al sumar y en el otro al restar. Alrededor hay dos círculos de números, negros dentro y rojos fuera, y arriba el tope. Una clavija en uno de los agujeros hace uno de dos trabajos: detiene la manivela tras un número de vueltas, o cuenta las vueltas.",
+  "l.cnt.zeros": "Mira junto al tope: el agujero a su derecha es el 0 negro, y el de su izquierda el 0 rojo. Los números negros dan la vuelta en un sentido y los rojos en el otro, así que cada agujero tiene un número negro y uno rojo, y los dos suman 9.",
+  "l.cnt.pin3": "Primer trabajo: un tope al sumar. Pon la clavija en el 3 negro: en la casilla Clavija debajo de la máquina elige Números negros y 3, o haz clic en el agujero junto al 3 negro.",
+  "l.cnt.run3": "Gira hacia adelante hasta que la manivela se detenga: pulsa Hasta el tope, o pulsa + vuelta a vuelta. Cada vuelta acerca la clavija un agujero al tope, y tras 3 vueltas detiene la manivela. La multiplicación lo usa: la clavija se pone en una cifra del multiplicador.",
+  "l.cnt.pinRed2": "Un tope al restar: hacia atrás, el anillo gira al revés, así que cuentan los números rojos. Pon la clavija en el 2 rojo: en la casilla Clavija elige Números rojos y 2, o haz clic en el agujero junto al 2 rojo.",
+  "l.cnt.runBack2": "Gira hacia atrás hasta que la manivela se detenga: pulsa Atrás hasta el tope, o pulsa − vuelta a vuelta. Tras 2 vueltas hacia atrás, la clavija está en el tope.",
+  "l.cnt.pin0": "Segundo trabajo: contar. Para contar restas, pon la clavija en el agujero a la derecha del tope, en el 0 negro: en la casilla Clavija elige Números negros y 0, o haz clic en ese agujero.",
+  "l.cnt.count3": "Gira tres veces hacia atrás: pulsa − tres veces. La clavija se aleja del tope y señala el 3 negro: ha contado tres restas. Así se cuenta al dividir. (La casilla Clavija sigue mostrando 0: indica el agujero donde está la clavija. La cuenta se lee en el contador.)",
+  "l.cnt.pinRed0": "Para contar sumas, se empieza al otro lado del tope: pon la clavija en el agujero a su izquierda, en el 0 rojo. En la casilla Clavija elige Números rojos y 0, o haz clic en ese agujero.",
+  "l.cnt.count2": "Gira dos veces hacia adelante: pulsa + dos veces. La clavija señala el 2 rojo: ha contado dos sumas.",
+  "l.cnt.recap": "Negro o rojo, detener o contar. Para detenerse tras un número de vueltas, pon la clavija en ese número: negro al sumar, rojo al restar. Para contar, ponla junto al tope, en el 0 rojo al sumar o en el 0 negro al restar, y lee el mismo color. Próxima lección: multiplicar, con la clavija como tope.",
 
   // ---- lección 5: multiplicar ----------------------------------------------------------------------------
   "l.mul.title": "Multiplicar: 1709 × 365",
