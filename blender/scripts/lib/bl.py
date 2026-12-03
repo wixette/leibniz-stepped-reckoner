@@ -40,6 +40,8 @@ MATERIALS = {
     "steel_strip": ((0.55, 0.56, 0.58), 1.0, 0.28, "brushed"),
     "brass_nut": ((0.78, 0.58, 0.26), 1.0, 0.38, "brushed"),
     "brass_nut_pin": ((0.86, 0.64, 0.28), 1.0, 0.20, "brushed"),
+    # the detent springs' strips: spring bronze (BADUR2026 sheet 4, 'Federbronze'), a coppery tone
+    "bronze_spring": ((0.74, 0.47, 0.27), 1.0, 0.30, "brushed"),
     "enamel_white": ((0.85, 0.83, 0.76), 0.0, 0.30, None),
     # wax filling the engraved figures, as on engraved brass of the period: an aged lampblack
     # (#2B2620) and an aged vermilion (#8E3A2C), matte (the owner, 2026-12-03)

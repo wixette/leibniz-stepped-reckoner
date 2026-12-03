@@ -62,6 +62,7 @@ const SINGLE = /** @type {const} */ ([
   ["pm.counter_frame", "part.counterFrame"],
   ["pm.counter_leaf", "part.counterLeaf"],
   ["frame.springs", "part.detentSprings"],
+  ["frame.spring_bars", "part.springBar"],
   ["pm.magna_rota_detent", "part.magnaDetent"],
   ["pm.carriage_catch", "part.detentCatch"],
 ]);

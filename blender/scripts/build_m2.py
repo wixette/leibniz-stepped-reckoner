@@ -532,12 +532,13 @@ def build(p):
         # the rim: a gold ring at each edge, recessed 0.3 under the white band between them (the
         # digits on the band: black on white reads best, as in v1.2.0); the band stands 0.36 off the
         # brass under it and its ends just inside the gold rings, so no two faces share a place
+        DISH_SEG = 80   # the result disc's circles (96 before 1.6: 0.014 mm at the rim; triangle budget)
         band = dish["band_edge"]
-        mb.prism_holes(geom.circle(r_out, 96), [geom.circle(dish["recess_r"], 96)], "XZ", dy0, dy0 + band, "brass_polished")
-        mb.prism_holes(geom.circle(r_out, 96), [geom.circle(dish["recess_r"], 96)], "XZ", dy1 - band, dy1, "brass_polished")
-        mb.prism_holes(geom.circle(r_out - 0.3, 96), [geom.circle(dish["recess_r"], 96)], "XZ", dy0 + band - 0.01, dy1 - band + 0.01, "brass_polished")
-        mb.prism_holes(geom.circle(r_out + 0.06, 96), [geom.circle(r_out - 0.5, 96)], "XZ", dy0 + band + 0.02, dy1 - band - 0.02, "enamel_white")
-        mb.prism(geom.circle(dish["recess_r"] + 0.05, 96), "XZ", dy1 - dish["face"], dy1 - 0.05, "brass_satin", smooth=True)
+        mb.prism_holes(geom.circle(r_out, DISH_SEG), [geom.circle(dish["recess_r"], DISH_SEG)], "XZ", dy0, dy0 + band, "brass_polished")
+        mb.prism_holes(geom.circle(r_out, DISH_SEG), [geom.circle(dish["recess_r"], DISH_SEG)], "XZ", dy1 - band, dy1, "brass_polished")
+        mb.prism_holes(geom.circle(r_out - 0.3, DISH_SEG), [geom.circle(dish["recess_r"], DISH_SEG)], "XZ", dy0 + band - 0.01, dy1 - band + 0.01, "brass_polished")
+        mb.prism_holes(geom.circle(r_out + 0.06, DISH_SEG), [geom.circle(r_out - 0.5, DISH_SEG)], "XZ", dy0 + band + 0.02, dy1 - band - 0.02, "enamel_white")
+        mb.prism(geom.circle(dish["recess_r"] + 0.05, DISH_SEG), "XZ", dy1 - dish["face"], dy1 - 0.05, "brass_satin", smooth=True)
         mb.prism(geom.circle(dish["hub_r"], 32), "XZ", dy0 + 0.5, dy1 - dish["face"], "brass_satin", smooth=True)
         glyphs = []
         for d in range(10):
@@ -741,12 +742,6 @@ def build(p):
         for r0 in (geom.rect(ysp, 0.0, wall0, fr["side_wall_top_z"]),
                    geom.rect(wall0, 0.0, fr["lower_frame"]["side_wall_back_y"], fr["lower_frame"]["side_wall_back_z"])):
             mb.prism(r0, "YZ", wx0, wx0 + sw, "brass_satin")
-    # the detent springs of the intermediate shafts (assembly drawing, section N-O: a leaf with a
-    # V tip over each detent wheel, from a stud on the register frame); drawn just clear of the
-    # wheel's points (the model does not bend them)
-    det = cg["detent"]
-    tip_z = det["radius"] + det["spring_gap"]
-    leaf = [(8.2, 11.9), (8.2, 12.9), (0.7, 11.9), (0.0, tip_z), (0.9, 11.3)]
     da, db = cp["detent"]
     fb = cp["frame_bar"]
     # the register frame's bar (BADUR2026 Zaehlwerkrahmen): the shafts pass through it, the
@@ -757,12 +752,69 @@ def build(p):
     frame = static(mb.build("frame.static", col))
     bl.set_zones(frame, fzones)   # the side walls are the frame
     bl.parent(frame, root)
-    # the springs on their studs: working parts, a node apart from the frame (the page hides the
-    # frame with the case and leaves them)
+    # the detent springs (BADUR2026 sheet 4, Pos. 52-55, and his photo of the carry wheels; the
+    # owner's reading, 2026-12-03): three per place, from above, each a small spring-bronze strip
+    # with a riveted steel tip (a pin ending in a 90 deg cone) under a longer limiting strip, both
+    # screwed to a bar: over the ten-wheel r and the Einzahn o of each result shaft, and over the
+    # detent wheel behind p. Our carry stands in two planes and the detent wheel's, so two bars
+    # run along the register. Each tip stands clear of its wheel's outermost point (the model
+    # does not bend the springs). Working parts: a node apart from the frame, shown with it hidden.
+    ds = p.v(M2 + "detent_springs")
+    rz0, rz1 = ds["rail_z"]
+    sw_, st_, lt_ = ds["strip_width"], ds["strip_thickness"], ds["limit_thickness"]
+    rt_ = ds["tip_diameter"] / 2.0
+    cone_h = rt_ / math.tan(math.radians(ds["tip_cone_deg"] / 2.0))
+    ten_ra = max(math.hypot(u, w) for u, w in carry.ten_wheel(p))
+    ein_ra = cg["einzahn"]["tooth_radius"]
+    det_ra = cg["detent"]["radius"]
     mb = MeshBuilder()
-    for fxk, fzk in F:
-        mb.prism([(u + fxk, w + fzk) for u, w in leaf], "XZ", da + 0.5, db - 0.5, "steel")
-        mb.prism([(u + fxk + 8.6, w + fzk + 12.4) for u, w in geom.circle(1.0, 16)], "XZ", da - 0.3, fb["y"][0] + 0.6, "brass_satin", smooth=True)
+    # the bars: the front one over pair[0], its ends over the side walls on posts; the back one
+    # over pair[1] and the detent wheels, lying on the frame bar
+    ry0, ry1 = ds["rail_front_y"]
+    mb.prism(geom.rect(in_x0 - sw / 2.0 - 3.0, rz0, in_x1 + sw / 2.0 + 3.0, rz1), "XZ", ry0, ry1, "brass_satin")
+    for cx_ in (in_x0 - sw / 2.0, in_x1 + sw / 2.0):
+        mb.prism(geom.rect(cx_ - ds["post"] / 2.0, ry0 + 1.0, cx_ + ds["post"] / 2.0, ry1 - 1.0), "XY", fr["side_wall_top_z"] - 0.5, rz0 + 0.01, "brass_satin")
+    by0, by1 = ds["rail_back_y"]
+    mb.prism(geom.rect(in_x0, rz0, in_x1, rz1), "XZ", by0, by1, "brass_satin")
+    # its foot, sunk into the frame bar's top
+    mb.prism(geom.rect(in_x0 + 0.5, fb["z"][1] - 0.5, in_x1 - 0.5, rz0 + 0.01), "XZ", fb["y"][0] + 0.2, fb["y"][1] - 0.2, "brass_satin")
+    rails = static(mb.build("frame.spring_bars", col))
+    bl.parent(rails, root)
+
+    def spring(mb, x_tip, yc, point_z, end_z):
+        """One spring: its tip's point at (x_tip, point_z), its strip screwed screw_dx to the
+        right under the bar, sloping down to end_z at the tip; the limiting strip above it."""
+        xs = x_tip + ds["screw_dx"]
+        y0, y1 = yc - sw_ / 2.0, yc + sw_ / 2.0
+        lim = rz0 - 0.02                    # the limiting strip's top, just under the bar
+        top = lim - lt_ - 0.02              # the small strip's top, just under the limiting strip
+        # the limiting strip: flat under the bar, from beyond the screw to over the tip
+        mb.prism(geom.rect(x_tip - 1.0, lim - lt_, xs + 3.0, lim), "XZ", y0, y1, "bronze_spring")
+        # the small strip: flat at the screw, then down to the tip
+        mb.prism([(xs + 3.0, top - st_), (xs + 3.0, top), (xs - 2.0, top), (x_tip - 2.0, end_z + st_),
+                  (x_tip - 2.0, end_z), (xs - 2.0, top - st_)], "XZ", y0 + 0.2, y1 - 0.2, "bronze_spring")
+        # the tip: a steel pin from the strip down to its cone
+        base = point_z + cone_h
+        if end_z - base > 0.05:
+            mb.prism(geom.circle(rt_, 8), "XY", base, end_z + 0.05, "steel", offset=(x_tip, yc, 0.0))
+        ring = [(x_tip + rt_ * math.cos(2 * math.pi * i / 8), yc + rt_ * math.sin(2 * math.pi * i / 8), base) for i in range(8)]
+        verts = ring + [(x_tip, yc, point_z)]
+        faces = [(i, 8, (i + 1) % 8) for i in range(8)] + [tuple(range(7, -1, -1))]
+        mb.add_mesh_data(verts, faces, bl.frame_matrix((0, 0, 0), (1, 0, 0), (0, 1, 0)), "steel")
+
+    mb = MeshBuilder()
+    g_ = ds["gap"]
+    for k in range(R):
+        # over the Einzahn o of wheel k (in its store's plane) and the ten-wheel r of wheel k
+        # (in the plane of the store below)
+        pa_ = pair[k % 2]
+        spring(mb, X[k], (pa_[0] + pa_[1]) / 2.0, zs + ein_ra + g_, ds["strip_end_z"])
+        if k >= 1:
+            pr_ = pair[(k - 1) % 2]
+            spring(mb, X[k], (pr_[0] + pr_[1]) / 2.0, zs + ten_ra + g_, ds["strip_end_z"])
+    for k in range(R - 1):
+        # over the detent wheel behind p of store k
+        spring(mb, X[k] + Fdx, ds["detent_strip_y"], zf + det_ra + g_, ds["detent_strip_end_z"])
     springs = static(mb.build("frame.springs", col))
     bl.parent(springs, root)
 

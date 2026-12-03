@@ -166,7 +166,8 @@ export const PART_COLOURS = [
   ["pm.zweihorn_r.*", 0xc27470],
   ["pi.sum_wheel.*", 0x6a88c2],
   ["pi.carry_store.*", 0x6fa57a],
-  ["frame.springs", 0x6fa57a], // the carry stores' detent springs, which hold their detent wheels
+  ["frame.springs", 0x6fa57a], // the detent springs over the carry wheels (r, the detent wheel behind p, o)
+  ["frame.spring_bars", 0x9aa0a8], // their bars, as the frame
   ["pi.five_horn_s.*", 0x6db5c0],
   ["pi.five_horn_sr.*", 0x6db5c0],
   ["pm.magna_rota", 0xa8805a],
