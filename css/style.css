@@ -5,29 +5,34 @@
 
 :root {
   color-scheme: dark;
-  /* blue: the instrument itself: navigation, selection, where you are, links, focus */
-  --md-primary: #9ecaff;
-  --md-on-primary: #00325a;
-  --md-primary-container: #12497c;
-  --md-on-primary-container: #d3e4ff;
-  /* blue-grey: the machine's controls (tonal buttons) */
-  --md-secondary-container: #364657;
-  --md-on-secondary-container: #d5e4f7;
-  /* cool neutrals, a touch of blue */
-  --md-surface: #0f1317;
-  --md-surface-low: #171b20;
-  --md-surface-mid: #1b2026;
-  --md-surface-high: #252a31;
-  --md-surface-highest: #30353d;
-  --md-on-surface: #e0e3e9;
-  --md-on-surface-variant: #c1c7d0;
-  --md-outline: #8b919a;
-  --md-outline-variant: #3f464f;
+  /* The palette is the 8800 simulator's (the owner, 2026-12-03: it is the reference for the UI
+     controls): neutral grays, and amber for what is active, selected or to be pressed - a filled
+     button, the selected tab, a field being edited, focus, the dock's edge being dragged. */
+  --md-primary: #f90;
+  --md-primary-text: #ffb340; /* amber as text on the grays */
+  --md-on-primary: #241500;
+  --md-primary-container: rgba(255, 153, 0, 0.18);
+  --md-on-primary-container: #ffc670;
+  /* the machine's controls (tonal buttons) */
+  --md-secondary-container: #464646;
+  --md-on-secondary-container: #ededed;
+  /* neutral grays, from the page up through the dock and the cards to the menus */
+  --md-surface: #1f1f1f;
+  --md-surface-low: #242424;
+  --md-surface-mid: #2b2b2b;
+  --md-surface-high: #333;
+  --md-surface-highest: #3d3d3d;
+  --md-on-surface: #e6e6e6;
+  --md-on-surface-variant: #a8a8a8;
+  --md-outline: #8c8c8c;
+  --md-outline-variant: #444;
   /* a card's fine edge, between its surface and the outline */
-  --card-edge: #343a43;
+  --card-edge: #3f3f3f;
   --md-scrim: rgba(0, 0, 0, 0.55);
-  /* amber, one meaning only: your turn. The control a step asks for (its glow), the task line,
-     and (the same hue, in 3D) the parts a step points at. */
+  /* links, the one blue left (as in the 8800 simulator) */
+  --link: #8ab4f8;
+  /* your turn: the control a step asks for (its glow), the task line, and (the same hue, in 3D)
+     the parts a step points at - amber, what to press, as the primary is */
   --attention: #ffb74d;
   --attention-container: #573c00;
   --on-attention-container: #ffdfb0;
@@ -85,7 +90,7 @@ img, svg { -webkit-user-drag: none; }
 }
 .figure img { -webkit-user-drag: auto; }
 button, input, select { font: inherit; color: inherit; }
-a { color: var(--md-primary); }
+a { color: var(--link); }
 :focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
 .icon { width: 20px; height: 20px; fill: currentColor; flex: none; display: block; }
 
@@ -219,7 +224,7 @@ a { color: var(--md-primary); }
   min-height: 0;
   overflow: hidden;
   background:
-    radial-gradient(120% 90% at 50% 38%, #2a3747 0%, #18212c 55%, #0d1116 100%);
+    radial-gradient(120% 90% at 50% 38%, #3a3a3a 0%, #262626 60%, #1a1a1a 100%);
 }
 .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 /* While a lesson is under way, a slim frame in the lesson chip's blue runs round the inside of
@@ -287,7 +292,7 @@ a { color: var(--md-primary); }
 }
 .readout label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--md-on-surface-variant); }
 .readout output { font-size: 22px; font-weight: 560; line-height: 1.15; color: var(--md-on-surface); white-space: nowrap; }
-.readout.result output { color: var(--md-primary); font-size: 24px; letter-spacing: 0.02em; }
+.readout.result output { color: var(--md-primary-text); font-size: 24px; letter-spacing: 0.02em; }
 .readout output.red { color: var(--red); }
 
 /* loading */
@@ -309,7 +314,7 @@ a { color: var(--md-primary); }
   position: absolute;
   padding: 6px 10px;
   border-radius: var(--radius-s);
-  background: rgba(10, 14, 20, 0.92);
+  background: rgba(20, 20, 20, 0.92);
   color: #fff;
   font-size: 12.5px;
   pointer-events: none;
@@ -317,7 +322,7 @@ a { color: var(--md-primary); }
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 .hover-label { transform: translate(14px, 14px); z-index: 3; }
-.hover-label .hint { margin-top: 2px; color: var(--md-primary); font-size: 12px; }
+.hover-label .hint { margin-top: 2px; color: var(--md-primary-text); font-size: 12px; }
 .callout { transform: translate(-50%, calc(-100% - 12px)); border: 1px solid color-mix(in srgb, var(--md-primary) 55%, transparent); z-index: 2; }
 .callout::after {
   content: "";
@@ -327,7 +332,7 @@ a { color: var(--md-primary); }
   width: 10px;
   height: 10px;
   transform: translateX(-50%) rotate(45deg);
-  background: rgba(10, 14, 20, 0.92);
+  background: rgba(20, 20, 20, 0.92);
   border-right: 1px solid color-mix(in srgb, var(--md-primary) 55%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--md-primary) 55%, transparent);
 }
@@ -417,7 +422,7 @@ a { color: var(--md-primary); }
   white-space: nowrap;
   pointer-events: none;
 }
-.number-field:focus-within label { color: var(--md-primary); }
+.number-field:focus-within label { color: var(--md-primary-text); }
 .number-field input {
   width: 9.5ch;
   border: 0;
@@ -441,7 +446,7 @@ a { color: var(--md-primary); }
 .select-field .icon { color: var(--md-on-surface-variant); }
 .select-field:hover { border-color: var(--md-on-surface); background: color-mix(in srgb, var(--md-on-surface) 6%, var(--md-surface)); }
 .select-field[aria-expanded="true"] { border-color: var(--md-primary); box-shadow: inset 0 0 0 1px var(--md-primary); }
-.select-field[aria-expanded="true"] .field-label { color: var(--md-primary); }
+.select-field[aria-expanded="true"] .field-label { color: var(--md-primary-text); }
 .select-field[aria-disabled="true"] { opacity: 0.45; cursor: default; }
 /* the pin set by a red number (for turning back), as on the counter */
 .select-value.red { color: var(--red); }
@@ -494,6 +499,11 @@ a { color: var(--md-primary); }
 .dock-handle:hover::before, body.resizing .dock-handle::before { opacity: 1; }
 .dock-handle:focus-visible { outline: none; }
 .dock-handle:focus-visible::before { opacity: 1; background: var(--md-primary); }
+/* as the 8800 simulator's splitter: the dock's edge turns amber under the pointer, with the focus,
+   and while it is dragged */
+.dock { transition: border-color 0.15s var(--ease); }
+.dock:has(> .dock-handle:hover), .dock:has(> .dock-handle:focus-visible), body.resizing .dock { border-color: var(--md-primary); }
+.dock-handle:hover::before, body.resizing .dock-handle::before { background: var(--md-primary); }
 body.resizing { user-select: none; }
 body.resizing-cols, body.resizing-cols * { cursor: col-resize !important; }
 body.resizing-rows, body.resizing-rows * { cursor: row-resize !important; }
@@ -514,7 +524,7 @@ body.resizing-rows, body.resizing-rows * { cursor: row-resize !important; }
   cursor: pointer;
 }
 .tab:hover { color: var(--md-on-surface); }
-.tab[aria-selected="true"] { color: var(--md-primary); }
+.tab[aria-selected="true"] { color: var(--md-primary-text); }
 .tab[aria-selected="true"]::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--md-primary); }
 .tab .dot { position: absolute; top: 8px; right: calc(50% - 20px); width: 8px; height: 8px; border-radius: 50%; background: var(--md-primary); }
 /* A wide dock lays each tab's icon beside its label, in a thinner bar, leaving more room for
@@ -539,14 +549,16 @@ body.resizing-rows, body.resizing-rows * { cursor: row-resize !important; }
   background: var(--md-surface-high);
   margin-bottom: 12px;
 }
-.card.hero { background: linear-gradient(135deg, #1b3655, #18222f); border: 1px solid color-mix(in srgb, var(--md-primary) 25%, transparent); }
-.hero .btn.filled { margin-top: 4px; }
+.card.hero { background: linear-gradient(135deg, #3a2c17, var(--md-surface-high)); border: 1px solid color-mix(in srgb, var(--md-primary) 25%, transparent); }
+.hero .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 4px; }
+.hero .done-mark { display: inline-flex; align-items: center; gap: 6px; color: var(--success); font-weight: 550; }
+.hero .done-mark .icon { width: 20px; height: 20px; }
 .chapters { margin: 6px 0 14px; padding: 0; list-style: none; counter-reset: ch; }
 .chapters li { counter-increment: ch; display: flex; gap: 10px; align-items: center; padding: 4px 0; color: var(--md-on-surface-variant); }
 .chapters li::before { content: counter(ch); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-size: 12px; font-weight: 700; flex: none; }
 .howto { margin: 0; padding: 0; list-style: none; }
 .howto li { display: flex; gap: 10px; padding: 5px 0; color: var(--md-on-surface-variant); }
-.howto .icon { width: 18px; height: 18px; margin-top: 1px; color: var(--md-primary); }
+.howto .icon { width: 18px; height: 18px; margin-top: 1px; color: var(--md-primary-text); }
 
 .lesson-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .lesson-item {
@@ -586,7 +598,7 @@ body.resizing-rows, body.resizing-rows * { cursor: row-resize !important; }
   text-decoration: none;
 }
 .ref-list a:hover { background: var(--md-surface-high); }
-.ref-list b { font-weight: 600; color: var(--md-primary); }
+.ref-list b { font-weight: 600; color: var(--md-primary-text); }
 .ref-list span { grid-column: 1; color: var(--md-on-surface-variant); font-size: 13px; }
 .ref-list .icon { grid-row: 1 / span 2; grid-column: 2; width: 18px; height: 18px; color: var(--md-on-surface-variant); align-self: center; }
 .ref-list em { font-style: normal; font-size: 12px; color: var(--md-outline); }
@@ -595,7 +607,7 @@ body.resizing-rows, body.resizing-rows * { cursor: row-resize !important; }
 .player { display: flex; flex-direction: column; gap: 12px; }
 .player-head { display: flex; align-items: flex-start; gap: 8px; }
 .player-head .titles { flex: 1; min-width: 0; }
-.player-head .kicker { font-size: 12px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--md-primary); }
+.player-head .kicker { font-size: 12px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--md-primary-text); }
 .player-head h2 { margin: 2px 0 0; }
 .progress { display: flex; gap: 4px; }
 .progress i { flex: 1; height: 4px; border-radius: 2px; background: var(--md-surface-highest); }
@@ -681,10 +693,10 @@ body.resizing-rows, body.resizing-rows * { cursor: row-resize !important; }
   cursor: pointer;
 }
 .menu [role^="menuitem"]:hover, .menu [role^="menuitem"]:focus-visible { background: color-mix(in srgb, var(--md-on-surface) 14%, transparent); outline: none; }
-.menu [aria-checked="true"] { color: var(--md-primary); font-weight: 620; }
+.menu [aria-checked="true"] { color: var(--md-primary-text); font-weight: 620; }
 .menu .check { width: 20px; }
 .menu [role="menuitemcheckbox"][aria-checked="true"] { color: inherit; font-weight: inherit; }
-.menu [role="menuitemcheckbox"] .icon { color: var(--md-primary); }
+.menu [role="menuitemcheckbox"] .icon { color: var(--md-primary-text); }
 .menu-divider { margin: 6px 0; border-top: 1px solid var(--md-outline-variant); }
 .menu-divider span { display: block; padding: 8px 14px 2px; color: var(--md-on-surface-variant); font-size: 11px; font-weight: 620; letter-spacing: 0.06em; text-transform: uppercase; }
 

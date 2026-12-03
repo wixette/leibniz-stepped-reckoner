@@ -111,8 +111,11 @@ export class CourseUI {
         el("p", { text: t("start.lead") }),
         el("p", { class: "lead", text: t("start.minutes") }),
         el("ol", { class: "chapters" }, chapters.map((k) => el("li", { text: t(k) }))),
-        cta,
-        doneTut ? el("span", { class: "lead", text: `  ✓ ${t("course.tutorialCompleted")}` }) : null,
+        // the button and, once done, the mark beside it, spaced as a row (it wraps on a narrow dock)
+        el("div", { class: "cta-row" }, [
+          cta,
+          doneTut ? el("span", { class: "done-mark" }, [icon("check_circle-fill"), el("span", { text: t("course.tutorialCompleted") })]) : null,
+        ]),
       ]),
       el("p", { class: "lead", text: t("start.orTry") }),
       el("h3", { text: t("start.look") }),

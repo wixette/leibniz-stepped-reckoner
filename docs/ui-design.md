@@ -110,14 +110,15 @@ A dark scheme (the 8800's family): the 3D stage reads better on dark, and the br
 
 The first version used a brass-gold primary on warm neutrals to match the machine. It looked cohesive, but it read as luxury rather than as a classroom tool. The machine also blended into its own frame, and "your turn" was the same gold as everything else, so it did not stand out. A side-by-side trial of the two palettes settled it.
 
-**Each color has one meaning**, everywhere it appears:
+**Since 1.6.0 the palette is the 8800 simulator's** (the owner, 2026-12-03: the 8800 simulator is the reference for the UI controls): neutral grays, and amber for what is active, selected or to be pressed. The blue primary on blue-gray neutrals described above is gone; blue is left only for links. The 3D stage's backdrop is a neutral gray too, as the 8800's is. The earlier worry that "your turn" would not stand out from an amber primary is met by its form, not its hue: the asked-for control alone glows (a halo around it), and the task line is a filled amber band; a selected tab or a filled button has no halo.
 
 | Color | Means | Where |
 |---|---|---|
-| Blue (primary) | The instrument: navigation, selection, where you are | The selected tab and its bar, links, the focus ring, filled buttons (Start, Next), the lesson's progress and current step, a lesson under way in another tab (dot), the course chip, check marks in menus, the result readout |
-| Blue-gray (secondary) | The machine's controls | The tonal buttons: + and −, the carriage's arrows, Run to stop and Run back to stop |
-| Amber (attention) | Your turn | The glow on the control a step asks for, the task line's "Your turn", and in 3D the glow on the parts a step points at (the same hue) |
-| Green (success) | Done | The task line's "Done", a finished lesson's badge, the lesson-done icon |
+| Amber (primary) | Active, selected, to be pressed | Filled buttons (Start, Next), the selected tab and its bar, the focus ring, a field being edited, the dock's edge under the pointer and while it is dragged, the lesson's progress and current step, a lesson under way in another tab (dot), the course chip, check marks in menus, the result readout, the stage's frame in a lesson |
+| Amber glow (attention) | Your turn | The halo on the control a step asks for, the task line's "Your turn", and in 3D the glow on the parts a step points at (the same hue) |
+| Gray (secondary) | The machine's controls | The tonal buttons: + and −, the carriage's arrows, Run to stop and Run back to stop |
+| Blue (link) | A link | Links in the panels and the About dialog |
+| Green (success) | Done | The task line's "Done", a finished lesson's badge, the tutorial's *Completed* beside its button, the lesson-done icon |
 | Red (error) | Something was refused | A refused control's reason in the status line |
 | The machine's red | Counting backward | The turns readout when the crank turns back, as the counter's red digits do |
 
