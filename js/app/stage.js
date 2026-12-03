@@ -20,9 +20,11 @@ const CASING = ["frame.base", "pm.carriage_cover"];
 /**
  * The structure that goes with the case (U32): the frame, the carriage's front panel, its own floor,
  * bearing bar and post (the carriage node's own mesh, not the parts riding on it), the counter drive's
- * bracket. The working springs are nodes of their own and stay.
+ * bracket, and the bars that hold the carry's detent springs (so that the carry wheels and levers
+ * can be watched from any side; the owner, 2026-12-03). The working springs are nodes of their own
+ * and stay.
  */
-const STRUCTURE = ["frame.static", "pm.carriage_panel", "pm.counter_frame"];
+const STRUCTURE = ["frame.static", "frame.spring_bars", "pm.carriage_panel", "pm.counter_frame"];
 /** How far the camera may go from the machine (m), unless a view needs it farther. */
 const MAX_DISTANCE = 2.2;
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
