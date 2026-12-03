@@ -152,17 +152,19 @@ const carry = {
       view: "knobs",
       highlight: dials(1),
       text: "l.carry.yourTurn",
+      task: setInput(1, 10),
+    },
+    {
+      // the carries are seen from behind: set on the knobs first, then turned here
+      view: "carry",
+      highlight: ["pi.carry_store.0", "pi.carry_store.1"],
+      context: [0, 1, 2, 3].map((k) => `pi.sum_wheel.${k}`),
+      text: "l.carry.watchTwo",
       task: {
         check: (m) => m.turns === 1 && m.shownNumber() === 100 && allLevel(m),
-        solve: (m) => {
-          m.setNumber(1);
-          m.turn(1);
-        },
-        wrong: (m) => {
-          m.setNumber(10);
-          m.turn(1);
-        },
-        controls: ["input", "add"],
+        solve: (m) => m.turn(1),
+        wrong: (m) => m.turn(-1),
+        controls: ["add"],
       },
     },
     { view: "register", highlight: ["pi.window"], text: "l.carry.recap", expect: (m) => m.shownNumber() === 100 && allLevel(m) },
