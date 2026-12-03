@@ -1251,6 +1251,7 @@
             0,
             60
           ],
+          "pm.setting_disc.*": [0, 0, -30],
           "pm.setting_plate.*": [
             0,
             0,
@@ -1284,7 +1285,7 @@
         },
         "unit": "mm",
         "conf": "design",
-        "src": "M3 exploded view (teaching only): offset per part group in Blender mm (y towards the rear, z up), in the parent frame (carriage parts move with the carriage, then by their own offset). The page adds factor x offset to the posed transform. Groups not listed stay in place."
+        "src": "M3 exploded view (teaching only): offset per part group in Blender mm (y towards the rear, z up), in the parent frame (carriage parts move with the carriage, then by their own offset). The page adds factor x offset to the posed transform. Groups not listed stay in place. The digit discs are children of their knobs: their -30 brings them to +30, under their plates (+45)."
       },
       "pentagon": {
         "v": {

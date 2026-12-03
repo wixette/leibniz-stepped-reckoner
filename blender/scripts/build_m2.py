@@ -14,6 +14,7 @@ Register (fixed), digit k at x = -36.5 k:
 Carriage pm.carriage (translate along +X), carriage digit j at x = -36.5 j (offset 0):
   pm.carriage_panel  front panel (static; hideable for a cut-away view)
   pm.drum_shaft.j / pm.drum.j / pm.setting_rack.j / pm.setting_dial.j / pm.setting_plate.j / pm.setting_stop.j
+  pm.setting_disc.j  the digit disc under the plate, a static child of pm.setting_dial.j (turns with it)
   pm.lever.j / pm.zweihorn.j (the original's Zweihorn, one part, two horns) / pm.zweihorn_r.j (the ripple set's)
   Front to back (Abb. II 9): large gears, the bearing bar, the drum axes' heads (pm.setting_rack.j:
   a sleeve with the rack teeth on an upright wall, meshing the knob's pinion), the drive row
@@ -1314,9 +1315,18 @@ def build(p):
         # the plate's; a gap below the plate shows that these are two plates
         dz1 = z_plate - dk_["gap"]
         dz0 = dz1 - dk_["thickness"]
+        kzones += [lever_zone]
+        dial = mb.build(f"pm.setting_dial.{j}", col, (px, py, 0))
+        bl.set_zones(dial, kzones)
+        a0r = math.radians(a0_)
+        bl.set_anchors(dial, "pointer_tip", [(pt_["tip_r"] * math.cos(a0r), pt_["tip_r"] * math.sin(a0r), z_plate + 2.6)])
+        bl.set_motion(dial, "rotate", (0, 0, 1), f"Setting knob {j}", f"Stellgriff {j}")
+        # the digit disc: a part of its own, fixed to the knob (a child that turns with it), so
+        # that taking the machine apart lifts it less than the plate above it (the owner,
+        # 2026-12-04: it rose above the plate with the knob)
+        mb = MeshBuilder()
         # brass inside, under the pin's holes (which then look dark, as on the photos), white outside
         wr_ = pl_["window_r"][0] - 0.2
-        z_disc = len(mb.verts)
         mb.prism(geom.circle(wr_, 16), "XY", dz0, dz1, "brass_satin", smooth=True)
         mb.prism_holes(geom.circle(dk_["radius"], 32), [geom.circle(wr_, 16)], "XY", dz0, dz1, "enamel_white")
         mb.prism(geom.radial_bar(dk_["radius"] - 0.5, dk_["tab_r"], 2.0 * dk_["tab_half_width"], a0_), "XY", dz0 + 0.1, dz1 - 0.1, "brass_satin")  # inside the white ring's faces (A2-14)
@@ -1327,13 +1337,10 @@ def build(p):
             gx, gy = dk_["glyph_r"] * ur[0], dk_["glyph_r"] * ur[1]
             wg.append((gx, gy, dz1 + 0.15))
             glyph_into(mb, str(s_), dl["setting_glyph_size"] * dfac, dfont, bl.frame_matrix((gx, gy, dz1 + 0.05), (ut[0], ut[1], 0), (ur[0], ur[1], 0)), "ink_black")   # flat: read from above only
-        kzones += [bl.zone(mb, z_disc, "part.digitDisc"), lever_zone]
-        dial = mb.build(f"pm.setting_dial.{j}", col, (px, py, 0))
-        bl.set_zones(dial, kzones)
-        a0r = math.radians(a0_)
-        bl.set_anchors(dial, "pointer_tip", [(pt_["tip_r"] * math.cos(a0r), pt_["tip_r"] * math.sin(a0r), z_plate + 2.6)])
-        bl.set_anchors(dial, "window_glyphs", wg)
-        bl.set_motion(dial, "rotate", (0, 0, 1), f"Setting knob {j}", f"Stellgriff {j}")
+        disc = static(mb.build(f"pm.setting_disc.{j}", col, (px, py, 0)))
+        bl.set_zones(disc, [bl.zone(mb, 0, "part.digitDisc")])
+        bl.set_anchors(dial, "window_glyphs", wg)   # on the knob, which turns them
+        bl.parent(disc, dial)       # before the knob joins the carriage (parent keeps world positions)
         bl.parent(dial, carriage)
 
         # the cover plate round the knob (p. 53, detail A): digits clockwise from just right of
@@ -1854,6 +1861,7 @@ def build(p):
     }
     for j in range(C):
         labels[f"pm.setting_plate.{j}"] = (f"Setting dial {j} (digits 0-9)", f"Einstellscheibe {j} (Ziffern 0-9)")
+        labels[f"pm.setting_disc.{j}"] = (f"Digit disc {j}", f"Ziffernscheibe {j}")
         labels[f"pm.setting_stop.{j}"] = (f"Setting stop {j}", f"Anschlag des Stellknopfs {j}")
     for name, (en, de) in labels.items():
         bl.set_labels(bpy.data.objects[name], en, de)

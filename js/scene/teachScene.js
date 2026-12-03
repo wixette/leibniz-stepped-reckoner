@@ -104,7 +104,7 @@ export function viewSubjects(root) {
     register: view({ x: 0, y: 1, z: 0.12 }, ["pi.window"]),
     // nearly from above: the C handles stand upright over the dials and would hide the windows
     // behind them from a lower view (the owner)
-    knobs: view({ x: 0, y: 1, z: 0.15 }, ["pm.setting_dial.*", "pm.setting_plate.*"]),
+    knobs: view({ x: 0, y: 1, z: 0.15 }, ["pm.setting_dial.*", "pm.setting_disc.*", "pm.setting_plate.*"]),
     front: view({ x: 0.12, y: 0.15, z: 1 }, ["pm.magna_rota", "pm.main_crank"]),
     // the revolution counter on the carriage's top right, seen from above and the front
     // straight from the front (x 0): a sideways tilt turns the picture about the view axis, and
@@ -159,6 +159,7 @@ export const PART_COLOURS = [
   ["pm.drum.*", 0xcc8f66],
   ["pm.setting_rack.*", 0xc4a85a],
   ["pm.setting_dial.*", 0xdccb94],
+  ["pm.setting_disc.*", 0xdccb94],
   ["pm.setting_plate.*", 0xdccb94],
   ["pm.setting_stop.*", 0xdccb94],
   ["pm.lever.*", 0x8f7fbf],
@@ -166,7 +167,9 @@ export const PART_COLOURS = [
   ["pm.zweihorn_r.*", 0xc27470],
   ["pi.sum_wheel.*", 0x6a88c2],
   ["pi.carry_store.*", 0x6fa57a],
-  ["frame.springs", 0x6fa57a], // the detent springs over the carry wheels (r, the detent wheel behind p, o)
+  // the detent springs over the carry wheels (r, the detent wheel behind p, o): rose, apart from
+  // the wheels they hold (the owner, 2026-12-04: they were the carry wheels' green)
+  ["frame.springs", 0xe06aa8],
   ["frame.spring_bars", 0x9aa0a8], // their bars, as the frame
   ["pi.five_horn_s.*", 0x6db5c0],
   ["pi.five_horn_sr.*", 0x6db5c0],
@@ -212,7 +215,7 @@ const GLOW = new THREE.Color(0xffa31a);
  */
 const READOUTS = [
   [/^pi\.window$/, () => ["pi.sum_wheel.*"]], // the digits are on the result wheels behind the windows
-  [/^pm\.setting_dial\.(\d+|\*)$/, (m) => [`pm.setting_plate.${m[1]}`]], // a knob's digits are on its dial
+  [/^pm\.setting_dial\.(\d+|\*)$/, (m) => [`pm.setting_plate.${m[1]}`, `pm.setting_disc.${m[1]}`]], // a knob's digits are on its plate and its disc
   [/^pm\.counter_(ring|pin)$/, () => ["pm.counter_plate"]], // the numbers the pin points at are on the plate
 ];
 
