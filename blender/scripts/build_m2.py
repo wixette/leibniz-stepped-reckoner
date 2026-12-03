@@ -756,8 +756,8 @@ def build(p):
     # owner's reading, 2026-12-03): three per place, from above, each a small spring-bronze strip
     # with a riveted steel tip (a pin ending in a 90 deg cone) under a longer limiting strip, both
     # screwed to a bar: over the ten-wheel r and the Einzahn o of each result shaft, and over the
-    # detent wheel behind p. Our carry stands in two planes and the detent wheel's, so two bars
-    # run along the register. Each tip stands clear of its wheel's outermost point (the model
+    # detent wheel behind p. One bar over the carry's two planes and the detent wheels' holds
+    # them all. Each tip stands clear of its wheel's outermost point (the model
     # does not bend the springs). Working parts: a node apart from the frame, shown with it hidden.
     ds = p.v(M2 + "detent_springs")
     rz0, rz1 = ds["rail_z"]
@@ -768,14 +768,13 @@ def build(p):
     ein_ra = cg["einzahn"]["tooth_radius"]
     det_ra = cg["detent"]["radius"]
     mb = MeshBuilder()
-    # the bars: the front one over pair[0], its ends over the side walls on posts; the back one
-    # over pair[1] and the detent wheels, lying on the frame bar
-    ry0, ry1 = ds["rail_front_y"]
+    # one bar over the whole carry (the owner, 2026-12-04: simpler than a bar per plane), from the
+    # front plane to the frame bar: its ends over the side walls on posts at the front, at the
+    # back it lies on the frame bar
+    ry0, ry1 = ds["rail_y"]
     mb.prism(geom.rect(in_x0 - sw / 2.0 - 3.0, rz0, in_x1 + sw / 2.0 + 3.0, rz1), "XZ", ry0, ry1, "brass_satin")
     for cx_ in (in_x0 - sw / 2.0, in_x1 + sw / 2.0):
-        mb.prism(geom.rect(cx_ - ds["post"] / 2.0, ry0 + 1.0, cx_ + ds["post"] / 2.0, ry1 - 1.0), "XY", fr["side_wall_top_z"] - 0.5, rz0 + 0.01, "brass_satin")
-    by0, by1 = ds["rail_back_y"]
-    mb.prism(geom.rect(in_x0, rz0, in_x1, rz1), "XZ", by0, by1, "brass_satin")
+        mb.prism(geom.rect(cx_ - ds["post"] / 2.0, ry0 + 1.0, cx_ + ds["post"] / 2.0, ry0 + 1.0 + ds["post"]), "XY", fr["side_wall_top_z"] - 0.5, rz0 + 0.01, "brass_satin")
     # its foot, sunk into the frame bar's top
     mb.prism(geom.rect(in_x0 + 0.5, fb["z"][1] - 0.5, in_x1 - 0.5, rz0 + 0.01), "XZ", fb["y"][0] + 0.2, fb["y"][1] - 0.2, "brass_satin")
     rails = static(mb.build("frame.spring_bars", col))
