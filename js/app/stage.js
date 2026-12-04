@@ -7,7 +7,7 @@ import { applyM2Pose, m2NodeNames } from "../scene/m2Pose.js";
 import { gltfName, Rig } from "../scene/rig.js";
 import { centreOnFreeArea, frame } from "../scene/framing.js";
 /** @import { Insets } from "../scene/framing.js" */
-import { Callouts, Exploder, fillLabel, findNodes, Highlighter, viewSubjects } from "../scene/teachScene.js";
+import { Callouts, Exploder, fillLabel, findNodes, Highlighter, KEEP_SHOWN, viewSubjects } from "../scene/teachScene.js";
 import { Viewer } from "../scene/viewer.js";
 /** @import { Machine } from "../sim/machine.js" */
 import { CRANK_COMMIT, CrankDrag, crankAt, intentAt, intentHint } from "../teach/partActions.js";
@@ -20,9 +20,11 @@ const CASING = ["frame.base", "pm.carriage_cover"];
 /**
  * The structure that goes with the case (U32): the frame, the carriage's front panel, its own floor,
  * bearing bar and post (the carriage node's own mesh, not the parts riding on it), the counter drive's
- * bracket. The working springs are nodes of their own and stay.
+ * bracket, and the bars that hold the carry's detent springs (so that the carry wheels and levers
+ * can be watched from any side; the owner, 2026-12-03). The working springs are nodes of their own
+ * and stay.
  */
-const STRUCTURE = ["frame.static", "pm.carriage_panel", "pm.counter_frame"];
+const STRUCTURE = ["frame.static", "frame.spring_bars", "pm.carriage_panel", "pm.counter_frame"];
 /** How far the camera may go from the machine (m), unless a view needs it farther. */
 const MAX_DISTANCE = 2.2;
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -249,10 +251,16 @@ export class Stage {
     const out = new Set();
     if (!this.root) return out;
     for (const n of STRUCTURE) for (const o of findNodes(this.root, n)) o.traverse((x) => (/** @type {THREE.Mesh} */ (x)).isMesh && out.add(x));
+    /** @param {THREE.Mesh} x */
+    const kept = (x) => (Array.isArray(x.material) ? x.material : [x.material]).every((m) => KEEP_SHOWN.has(m.name));
     for (const c of findNodes(this.root, "pm.carriage")) {
       if ((/** @type {THREE.Mesh} */ (c)).isMesh) out.add(c);
-      // a carriage drawn as several meshes: its own are the unnamed primitives beside the parts
-      else for (const x of c.children) if ((/** @type {THREE.Mesh} */ (x)).isMesh && x.name.startsWith(c.name + "_")) out.add(x);
+      // a carriage drawn as several meshes: its own are the numbered primitives beside the parts
+      // ("pmcarriage_3"; not "pmcarriage_catch", a part riding on it), less those it keeps
+      else {
+        const own = new RegExp(`^${c.name}_\\d+$`);
+        for (const x of c.children) if ((/** @type {THREE.Mesh} */ (x)).isMesh && own.test(x.name) && !kept(/** @type {THREE.Mesh} */ (x))) out.add(x);
+      }
     }
     return out;
   }

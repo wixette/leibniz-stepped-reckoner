@@ -93,7 +93,7 @@ Starting the tutorial or a lesson enters **course mode**: the step player takes 
 ### U3 — Three dock tabs: Get started, Lessons, References
 
 - **Get started**: the tutorial in three short chapters: *What is it?* (the machine's story, with historical pictures), *What's inside?* (a tour of the parts in 3D, taking it apart), *Your first sum* (2 + 3, done by the reader).
-- **Lessons**: a path of seven lessons, each building on the one before (U6), with progress check marks remembered in the browser.
+- **Lessons**: a path of eight lessons, each building on the one before (U6), with progress check marks remembered in the browser.
 - **References**: where to see the machine and read more, grouped, each link with one line on why it is worth a click. It opens with a short text on the original and its replicas, and which of them the model follows (decision 0002). It ends with the credits, which About's *References* button opens.
 
 Free play has no tab: its controls are the machine toolbar, under the machine (P2).
@@ -102,7 +102,7 @@ Free play has no tab: its controls are the machine toolbar, under the machine (P
 
 - **Machine toolbar** (floating at the stage's bottom, centered under the machine, U18): the number on the setting knobs, turn forward (+) and back (−) as one pair, carriage left and right with its place as another, boxed and named like the number box (U21), the revolution counter's pin (a dropdown box, U22) with a run to the stop on each side, backward and forward (U23), how the carry levers act (a dropdown box, U30), reset (U20), and the machine's sound on or off (U29). Icon plus short label where there is room, icons with tooltips where there is not (U18).
 - **Readouts** sit on the stage's top edge: the result as on the machine, grouped in threes; the turns the revolution counter has counted (red when backward); the carriage's place.
-- **View controls** float at the stage's top right (U15): a Reset view button (⌂), a − / + zoom pair (U24) and the Views menu, whose button names the view on show. The menu holds the eight views (two of them inside views, U11, and Taken apart) and three switches, Show the frame (U32), Color by part (U31) and Slow motion (U33). Opening the front, fading and taking apart follow the view (U14, U15). They change how the machine is *shown*, not its state, so they stay enabled in a lesson, except where a step depends on them.
+- **View controls** float at the stage's top right (U15): a Reset view button (⌂), a − / + zoom pair (U24) and the Views menu, whose button names the view on show. The menu holds the nine views (two of them inside views, U11, and Taken apart) and three switches, Show the frame (U32), Color by part (U31) and Slow motion (U33). Opening the front, fading and taking apart follow the view (U14, U15). They change how the machine is *shown*, not its state, so they stay enabled in a lesson, except where a step depends on them.
 
 ### U5 — A dark Material 3 theme for a classroom: blue, with one color per meaning
 
@@ -110,14 +110,15 @@ A dark scheme (the 8800's family): the 3D stage reads better on dark, and the br
 
 The first version used a brass-gold primary on warm neutrals to match the machine. It looked cohesive, but it read as luxury rather than as a classroom tool. The machine also blended into its own frame, and "your turn" was the same gold as everything else, so it did not stand out. A side-by-side trial of the two palettes settled it.
 
-**Each color has one meaning**, everywhere it appears:
+**Since 1.6.0 the palette is the 8800 simulator's** (the owner, 2026-12-03: the 8800 simulator is the reference for the UI controls): neutral grays, and amber for what is active, selected or to be pressed. The blue primary on blue-gray neutrals described above is gone; blue is left only for links. The 3D stage's backdrop is a neutral gray too, as the 8800's is. The earlier worry that "your turn" would not stand out from an amber primary is met by its form, not its hue: the asked-for control alone glows (a halo around it), and the task line is a filled amber band; a selected tab or a filled button has no halo.
 
 | Color | Means | Where |
 |---|---|---|
-| Blue (primary) | The instrument: navigation, selection, where you are | The selected tab and its bar, links, the focus ring, filled buttons (Start, Next), the lesson's progress and current step, a lesson under way in another tab (dot), the course chip, check marks in menus, the result readout |
-| Blue-gray (secondary) | The machine's controls | The tonal buttons: + and −, the carriage's arrows, Run to stop and Run back to stop |
-| Amber (attention) | Your turn | The glow on the control a step asks for, the task line's "Your turn", and in 3D the glow on the parts a step points at (the same hue) |
-| Green (success) | Done | The task line's "Done", a finished lesson's badge, the lesson-done icon |
+| Amber (primary) | Active, selected, to be pressed | Filled buttons (Start, Next), the selected tab and its bar, the focus ring, a field being edited, the dock's edge under the pointer and while it is dragged, the lesson's progress and current step, a lesson under way in another tab (dot), the course chip, check marks in menus, the result readout, the stage's frame in a lesson |
+| Amber glow (attention) | Your turn | The halo on the control a step asks for, the task line's "Your turn", and in 3D the glow on the parts a step points at (the same hue) |
+| Gray (secondary) | The machine's controls | The tonal buttons: + and −, the carriage's arrows, Run to stop and Run back to stop |
+| Blue (link) | A link | Links in the panels and the About dialog |
+| Green (success) | Done | The task line's "Done", a finished lesson's badge, the tutorial's *Completed* beside its button, the lesson-done icon |
 | Red (error) | Something was refused | A refused control's reason in the status line |
 | The machine's red | Counting backward | The turns readout when the crank turns back, as the counter's red digits do |
 
@@ -135,8 +136,9 @@ The first version used a brass-gold primary on warm neutrals to match the machin
 3. **Carries that wait: the original** — 9999 + 1 again as on the original in Hannover, whose levers all act at once: 9900, then two idle turns with 0, the learner turning them; ends with the toolbar's *Carry* box. (Split from lesson 2 in 1.2.0, which had grown to 15 steps that cannot be skipped.)
 4. **Subtracting: turn the other way** — 1000 − 1, borrowing as the mirror of carrying.
 5. **The carriage: places and × 10** — shifting multiplies the step by 10.
-6. **Multiplying: 1709 × 365** — with the revolution counter's pin, in 14 turns.
-7. **Dividing: 623785 ÷ 1709** — subtracting until it goes below zero.
+6. **The revolution counter: stop or count** — the pin as a stop after n turns (black adding, red subtracting) and as a count from the hole beside the stop (red 0 adding, black 0 subtracting), the reader setting it each time. (Added in 1.6.0, the owner: the counter's two circles and two jobs had been left to the multiplying and dividing lessons, which used one case each; the subtracting lesson's counter step, a still ring, is gone.)
+7. **Multiplying: 1709 × 365** — with the revolution counter's pin, in 14 turns.
+8. **Dividing: 623785 ÷ 1709** — subtracting until it goes below zero.
 
 Every lesson opens with what you will learn, has a task the reader does at least every few steps, and ends with a one-line recap and a *Next lesson* button. A task names the control to use, and that control is the only one not grayed.
 
@@ -435,6 +437,7 @@ Inside the machine most moving parts are brass, as they are on the original, and
 - **The numbers stay readable:** the digits and the white bands they are printed on keep their colors.
 - **Every part has its color:** acceptance check A3-17 fails if a mesh keeps its own look in this mode, other than the digits, their bands and the stand's wood. (Until 1.4.0 the frame did: a pattern for numbered parts, `frame.*`, named it and matched nothing.)
 - The status line says what the colors are for, and to hover over a part for its name.
+- **Neighbors differ** (the owner, 2026-12-03): the gray fixed frame, the slate carriage frame, the lime lead screw and its indigo end crank, the red-orange catch (its whole strip, the fixed end too), the gold nut, the teal main crank on the brown Magna Rota; the carriage's narrow left wall is part of the carriage's cover, as the end wall above it is. A colour may name materials (`PART_COLOURS`' third entry), for a part built within another's node: the end crank within its screw's, the strip's fixed end and the nut within the carriage's.
 
 ### U32 — Show the frame
 
@@ -442,6 +445,7 @@ With the frame off the reader wants the mechanism, and since v1.3.0 much of it s
 
 - The carriage's own floor and bearing bar are in the node that carries everything riding on it, so the page does not hide that node: it draws its own meshes with an invisible material (js/app/stage.js `structure()`, the Highlighter's `setConcealed`); clicks and hover labels pass through them.
 - The inside views hide all of it, as they hid the case.
+- **The parts that move the carriage stay** (the owner, 2026-12-03): the lead screw's nut with its pins and bracket, and the detent catch with its whole strip. The nut and the strip's fixed part are in the carriage's node, so they have materials of their own (`brass_nut`, `brass_nut_pin`, `steel_strip`) that the page leaves shown (js/scene/teachScene.js `KEEP_SHOWN`). The carriage's own meshes are told by their numbered names (`pmcarriage_3`); a name prefix alone had also caught the catch (`pmcarriage_catch`).
 
 
 ### U33 — Slow motion
@@ -452,3 +456,25 @@ The crank turns at 300° a second, so one turn takes 1.2 s, and the quick moment
 - **The sounds follow the motion,** since they are struck by the parts as they pass, not by a clock.
 - It is not remembered: a page opens at the normal speed.
 - The status line says what it does.
+
+### U34 — The Carriage view, and alternatives in the task line
+
+Two things in the lessons read wrong (the owner, 2026-12-03).
+
+- **Sliding the carriage is watched from the front.** The overview looks at the machine on a diagonal, so "slide the carriage to the left" had no plain left and right. The **Carriage** view shows the whole machine straight from the front and about 37° above, the lead screw across the picture. Every lesson step that slides the carriage uses it, and it is in the Views menu after Counter.
+- **Alternatives stand with "or" between them.** A task line's buttons read as steps to take in order (set the number, then turn), so "[Run to stop] [+]" read as "run to the stop, then turn". A task names alternatives as an inner list (`controls: ["pin", ["toStop", "add"]]`), and the task line puts "or" between them: "[Pin] [Run to stop] or [+]".
+- **A step highlights only the setting dials its number takes:** "Set 2000" lights the four lowest dials, as "Set 3" lights the units dial alone (`dials(n)` in js/teach/lessons.js). Only the steps that introduce the knobs light them all.
+- **The Pin box names its circles by color,** *Black numbers* and *Red numbers* (they were *Adding (black)* and *Subtracting (red)*): dividing counts subtractions on the black numbers, so the old names told the reader to choose "Adding" to subtract.
+- **The Pin box shows the hole the pin is in, not the count:** counting, the pin moves on while the box keeps the number it was set at. The counter lesson says so where the reader first counts, rather than the box changing its meaning. A lesson step may say its pin is counted by the red numbers (`pinRed`), so that the box keeps the number the reader chose.
+- **A step asks the reader to watch only what its view shows:** "watch the two carries" (lesson 2) is now a step in the Carry view of its own, after the step that sets 1 on the knobs.
+- **A step about the counter's pin highlights the ring and the pin, not the plate:** the highlight's tint made the plate's black numbers hard to tell from the red, while the text names them by color.
+
+### U35 — Clear lesson progress
+
+The check marks of the tutorial and the lessons, and the course to resume, are remembered in the browser (U27), and until 1.6.0 only clearing the site's data in the browser removed them: a classroom computer, or a reader who wants to start over, had no way to (the owner, 2026-12-03).
+
+- **The Free play menu's last item, after a divider:** *Clear lesson progress…*, shown only when there is something to clear. It is not in a lesson's menu, so no course is open when it runs.
+- **It asks first, in the page:** a small dialog in About's look, "Clear the check marks of the tutorial and all lessons, and the lesson to resume? This cannot be undone.", with *Cancel* (which has the focus) and *Clear* (js/app/confirm.js). Never the browser's own confirm(), which blocks the page.
+- **It clears only the progress:** the check marks and the course to resume. Language, sound, the dock and the machine stay. The status line says "Lesson progress cleared."
+
+*Rejected:* clearing at once with an Undo in the status line (easy to miss, and the page has no undo); the same action under the lesson list as well (the owner: the top bar only).

@@ -10,13 +10,13 @@ import { Machine } from "../sim/machine.js";
 /** @import { CarryMode } from "../sim/machine.js" */
 import { registerValue } from "../sim/operations.js";
 
-/** @typedef {"overview" | "apart" | "register" | "knobs" | "front" | "counter" | "drum" | "carry"} ViewName */
+/** @typedef {"overview" | "apart" | "register" | "knobs" | "front" | "counter" | "carriage" | "drum" | "carry"} ViewName */
 
 /**
  * Every view, in the order of the Views menu (docs/ui-design.md, U15).
  * @type {readonly ViewName[]}
  */
-export const VIEWS = ["overview", "apart", "register", "knobs", "front", "counter", "drum", "carry"];
+export const VIEWS = ["overview", "apart", "register", "knobs", "front", "counter", "carriage", "drum", "carry"];
 
 /**
  * The inside views (docs/ui-design.md, U11, U13): their subject sits inside the machine, so they
@@ -59,8 +59,12 @@ export const APART_VIEW = /** @type {const} */ ("apart");
  * @property {(m: Machine) => boolean} check Has the learner done it?
  * @property {(m: Machine) => void} solve Do it for them (Back/replay, tests).
  * @property {(m: Machine) => void} wrong A plausible mistake the check must reject (A3-4).
- * @property {("input" | "add" | "sub" | "shift" | "pin" | "toStop" | "toStopBack" | "carry")[]} controls Which controls the learner needs for it.
+ * @property {(TaskControlName | TaskControlName[])[]} controls Which controls the learner needs
+ *   for it, in the order used; an inner list holds alternatives (the task line puts "or" between
+ *   them), e.g. ["pin", ["toStop", "add"]]: the pin, then Run to stop or + turn by turn.
  */
+
+/** @typedef {"input" | "add" | "sub" | "shift" | "pin" | "toStop" | "toStopBack" | "carry"} TaskControlName */
 
 /**
  * @typedef {object} Callout
@@ -89,6 +93,7 @@ export const APART_VIEW = /** @type {const} */ ("apart");
  * @property {Callout[]} [callouts]
  * @property {Action[]} [do]
  * @property {Task} [task]
+ * @property {boolean} [pinRed] the Pin box counts this step's pin by the red numbers (else the black)
  * @property {(m: Machine) => boolean} [expect] What must be true when the step's actions are done (tests).
  */
 

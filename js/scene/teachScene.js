@@ -104,18 +104,25 @@ export function viewSubjects(root) {
     register: view({ x: 0, y: 1, z: 0.12 }, ["pi.window"]),
     // nearly from above: the C handles stand upright over the dials and would hide the windows
     // behind them from a lower view (the owner)
-    knobs: view({ x: 0, y: 1, z: 0.15 }, ["pm.setting_dial.*", "pm.setting_plate.*"]),
+    knobs: view({ x: 0, y: 1, z: 0.15 }, ["pm.setting_dial.*", "pm.setting_disc.*", "pm.setting_plate.*"]),
     front: view({ x: 0.12, y: 0.15, z: 1 }, ["pm.magna_rota", "pm.main_crank"]),
     // the revolution counter on the carriage's top right, seen from above and the front
     // straight from the front (x 0): a sideways tilt turns the picture about the view axis, and
     // a round dial in a turned box fills less of it (A3-14)
     counter: view({ x: 0, y: 1, z: 0.35 }, ["pm.counter_ring", "pm.counter_plate"]),
+    // the whole machine straight from the front and above (about 37 deg up), so that the carriage
+    // moves plainly left and right along the lead screw (the owner, 2026-12-03: the overview's
+    // diagonal hid which way it went)
+    carriage: of({ x: 0, y: 0.75, z: 1 }, () => [root]),
     drum: {
       ...view({ x: 0.95, y: 0.35, z: 0.3 }, ["pm.drum.0", "pi.sum_wheel.0", "pm.setting_rack.0"]),
       inside: ["pm.drum.0", "pm.setting_rack.0", "pi.sum_wheel.0"],
     },
     carry: {
-      dirRipple: { x: -0.3, y: -0.15, z: -0.95 },
+      // the ripple set from behind and above, about 60 deg up: the result wheels, stores, stars s',
+      // long levers and pentagons each stand apart (the owner, 2026-12-03; it looked from behind
+      // and a little below before, where they crowded into one band)
+      dirRipple: { x: -0.2, y: 1.5, z: -0.85 },
       // the pentagons only show a stored carry (their tilt still shows through); s' and the
       // ripple horns work right in front of them
       veil: ["steel_pentagon"],
@@ -130,22 +137,29 @@ export function viewSubjects(root) {
 /**
  * "Colour by part" (the Views menu): every kind of part in a colour of its own, so that the parts
  * can be told apart inside the machine. Later patterns override earlier ones (a node's colour goes to
- * the parts it holds). The digits (ink) and the dishes' white bands keep their colours.
- * @type {[string, number][]}
+ * the parts it holds). The digits (ink) and the dishes' white bands keep their colours. A third
+ * entry limits a colour to the node's meshes of those materials: a part within another's node
+ * (the end crank within its lead screw's, which it turns with).
+ * @type {[string, number, string[]?][]}
  */
 export const PART_COLOURS = [
   // the frame, and the feet with their pads (the board and blocks under them keep their wood)
   ["frame.static", 0x9aa0a8],
   ["frame.base", 0x9aa0a8],
   ["pi.window", 0xc9b79c],
-  ["pm.carriage", 0xa7abb1],
+  // the carriage's frame a slate blue, apart from the gray fixed frame it slides on
+  ["pm.carriage", 0x8296b8],
   ["pm.carriage_cover", 0xc9b79c],
   ["pm.carriage_panel", 0xc9b79c],
-  ["frame.lead_screw", 0x7c828c],
+  // the lead screw lime, and its end crank indigo (the owner, 2026-12-03: the frame, the screw
+  // and the catch were three grays)
+  ["frame.lead_screw", 0xa6c255],
+  ["frame.lead_screw", 0x5b6ee1, ["steel_crank", "oak_handle", "brass_polished"]],
   ["pm.drum_shaft.*", 0x646a73],
   ["pm.drum.*", 0xcc8f66],
   ["pm.setting_rack.*", 0xc4a85a],
   ["pm.setting_dial.*", 0xdccb94],
+  ["pm.setting_disc.*", 0xdccb94],
   ["pm.setting_plate.*", 0xdccb94],
   ["pm.setting_stop.*", 0xdccb94],
   ["pm.lever.*", 0x8f7fbf],
@@ -153,11 +167,14 @@ export const PART_COLOURS = [
   ["pm.zweihorn_r.*", 0xc27470],
   ["pi.sum_wheel.*", 0x6a88c2],
   ["pi.carry_store.*", 0x6fa57a],
-  ["frame.springs", 0x6fa57a], // the carry stores' detent springs, which hold their detent wheels
+  // the detent springs over the carry wheels (r, the detent wheel behind p, o): rose, apart from
+  // the wheels they hold (the owner, 2026-12-04: they were the carry wheels' green)
+  ["frame.springs", 0xe06aa8],
+  ["frame.spring_bars", 0x9aa0a8], // their bars, as the frame
   ["pi.five_horn_s.*", 0x6db5c0],
   ["pi.five_horn_sr.*", 0x6db5c0],
   ["pm.magna_rota", 0xa8805a],
-  ["pm.main_crank", 0xa8805a],
+  ["pm.main_crank", 0x4fa3a5], // teal, apart from the Magna Rota it sits on
   ["pm.large_gear_a", 0xa77aa5],
   ["pm.large_gear_b", 0xa77aa5],
   ["pm.large_gear_c", 0xa77aa5],
@@ -170,7 +187,18 @@ export const PART_COLOURS = [
   ["pm.counter_pin_park", 0xd4aa5c],
   ["pm.counter_plate", 0xe5e7eb],
   ["pm.counter_frame", 0x8a8f98],
+  // the detent catch, red-orange against the rail it holds, its strip's fixed part (in the
+  // carriage's node) with it; the lead screw's nut, its bracket and pins, gold
+  ["pm.carriage_catch", 0xe0604f],
+  ["pm.carriage", 0xe0604f, ["steel_strip"]],
+  ["pm.carriage", 0xe0b13a, ["brass_nut", "brass_nut_pin"]],
 ];
+
+/**
+ * Materials of parts the carriage's node holds that are not its structure: hiding the frame keeps
+ * them (the detent strip's fixed part, the lead screw's nut), as they drive the carriage's motion.
+ */
+export const KEEP_SHOWN = new Set(["steel_strip", "brass_nut", "brass_nut_pin"]);
 /**
  * Materials "Colour by part" leaves alone: the digits and the white bands they are printed on,
  * and the dark wood of the board and blocks the machine stands on (the stand, not a part).
@@ -187,7 +215,7 @@ const GLOW = new THREE.Color(0xffa31a);
  */
 const READOUTS = [
   [/^pi\.window$/, () => ["pi.sum_wheel.*"]], // the digits are on the result wheels behind the windows
-  [/^pm\.setting_dial\.(\d+|\*)$/, (m) => [`pm.setting_plate.${m[1]}`]], // a knob's digits are on its dial
+  [/^pm\.setting_dial\.(\d+|\*)$/, (m) => [`pm.setting_plate.${m[1]}`, `pm.setting_disc.${m[1]}`]], // a knob's digits are on its plate and its disc
   [/^pm\.counter_(ring|pin)$/, () => ["pm.counter_plate"]], // the numbers the pin points at are on the plate
 ];
 
@@ -236,8 +264,11 @@ export class Highlighter {
       if (m.isMesh) this.originals.set(m, m.material);
     });
     // each mesh's colour for "Colour by part": the last pattern that holds it wins
-    for (const [pattern, hex] of PART_COLOURS) {
-      for (const mesh of this.meshes([pattern])) this.partColour.set(mesh, hex);
+    for (const [pattern, hex, mats] of PART_COLOURS) {
+      for (const mesh of this.meshes([pattern])) {
+        const names = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map((m) => m.name);
+        if (!mats || names.every((n) => mats.includes(n))) this.partColour.set(mesh, hex);
+      }
     }
   }
 

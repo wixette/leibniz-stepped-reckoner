@@ -8,9 +8,9 @@ import { CRANK_FORWARD } from "../scene/m2Pose.js";
 import { anchors, gltfName } from "../scene/rig.js";
 /** @import { Machine } from "../sim/machine.js" */
 import { t } from "../l10n/l10n.js";
-/** @import { Task } from "./player.js" */
+/** @import { TaskControlName } from "./player.js" */
 
-/** @typedef {Task["controls"][number]} Control */
+/** @typedef {TaskControlName} Control */
 
 /**
  * What a click on a part asks for:

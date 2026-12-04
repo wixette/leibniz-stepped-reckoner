@@ -189,18 +189,44 @@ def horn_tip_half_angle(p):
     return math.degrees(math.atan2(z["tip_half_width"], z["tip_radius"]))
 
 
-def detent_wheel(p, first_middle_deg=90.0, land_samples=8):
-    """Detent wheel (Rastrad, Pos. 20): in each 72 deg sector three V notches 18 deg apart (the
-    middle one shallower), meeting in points at the rim; plain rim between the sectors."""
+def detent_wheel(p, first_middle_deg=90.0, land_samples=5, bottom_samples=4):
+    """Detent wheel (Rastrad, Pos. 20): in each 72 deg sector three notches 18 deg apart (the
+    middle one shallower), meeting in points at the rim; plain rim between the sectors. Each
+    notch is a V with a round bottom (radius bottom_radius) at the drawn depth: sheet 3 draws
+    the V and its depths, Badur's photo of his carry wheels shows the notches round (the owner,
+    2026-12-03)."""
     d = p.v("geometry.carry")["detent"]
-    R, dm, do = d["radius"], d["middle_depth"], d["outer_depth"]
+    R, dm, do, rb = d["radius"], d["middle_depth"], d["outer_depth"], d["bottom_radius"]
     half = 9.0 - math.degrees(d["point_width"] / 2.0 / R)
+
+    def notch(a, depth):
+        A, B = geom._polar(R, a - half), geom._polar(R, a + half)
+        ux, uy = math.cos(math.radians(a)), math.sin(math.radians(a))   # outward
+        # the V's vertex sunk below the drawn depth so that its rounded bottom lies at it
+        v = R - depth
+        for _ in range(30):
+            V = (ux * v, uy * v)
+            la = math.hypot(A[0] - V[0], A[1] - V[1])
+            # half the V's opening angle, from the vertex to the rim point
+            s_ = ((A[0] - V[0]) * ux + (A[1] - V[1]) * uy) / la          # cos of half-angle to the axis
+            hs = math.acos(max(-1.0, min(1.0, s_)))
+            v = R - depth - (rb / math.sin(hs) - rb)
+        c = v + rb / math.sin(hs)                                        # the round's centre, on the axis
+        span = 90.0 - math.degrees(hs)                                   # the arc's half-angle
+        out = [A]
+        for i in range(bottom_samples):
+            # from the tangent point on A's flank (A lies clockwise of the axis) to B's
+            phi = math.radians(span - 2.0 * span * i / (bottom_samples - 1))
+            ang = math.radians(a) + math.pi + phi
+            out.append((ux * c + rb * math.cos(ang), uy * c + rb * math.sin(ang)))
+        out.append(B)
+        return out
+
     out = []
     for k in range(5):
         c = first_middle_deg + 72.0 * k
         for off, depth in ((-18.0, do), (0.0, dm), (18.0, do)):
-            a = c + off
-            out += [geom._polar(R, a - half), geom._polar(R - depth, a), geom._polar(R, a + half)]
+            out += notch(c + off, depth)
         # land to the next sector's first notch
         a0, a1 = c + 18.0 + half, c + 72.0 - 18.0 - half
         for i in range(1, land_samples):

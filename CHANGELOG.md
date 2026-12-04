@@ -2,6 +2,31 @@
 
 What changed in each release. Versions follow `package.json` and are tagged `vX.Y.Z` ([docs/development.md](docs/development.md), *Versions and releases*). The design decisions cited (U1, U2, …) are in [docs/ui-design.md](docs/ui-design.md).
 
+## 1.6.0
+
+Klaus Badur answered the questions of 1.5.0: where the carriage stands in the base frame, the guide frames under it, R. C. Wagner's protocol and the detent's material. This release builds his answers, adds the carry's detent springs after his drawings and photograph, gives the machine engraved old-style figures, and adds a lesson for the revolution counter.
+
+**The machine**
+- The carriage stands where Badur measured it: 28 mm from the frame's left wall at its leftmost place, and 3.5 mm past the right wall at its first place (10.75 mm further right than before). Its two front guide shoes sit under drums 7 and 0, and the detent catch is all steel; only the rail's inserts are brass.
+- The figures look like the original's hand-engraved ones: early-modern old-style figures of mixed heights (EB Garamond's), engraved into the setting plates and the revolution counter and filled with aged black and red wax. The result discs and the knobs' window digits are printed in the same figures.
+- The carry's detent springs, after Badur's sheet of springs and his photograph of the carry: three to a place, one over the small ten-wheel, one over the detent wheel behind the five-horn and one over the Einzahn. Each is a spring-bronze strip with a riveted steel point under a limiting strip. They hang from a bar along the register with an L-shaped arm for each place, as on the TU Dresden replica, and stand just clear of their wheels (the model does not bend springs).
+- The detent wheel's notches have round bottoms, as on Badur's photograph, at the depths of his drawing.
+- The counter's left frame has a round opening, so that knob 0's whole dial shows, as on Badur's photograph of the original.
+- Taken apart, each knob's white digit disc stays under its brass plate.
+
+**The page**
+- A new lesson, *The revolution counter: stop or count*, before multiplying: the pin as a stop and as a count, adding and subtracting, the black numbers and the red. The Lessons panel counts eight lessons.
+- The lessons light only the knobs a number takes, say the turn's result before it is made, show the two carries in the Carry view, slide the carriage in a Carriage view, and let the reader put in dividing's pin.
+- *Clear lesson progress…*, the last item of the *Free play* menu, removes the check marks after asking in a dialog.
+- All ten languages proofread: the welcome and the tutorial say what they will show, the view menu is named by its camera icon, and the Chinese is rewritten in a natural written style (Traditional Chinese in Taiwan usage).
+- The page's colors follow the 8800 simulator's palette: neutral grays with an amber primary, and blue only for links.
+- *Color by part* tells neighbors apart: the end crank from its lead screw, the main crank from the Magna Rota, the carriage's frame from the fixed frame, and the detent springs (rose) from the carry wheels. *Show the frame* also hides the springs' bar, and keeps the lead screw's nut and the carriage's catch, which move the carriage.
+- The Carry view of the ripple carry looks from behind and above, so that its parts stand apart.
+
+**Development**
+- The detent springs, the rounded notches and the new figures fit the 320 k triangle budget (the result discs' circles at 80 segments instead of 96).
+- The digit disc is a part of its own, fixed to its knob.
+
 ## 1.5.0
 
 Klaus Badur answered the questions of 1.4.0 and sent his remaining drawing sheet, a photo of the original's revolution counter and the protocol of a multiplication Leibniz's assistant R. C. Wagner made in 1706. This release follows them.

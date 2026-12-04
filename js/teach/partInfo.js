@@ -62,6 +62,7 @@ const SINGLE = /** @type {const} */ ([
   ["pm.counter_frame", "part.counterFrame"],
   ["pm.counter_leaf", "part.counterLeaf"],
   ["frame.springs", "part.detentSprings"],
+  ["frame.spring_bars", "part.springBar"],
   ["pm.magna_rota_detent", "part.magnaDetent"],
   ["pm.carriage_catch", "part.detentCatch"],
 ]);
@@ -173,6 +174,7 @@ export function partInfo(node, m, loc = locale()) {
   if ((k = index(node, "pi.sum_wheel.")) !== null) return { name: named("part.wheel", k), value: String(m.shownDigits()[k]) };
   if ((k = index(node, "pi.carry_store.")) !== null) return { name: named("part.store", k), value: t(`value.store.${m.carryStates()[k]}`, {}, loc) };
   if ((k = index(node, "pm.setting_dial.")) !== null) return { name: named("part.dial", k), value: String(m.settings[k]) };
+  if ((k = index(node, "pm.setting_disc.")) !== null) return { name: named("part.dial", k), value: String(m.settings[k]) };
   if ((k = index(node, "pm.setting_plate.")) !== null) return { name: named("part.plate", k), value: String(m.settings[k]) };
   if ((k = index(node, "pm.drum.")) !== null) return { name: named("part.drum", k), value: String(m.settings[k]) };
   if ((k = index(node, "pm.setting_rack.")) !== null) return { name: named("part.rack", k), value: String(m.settings[k]) };
