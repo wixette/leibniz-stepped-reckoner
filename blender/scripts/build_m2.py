@@ -617,7 +617,7 @@ def build(p):
         zones_ = [bl.zone(mb, z0_, "part.fiveHornP")]
         da, db = cp["detent"]
         z0_ = len(mb.verts)
-        mb.prism(carry.detent_wheel(p, 90.0), "XZ", da, db, "brass_satin")
+        mb.prism(carry.detent_wheel(p, 90.0), "XZ", da, db, "brass_satin", fan=(0.0, 0.0))   # its caps fanned: the notches left slivers
         zones_.append(bl.zone(mb, z0_, "part.detentWheel"))
         sa, sb = cp["s"]
         z0_ = len(mb.verts)
