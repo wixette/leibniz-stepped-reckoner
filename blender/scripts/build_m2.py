@@ -753,79 +753,129 @@ def build(p):
     frame = static(mb.build("frame.static", col))
     bl.set_zones(frame, fzones)   # the side walls are the frame
     bl.parent(frame, root)
-    # the detent springs (BADUR2026 sheet 4, Pos. 52-55, and his photo of the carry wheels; the
-    # owner's reading, 2026-12-03): three per place, from above, each a small spring-bronze strip
-    # with a riveted steel tip (a pin ending in a 90 deg cone) under a longer limiting strip, both
-    # screwed to a bar: over the ten-wheel r and the Einzahn o of each result shaft, and over the
-    # detent wheel behind p. A bar along the rear, with an L arm per place over the front plane,
-    # hold them. Each tip stands clear of its wheel's outermost point (the model
-    # does not bend the springs). Working parts: a node apart from the frame, shown with it hidden.
+    # the detent springs (the owner's drawing of 2026-12-06 after BADUR2026's photo 026 of the
+    # original; Badur's reply of that day; sheet 4): one pair a place, a Z leaf (Rastfeder 3,
+    # Pos. 54, flat) on a J leaf (Rastfeder 1/2, Pos. 52/53, its leg cranked down before the tip),
+    # screwed together to a bar on the frame bar: the Z's tip over store k's detent wheel, the J's
+    # over the ten-wheel r of wheel k+1, each clear of its wheel's outermost point (the model does
+    # not bend the springs under load). Working parts: a node apart from the frame.
+    from mathutils import Vector
+    from mathutils.geometry import tessellate_polygon
     ds = p.v(M2 + "detent_springs")
-    rz0, rz1 = ds["rail_z"]
-    sw_, st_, lt_ = ds["strip_width"], ds["strip_thickness"], ds["limit_thickness"]
+    dw = ds["drawing"]
+    bz0, bz1 = ds["bar_z"]
+    by0, by1 = ds["bar_y"]
+    tJ, tZ = ds["leaf_thickness"]["J"], ds["leaf_thickness"]["Z"]
     rt_ = ds["tip_diameter"] / 2.0
     cone_h = rt_ / math.tan(math.radians(ds["tip_cone_deg"] / 2.0))
     ten_ra = max(math.hypot(u, w) for u, w in carry.ten_wheel(p))
-    ein_ra = cg["einzahn"]["tooth_radius"]
     det_ra = cg["detent"]["radius"]
+    g_ = ds["gap"]
+    ident = bl.frame_matrix((0, 0, 0), (1, 0, 0), (0, 1, 0))
     mb = MeshBuilder()
-    # as on the TU Dresden replica (TSD (02); the owner, 2026-12-04): a narrow bar along the rear,
-    # lying on the frame bar, and an L arm per place reaching forward over the front plane, in
-    # plan an L (the leg forward from the bar, the foot to the right), all one plate at one
-    # height: the rear plane's and the detent wheels' springs hang under the bar, the front
-    # plane's (one a place: o of the even wheels, r of the odd ones) under the L's foot
-    ry0, ry1 = ds["rail_y"]
-    bk_ = ds["bracket"]
-    py0, py1 = bk_["foot_y"]
-    outline = [(in_x0, ry0)]
-    for k in sorted(range(R), key=lambda k: X[k]):   # along the front edge, left to right
-        lx0, lx1 = X[k] + bk_["leg_dx"][0], X[k] + bk_["leg_dx"][1]
-        fx1 = X[k] + bk_["foot_dx"][1]
-        assert in_x0 < lx0 and fx1 < in_x1
-        outline += [(lx0, ry0), (lx0, py0), (fx1, py0), (fx1, py1), (lx1, py1), (lx1, ry0)]
-    outline += [(in_x1, ry0), (in_x1, ry1), (in_x0, ry1)]
-    mb.prism(outline, "XY", rz0, rz1, "brass_satin")
-    # its foot, sunk into the frame bar's top
-    mb.prism(geom.rect(in_x0 + 0.5, fb["z"][1] - 0.5, in_x1 - 0.5, rz0 + 0.01), "XZ", fb["y"][0] + 0.2, fb["y"][1] - 0.2, "brass_satin")
+    # the bar under the leaves: on the frame bar, reaching behind it under the screw line
+    mb.prism(geom.rect(in_x0, by0, in_x1, by1), "XY", bz0, bz1, "brass_satin")
     rails = static(mb.build("frame.spring_bars", col))
     bl.parent(rails, root)
 
-    def spring(mb, x_tip, yc, point_z, end_z, under_z=rz0):
-        """One spring: its tip's point at (x_tip, point_z), its strip screwed screw_dx to the
-        right under the bar or an L arm (their underside at under_z), sloping down to end_z at the
-        tip; the limiting strip above it."""
-        xs = x_tip + ds["screw_dx"]
-        y0, y1 = yc - sw_ / 2.0, yc + sw_ / 2.0
-        lim = under_z - 0.02                   # the limiting strip's top, just under the bar
-        top = lim - lt_ - 0.02              # the small strip's top, just under the limiting strip
-        # the limiting strip: flat under the bar, from beyond the screw to over the tip
-        mb.prism(geom.rect(x_tip - 1.0, lim - lt_, xs + 3.0, lim), "XZ", y0, y1, "bronze_spring")
-        # the small strip: flat at the screw, then down to the tip
-        mb.prism([(xs + 3.0, top - st_), (xs + 3.0, top), (xs - 2.0, top), (x_tip - 2.0, end_z + st_),
-                  (x_tip - 2.0, end_z), (xs - 2.0, top - st_)], "XZ", y0 + 0.2, y1 - 0.2, "bronze_spring")
-        # the tip: a steel pin from the strip down to its cone
-        base = point_z + cone_h
-        if end_z - base > 0.05:
-            mb.prism(geom.circle(rt_, 8), "XY", base, end_z + 0.05, "steel", offset=(x_tip, yc, 0.0))
-        ring = [(x_tip + rt_ * math.cos(2 * math.pi * i / 8), yc + rt_ * math.sin(2 * math.pi * i / 8), base) for i in range(8)]
-        verts = ring + [(x_tip, yc, point_z)]
-        faces = [(i, 8, (i + 1) % 8) for i in range(8)] + [tuple(range(7, -1, -1))]
-        mb.add_mesh_data(verts, faces, bl.frame_matrix((0, 0, 0), (1, 0, 0), (0, 1, 0)), "steel")
+    def stretch(poly, ax, cut, delta, side):
+        """The outline lengthened by delta along axis ax beyond the line ax = cut (on the side
+        `side` of it): the points there move, the edges crossing the line get a point on it
+        (delta 0: only the points added)."""
+        out, n = [], len(poly)
+        for i in range(n):
+            a, b = poly[i], poly[(i + 1) % n]
+            out.append(tuple(a))
+            if (side * (a[ax] - cut) > 0) != (side * (b[ax] - cut) > 0):
+                t = (cut - a[ax]) / (b[ax] - a[ax])
+                if 1e-6 < t < 1 - 1e-6:
+                    out.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+        return [tuple(q[j] + (delta if j == ax and side * (q[ax] - cut) > 0 else 0.0) for j in range(2)) for q in out]
 
+    def leaf(mb, poly, x0, y0, z0, t, drop=None, hidden=None):
+        """A leaf: the outline (from (x0, y0)) t thick from z0 up, bent down by drop(y) at y.
+        hidden: "top" or "bottom", the cap left out where the other leaf lies on it (its rear
+        strip, w >= -3: the two leaves' rear strips are drawn alike)."""
+        if bl._signed_area(poly) < 0:
+            poly = list(reversed(poly))
+        f, n = drop or (lambda y: 0.0), len(poly)
+        tris = tessellate_polygon([[Vector((u, w, 0.0)) for u, w in poly]])
+        verts = [(x0 + u, y0 + w, z0 + dz - f(y0 + w)) for dz in (0.0, t) for u, w in poly]
+        faces = []
+        for a, b, c in tris:
+            if bl._signed_area([poly[a], poly[b], poly[c]]) < 0:
+                b, c = c, b
+            under = all(poly[i][1] >= -3.0 for i in (a, b, c))
+            if not (under and hidden == "top"):
+                faces.append((n + a, n + b, n + c))
+            if not (under and hidden == "bottom"):
+                faces.append((c, b, a))
+        faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+        mb.add_mesh_data(verts, faces, ident, "bronze_spring")
+
+    def post(mb, poly, x, y, z0, z1):
+        """A convex outline from z0 up to z1 at (x, y), steel, without its bottom cap (it stands
+        on a leaf)."""
+        if bl._signed_area(poly) < 0:
+            poly = list(reversed(poly))
+        n = len(poly)
+        verts = [(x + u, y + w, z) for z in (z0, z1) for u, w in poly]
+        faces = [(n, n + i, n + i + 1) for i in range(1, n - 1)]
+        faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+        mb.add_mesh_data(verts, faces, ident, "steel")
+
+    def head(mb, x, y, z, d, h, slot=None, ang=0.0):
+        """A round head on a leaf at height z; slot: a screw's, across it at angle ang (the head
+        two halves either side of it)."""
+        if slot is None:
+            post(mb, geom.circle(d / 2.0, 8), x, y, z, z + h)
+            return
+        a0 = math.acos(slot / d)
+        c, s_ = math.cos(ang), math.sin(ang)
+        for sg in (1.0, -1.0):
+            half = [(sg * d / 2.0 * math.cos(-a0 + 2 * a0 * i / 5), d / 2.0 * math.sin(-a0 + 2 * a0 * i / 5)) for i in range(6)]
+            post(mb, [(u * c - w * s_, u * s_ + w * c) for u, w in half], x, y, z, z + h)
+
+    def pin(mb, x, y, under_z, point_z):
+        """A tip: a steel pin of 8 sides from a leaf's underside down to its 90 deg cone, point at
+        point_z (no caps: its top is in the leaf)."""
+        base = point_z + cone_h
+        ring = [(x + rt_ * math.cos(2 * math.pi * i / 8), y + rt_ * math.sin(2 * math.pi * i / 8)) for i in range(8)]
+        verts = [(u, w, base) for u, w in ring] + [(u, w, under_z + 0.05) for u, w in ring] + [(x, y, point_z)]
+        faces = [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)] + [(i, 16, (i + 1) % 8) for i in range(8)]
+        mb.add_mesh_data(verts, faces, ident, "steel")
+
+    y_scr = ds["detent_strip_y"] - dw["Z_tip"][1]          # the screw line: the Z's tip over the detent wheel
+    z_dx = (X[0] + Fdx - X[1]) - dw["Z_tip"][0]             # the Z's arm: its tip half a pitch from the J's
+    leaf_z = stretch(dw["Z"], 0, ds["z_arm_cut_x"], z_dx, 1)
+    jz0, zz0 = bz1, bz1 + tJ                                 # the J on the bar, the Z on the J
+    cr_ = ds["j_crank"]
+    sh = ds["screw_head"]
     mb = MeshBuilder()
-    g_ = ds["gap"]
-    for k in range(R):
-        # over the Einzahn o of wheel k (in its store's plane) and the ten-wheel r of wheel k
-        # (in the plane of the store below)
-        # (the front plane's under the L's foot, the rear plane's under the bar)
-        pa_ = pair[k % 2]
-        spring(mb, X[k], (pa_[0] + pa_[1]) / 2.0, zs + ein_ra + g_, ds["strip_end_z"])
-        if k >= 1:
-            pr_ = pair[(k - 1) % 2]
-            spring(mb, X[k], (pr_[0] + pr_[1]) / 2.0, zs + ten_ra + g_, ds["strip_end_z"])
     for k in range(R - 1):
-        # over the detent wheel behind p of store k
-        spring(mb, X[k] + Fdx, ds["detent_strip_y"], zf + det_ra + g_, ds["detent_strip_end_z"])
+        x0 = X[k + 1]                                       # the J's tip, over r of wheel k+1
+        yr = sum(pair[k % 2]) / 2.0                         # r's plane
+        leaf_j = stretch(dw["J"], 1, ds["j_leg_cut_y"], (yr - y_scr) - dw["J_tip"][1], -1)
+        # the crank: flat round the tip, a smooth bend behind it, ending in front of the bar
+        yb0 = yr + rt_ + 0.5
+        yb1 = min(yb0 + cr_["run"], by0)
+        D = cr_["drop"]
+        for i in range(1, 6):
+            leaf_j = stretch(leaf_j, 1, yb0 + (yb1 - yb0) * i / 6 - y_scr, 0.0, -1)
+        leaf_j = stretch(stretch(leaf_j, 1, yb0 - y_scr, 0.0, -1), 1, yb1 - y_scr, 0.0, -1)
+        crank = lambda y, yb0=yb0, yb1=yb1, D=D: D if y <= yb0 else (0.0 if y >= yb1 else D * (1 + math.cos(math.pi * (y - yb0) / (yb1 - yb0))) / 2.0)
+        leaf(mb, leaf_j, x0, y_scr, jz0, tJ, crank, "top")
+        leaf(mb, leaf_z, x0, y_scr, zz0, tZ, None, "bottom")
+        for i, hx in enumerate(dw["holes_x"]):               # two screws, then a rivet
+            if i < 2:
+                head(mb, x0 + hx, y_scr, zz0 + tZ, sh["d"], sh["h"], sh["slot"], math.radians((47 * k + 71 * i) % 180))
+            else:
+                head(mb, x0 + hx, y_scr, zz0 + tZ, ds["rivet_head_d"], ds["head_h"])
+        head(mb, x0, yr, jz0 + tJ - D, ds["tip_head_d"], ds["head_h"])
+        pin(mb, x0, yr, jz0 - D, zs + ten_ra + g_)
+        xz = x0 + dw["Z_tip"][0] + z_dx
+        head(mb, xz, ds["detent_strip_y"], zz0 + tZ, ds["tip_head_d"], ds["head_h"])
+        pin(mb, xz, ds["detent_strip_y"], zz0, zf + det_ra + g_)
     springs = static(mb.build("frame.springs", col))
     bl.parent(springs, root)
 
