@@ -593,8 +593,7 @@
           "middle_depth": 2.4,
           "outer_depth": 2.9,
           "notch_radius": 1.25,
-          "thickness": 4.0,
-          "spring_gap": 0.15
+          "thickness": 4.0
         },
         "p_phase": 0.0,
         "s_phase": 18.0,
