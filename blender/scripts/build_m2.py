@@ -521,10 +521,21 @@ def build(p):
     for k in range(R):
         x = X[k]
         mb = MeshBuilder()
-        mb.prism(geom.circle(1.5, 16), "XZ", dy0 - rim_t - 0.5, wall0 + 1.5, "steel", smooth=True)   # the disc at its front end
+        # the result shaft (BADUR2026 Pos. 25, Welle 8; photo 026): the dish on its thin front end,
+        # a Ø5 journal in the register frame's front bar, a square 6 with its edges chamfered (an
+        # octagon, the cut faces the short ones) to the receiving gear, which sits on its rear end,
+        # and a Ø5 journal carrying the Einzahn and the ten-wheel to the frame's rear bar
+        rs_ = p.v(M2 + "result_shaft")
+        rq0, rq1 = rs_["square_y"]
+        h_, c_ = rs_["square"] / 2.0, rs_["chamfer"]
+        octa = [(h_, -h_ + c_), (h_, h_ - c_), (h_ - c_, h_), (-h_ + c_, h_), (-h_, h_ - c_), (-h_, -h_ + c_), (-h_ + c_, -h_), (h_ - c_, -h_)]
+        mb.prism(geom.circle(1.5, 16), "XZ", dy0 - rim_t - 0.5, dy1, "steel", smooth=True)   # the disc at its front end
+        mb.prism(geom.circle(rs_["journal_radius"], 20), "XZ", dy1 - 0.5, rq0 + 0.1, "steel", smooth=True)
+        mb.prism(octa, "XZ", rq0, rq1, "steel")
+        mb.prism(geom.circle(rs_["journal_radius"], 20), "XZ", rq1 - 0.1, cp["frame_bar"]["y"][1] - 0.4, "steel", smooth=True)   # ends inside the bar
         z0_ = len(mb.verts)
         mb.prism(geom.gear_outline(rg, 18.0), "XZ", y_gear - g_th / 2, y_gear + g_th / 2, "brass_polished")
-        mb.prism(geom.circle(3.0, 24), "XZ", y_gear - g_th / 2 - 2, y_gear + g_th / 2 + 2, "brass_satin", smooth=True)
+        mb.prism(geom.circle(rs_["gear_hub_radius"], 24), "XZ", y_gear - g_th / 2 - 2, y_gear + g_th / 2 + 2, "brass_satin", smooth=True)
         zones_ = [bl.zone(mb, z0_, "part.receivingGear")]
         # the result disc, a dish (BADUR2026 Pos. 32): the rim ring (digits on its outer face),
         # open to the front round the hub, a thin face plate at its back
@@ -725,9 +736,13 @@ def build(p):
         z0_ = len(mb.verts)
         mb.prism(geom.rect(in_x0, lf[key]["y"][0], in_x1, lf[key]["y"][1]), "XY", lf[key]["z"][0], lf[key]["z"][1], "steel")
         fzones.append(bl.zone(mb, z0_, zkey))
+    # the register frame's front bar, right behind the result dishes (photo 026; Badur's plan
+    # view): the result and intermediate shafts' front journals run in it; a rail along each side
+    # wall joins it to the rear beam
     fb0, fb1 = fr["register_front_bar_y"]
+    fz0, fz1 = fr["register_front_bar_z"]
     z0_ = len(mb.verts)
-    mb.prism(geom.rect(in_x0, zs - 4.5, in_x1, zs + 4.5), "XZ", fb0, fb1, "steel")
+    mb.prism(geom.rect(in_x0, fz0, in_x1, fz1), "XZ", fb0, fb1, "steel")
     fzones.append(bl.zone(mb, z0_, "part.registerBar"))
     for bx in (in_x0, in_x1 - 3.0):
         mb.prism(geom.rect(bx, fb1, bx + 3.0, wall0), "XY", zs - 4.5, zs + 4.5, "brass_satin")

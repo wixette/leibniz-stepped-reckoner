@@ -368,7 +368,7 @@
       "v": 36.5,
       "unit": "mm",
       "conf": "doc",
-      "src": "NL183/465 p. 45, 46 (lead 36.5 -0.05, right hand)",
+      "src": "NL183/465 p. 45, 46 (lead 36.5 -0.05, right hand) 2026-12-07: the register frame's front bar (register_front_bar_y, _z) moved from 15-18 (where the side walls' tall part begins, no source) to right behind the result dishes, 2.2 thick, as on photo 026 and Badur's plan view; its rails along the side walls run from it to the rear beam.",
       "note": "BURKHARDT1897: 37 mm on the original."
     },
     "lead_screw_diameter": {
@@ -718,29 +718,11 @@
       },
       "carry_planes": {
         "v": {
-          "pair": [
-            [
-              49.0,
-              51.0
-            ],
-            [
-              52.0,
-              54.0
-            ]
-          ],
+          "pair": [[29.5, 31.5], [32.5, 34.5]],
           "mesh_overhang": 0.25,
-          "detent": [
-            56.0,
-            60.0
-          ],
-          "s": [
-            -13.43,
-            -11.43
-          ],
-          "zweihorn": [
-            -13.33,
-            -11.53
-          ],
+          "detent": [36.5, 40.5],
+          "s": [-11.15, -9.15],
+          "zweihorn": [-11.05, -9.25],
           "ripple_s": [
             63.0,
             65.0
@@ -749,26 +731,19 @@
             63.1,
             64.9
           ],
-          "store_shaft_front": -13.3,
+          "store_shaft_front": -13.35,
           "lever_shaft_radius": 1.2,
           "frame_bar": {
-            "y": [
-              60.3,
-              62.5
-            ],
-            "z": [
-              50.0,
-              78.0
-            ]
+            "y": [40.8, 43.0], "z": [57.0, 78.0]
           }
         },
         "unit": "mm",
         "conf": "design",
-        "src": "Planes along Y (front to back) of the carry, behind the result discs (to 73.7): the five-horn p of store k with the Einzahn of wheel k and the ten-wheel of wheel k+1 in pair[k % 2] (the three meshing parts in one plane, neighbours alternating, as the replica's Muldenrad planes did); the detent wheel; the five-horn s with the Zweihorn's two horns, each in its own plane so the carry switch can turn them apart (the original's Zweihorn is one 2 mm part). Abb. II 9 (WALSDORF2014) draws s and the Zweihorn at the front, in front of the drums: in our layout the Zweihorn's 25.2 sweep would reach the drum's axis there (18.9 from the lever), so they stand behind the drum axes' rear end (80.5), as all the carry parts did before. The lever shaft is 1.2 in radius where it passes the drums' rib tips (0.2 mm). 2026-11-25: the two pair planes spread to 6 mm apart (Abb. II 9 draws o and r well apart on a shaft), and a bar of the register frame (BADUR2026 'Einzelteile 2', Zaehlwerkrahmen Pos. 3: one hole per shaft, 18.25 apart, and small holes for studs) between the detent wheels and s, through which the result and intermediate shafts pass and which carries the detent springs' studs; its section here (3 thick, 28 high) is a design value. 2026-11-25: s and the Zweihorn moved to the front, just behind the result discs and in front of the drums at their most forward (setting 0), as Abb. II 9 draws them; the intermediate shaft runs from s to the pentagon. 2026-11-25: the register made about as deep as the carriage (the TSD photo of Lehmann's replica, Brandt's Abb. II 5), the two depths 14 mm apart as Abb. II 9 spaces o and r, over the drums (p clears a drum's rib tips by 2.4 mm across the digit, the Einzahn and ten-wheel by 2.2). 2026-11-25: the ripple set (our design, design/v1.3-notes.md) stands behind the drum axes' rear end (57.5), where its long Zweihorn (17.65) turns clear of them: at the front it would pass 1.25 mm from each drum axis, through the sleeve and the shaft. The frame bar moved forward for it from 57-60 to 55.3-57.5 (0.3 behind the detent wheels, 7 above the carriage's rear bearings, which reach z 42.9). 2026-11-25 (owner: readable digits): the result dish is 8 deep, not Badur's 3, with digits 6.6 high on its rim (as on the setting dials), facing up at the window; everything behind the dishes (s and the Zweihorn, the drums through the receiving gear, the carry's planes, the frame bar, the ripple set, the rear wall, the pentagons, the register cover's end, the carriage's rear bearings and floor) moved 5 mm back to make room. No contact or mesh changes: only distances along the shafts (design/v1.3-notes.md). 2026-11-25: each lever's Zweihorn is one part with its two horns (BADUR2026 Pos. 21, Abb. II 9 't'), in one plane inside its five-horn's (s 2 thick, the Zweihorn 1.8, 0.1 inside each face), for both carry sets; the horns were two parts in two planes since v1.2.0, when switching the carry turned them apart. The 2 mm freed behind s and s' stay free. 2026-12-07 (owner): the front pair plane moved back from 38-40 to 49-51, 3 mm from the rear one, as on the original: BADUR2026 sheet 4 gives the two J springs over r (Pos. 52/53) tip holes 11 and 14 from their screw line and the Z over the detent wheel (Pos. 54) 6.5, so r stands 4.5 and 7.5 in front of the detent wheel in alternate places; the owner's drawing after photo 026 agrees (the J tips alternate by about 3). The 14 mm spread (after Abb. II 9's distances, 2026-11-25) was for looks; the planes only need not to overlap (p's 12.25 and r's 6.75 against the 18.25 between their axes)."
+        "src": "Planes along Y (front to back) of the carry, behind the result discs (to 73.7): the five-horn p of store k with the Einzahn of wheel k and the ten-wheel of wheel k+1 in pair[k % 2] (the three meshing parts in one plane, neighbours alternating, as the replica's Muldenrad planes did); the detent wheel; the five-horn s with the Zweihorn's two horns, each in its own plane so the carry switch can turn them apart (the original's Zweihorn is one 2 mm part). Abb. II 9 (WALSDORF2014) draws s and the Zweihorn at the front, in front of the drums: in our layout the Zweihorn's 25.2 sweep would reach the drum's axis there (18.9 from the lever), so they stand behind the drum axes' rear end (80.5), as all the carry parts did before. The lever shaft is 1.2 in radius where it passes the drums' rib tips (0.2 mm). 2026-11-25: the two pair planes spread to 6 mm apart (Abb. II 9 draws o and r well apart on a shaft), and a bar of the register frame (BADUR2026 'Einzelteile 2', Zaehlwerkrahmen Pos. 3: one hole per shaft, 18.25 apart, and small holes for studs) between the detent wheels and s, through which the result and intermediate shafts pass and which carries the detent springs' studs; its section here (3 thick, 28 high) is a design value. 2026-11-25: s and the Zweihorn moved to the front, just behind the result discs and in front of the drums at their most forward (setting 0), as Abb. II 9 draws them; the intermediate shaft runs from s to the pentagon. 2026-11-25: the register made about as deep as the carriage (the TSD photo of Lehmann's replica, Brandt's Abb. II 5), the two depths 14 mm apart as Abb. II 9 spaces o and r, over the drums (p clears a drum's rib tips by 2.4 mm across the digit, the Einzahn and ten-wheel by 2.2). 2026-11-25: the ripple set (our design, design/v1.3-notes.md) stands behind the drum axes' rear end (57.5), where its long Zweihorn (17.65) turns clear of them: at the front it would pass 1.25 mm from each drum axis, through the sleeve and the shaft. The frame bar moved forward for it from 57-60 to 55.3-57.5 (0.3 behind the detent wheels, 7 above the carriage's rear bearings, which reach z 42.9). 2026-11-25 (owner: readable digits): the result dish is 8 deep, not Badur's 3, with digits 6.6 high on its rim (as on the setting dials), facing up at the window; everything behind the dishes (s and the Zweihorn, the drums through the receiving gear, the carry's planes, the frame bar, the ripple set, the rear wall, the pentagons, the register cover's end, the carriage's rear bearings and floor) moved 5 mm back to make room. No contact or mesh changes: only distances along the shafts (design/v1.3-notes.md). 2026-11-25: each lever's Zweihorn is one part with its two horns (BADUR2026 Pos. 21, Abb. II 9 't'), in one plane inside its five-horn's (s 2 thick, the Zweihorn 1.8, 0.1 inside each face), for both carry sets; the horns were two parts in two planes since v1.2.0, when switching the carry turned them apart. The 2 mm freed behind s and s' stay free. 2026-12-07 (owner): the front pair plane moved back from 38-40 to 49-51, 3 mm from the rear one, as on the original: BADUR2026 sheet 4 gives the two J springs over r (Pos. 52/53) tip holes 11 and 14 from their screw line and the Z over the detent wheel (Pos. 54) 6.5, so r stands 4.5 and 7.5 in front of the detent wheel in alternate places; the owner's drawing after photo 026 agrees (the J tips alternate by about 3). The 14 mm spread (after Abb. II 9's distances, 2026-11-25) was for looks; the planes only need not to overlap (p's 12.25 and r's 6.75 against the 18.25 between their axes). 2026-12-07 (owner, after photo 026 and BADUR2026 sheet 6): the carry group stands right behind the receiving gears, as on 026 (each result shaft's receiving gear with r just behind it): the pair planes 29.5-31.5 and 32.5-34.5 (20 mm forward), the detent wheels 36.5-40.5, the frame bar 40.8-43 (the register frame's rear bar; its foot raised to z 57, over the drums' rib tips at 55.4), the springs with it. The register frame's front bar right behind the result dishes (frame.register_front_bar_y), as on 026 and Badur's plan view (its bars about 6 and 67 behind the windows); the middle bar at 15-18 is gone. s and the Zweihorn moved 2.3 back for it (our dish is 8 deep, Badur's 3): the Zweihorn 0.3 in front of the drum's front flange at setting 0, the front bar 2.2 thick (as the rear one). The result shaft as Pos. 25 (Welle 8: a square 6 with its edges chamfered, 38 long, between the front bar and the receiving gear; Ø5 journals): from the dish to the frame bar."
       },
       "detent_springs": {
         "v": {
-          "bar_y": [60.3, 68.5],
+          "bar_y": [40.8, 49.0],
           "bar_z": [78.0, 79.0],
           "leaf_thickness": {"J": 0.4, "Z": 0.5},
           "j_crank": {"drop": 2.0, "run": 7.5},
@@ -787,7 +762,7 @@
           "rivet_head_d": 4.6,
           "tip_head_d": 4.0,
           "head_h": 0.6,
-          "detent_strip_y": 58.3,
+          "detent_strip_y": 38.8,
           "tip_diameter": 4.0,
           "tip_cone_deg": 90.0,
           "gap": 0.15
@@ -1130,10 +1105,8 @@
             58.0,
             72.0
           ],
-          "register_front_bar_y": [
-            15.0,
-            18.0
-          ]
+          "register_front_bar_y": [-13.65, -11.45],
+          "register_front_bar_z": [57.0, 72.0]
         },
         "unit": "mm",
         "conf": "design",
@@ -1604,30 +1577,24 @@
         "conf": "design",
         "src": "BADUR2026 sheet 'Einzelteile 8' (private; facts only): Zahnrad J (Pos. 42) steel, z 15, m 2.25, tip 38; Zahnrad K (Pos. 43) steel, z 15, m 3, tip 51; Teilrad L (Pos. 44) brass, z 10 with a rack profile m 2.25 cut on its face (36 deg, 7.07 mm pitch, teeth 4.85 high), Ø23.5; Zahnrad M (Pos. 45) brass, z 10, m 3, profile shift +0.35 mm, centre distance to Rad N 30.7. His assembly drawing: M lies flat under the counter, about 31 from its centre towards the 17th shaft; the counter 64 from that shaft. Burkhardt 1897: a single tooth on the 17th shaft steps a steel star wheel (axis front to back) once a turn, which turns a flat brass wheel and the ring. Design values (no source): the single tooth (one tooth of an 8-tooth m 3 gear, as Lehmann's replica steps its counter with a one-lobe cam of tip radius 15.4), K and J's axis under L and M's (the single tooth and K a gear pair apart), the planes along the shaft, N (z 10, m 3, as the 30.7 requires), K's detent (a spring leaf, drawn rigid), the bracket and the bearings. The single tooth and K turn just in front of the units drum's setting head (which sweeps y -96.1 to -27 as the setting changes) and behind the carriage's bearing bar; J at L's front edge."
       },
+      "result_shaft": {
+        "v": {"square": 6.0, "chamfer": 1.0, "square_y": [-11.35, 26.65], "journal_radius": 2.5, "gear_hub_radius": 4.0},
+        "unit": "mm",
+        "conf": "doc",
+        "src": "BADUR2026 sheet 6, Pos. 25 'Welle 8' (16, steel): 70 long; a square 6 part 38 long, its edges chamfered at 45 deg (the size faint on the scan); Ø5 journals either side, 14.75 at the front ending in an M3 thread (8) for the result dish (bore Ø3), about 17 at the rear. Photo 026 (the original from above): the result shafts are such straight chamfered squares, as thick as the intermediate shafts (which are waisted), each ending in its receiving gear with the ten-wheel just behind. Here: the square from the front bar's rear face to the receiving gear's rear (square_y, 38), the chamfer 1 (the cut faces the short ones; the owner's reading of 026), the receiving gear's hub over the octagon's corners (gear_hub_radius); the rear journal to the frame's rear bar (carry_planes.frame_bar). Before 1.7: a round rod of Ø3 from the dish to the rear beam."
+      },
       "store_shaft": {
         "v": {
           "square": 6.0,
-          "square_y": [
-            -10.2,
-            59.9
-          ],
+          "square_y": [-11.35, 40.6],
           "journal_radius": 2.5,
           "rear_journal_radius": 1.8,
-          "cuts_y": [
-            [
-              -8.8,
-              13.8
-            ],
-            [
-              19.2,
-              36.8
-            ]
-          ],
+          "cuts_y": [[-7.6, 28.0]],
           "cut_flat": 3.5
         },
         "unit": "mm",
         "conf": "doc",
-        "src": "BADUR2026 Pos. 23/24 ('Welle 6/7', the intermediate shafts, steel): Ø5 journals, a square middle part 6 across waisted to about 3.5 (R 100), an M3 end for the pentagon's nut. The TSD photos of Lehmann's replica show the same waisted steel bars between the result discs and the pentagons. Ours: the square part carries s, the five-horn p and the detent wheel (y -10.2 to 59.9), its four edges cut away by long concave cuts (the flats narrowing from 6 to 3.5 in the middle of each cut, as on the TSD and Commons photos of Lehmann's replica), short square ends left at the parts and the front bar (design: our register is longer than Badur's, so the square part is too); a Ø5 front journal; behind the square part a Ø3.6 journal through the ripple set's plane, the frame bar and the rear wall to the pentagon (design, 2026-11-26: Badur's Ø5 covered the hollows of the ripple set's star s', whose bottom lies at radius 2.1)."
+        "src": "BADUR2026 Pos. 23/24 ('Welle 6/7', the intermediate shafts, steel): Ø5 journals, a square middle part 6 across waisted to about 3.5 (R 100), an M3 end for the pentagon's nut. The TSD photos of Lehmann's replica show the same waisted steel bars between the result discs and the pentagons. Ours: the square part carries s, the five-horn p and the detent wheel (y -10.2 to 59.9), its four edges cut away by long concave cuts (the flats narrowing from 6 to 3.5 in the middle of each cut, as on the TSD and Commons photos of Lehmann's replica), short square ends left at the parts and the front bar (design: our register is longer than Badur's, so the square part is too); a Ø5 front journal; behind the square part a Ø3.6 journal through the ripple set's plane, the frame bar and the rear wall to the pentagon (design, 2026-11-26: Badur's Ø5 covered the hollows of the ripple set's star s', whose bottom lies at radius 2.1). 2026-12-07: one cut from behind s to in front of p (the carry group moved forward to the receiving gears and the middle bar is gone, carry_planes); the front journal ends inside the register frame's front bar."
       },
       "setting_handle": {
         "v": {
