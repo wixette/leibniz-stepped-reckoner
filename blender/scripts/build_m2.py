@@ -560,7 +560,11 @@ def build(p):
             ta, tb = pair[(k - 1) % 2]
             z0_ = len(mb.verts)
             mb.prism(carry.ten_wheel(p, cg["ten_wheel"]["first_tooth"]), "XZ", ta - ov, tb + ov, "brass_polished")
-            mb.prism(geom.circle(3.0, 24), "XZ", tb + ov, tb + ov + 1.0, "brass_satin", smooth=True)
+            # its hub on the side away from the Einzahn's plane (the planes are 1 mm apart)
+            if ea > tb:
+                mb.prism(geom.circle(3.0, 24), "XZ", ta - ov - 1.0, ta - ov, "brass_satin", smooth=True)
+            else:
+                mb.prism(geom.circle(3.0, 24), "XZ", tb + ov, tb + ov + 1.0, "brass_satin", smooth=True)
             zones_.insert(1, bl.zone(mb, z0_, "part.tenWheel"))
         wheel = mb.build(f"pi.sum_wheel.{k}", col, (x, 0, zs))
         bl.set_zones(wheel, zones_)   # the hover's names for its parts (the disc is the wheel)
