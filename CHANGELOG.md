@@ -2,6 +2,28 @@
 
 What changed in each release. Versions follow `package.json` and are tagged `vX.Y.Z` ([docs/development.md](docs/development.md), *Versions and releases*). The design decisions cited (U1, U2, …) are in [docs/ui-design.md](docs/ui-design.md).
 
+## 1.7.0
+
+Klaus Badur answered the questions of 1.6.0 and sent a photograph of the original from above, along its register. This release rebuilds the carry's detent springs after it, and lays out the register and the rows behind it as the original has them: the carry parts close together right behind the result wheels' gears, a frame bar right behind the result discs, the pentagons close behind the springs. The machine is about 21 mm shallower.
+
+**The machine**
+- The detent springs as on the original: two to a place, screwed one over the other to the register's rear bar. A cranked J-shaped leaf holds the result wheel by its small ten-wheel, and a flat Z-shaped one holds the carry store by its detent wheel, each with a riveted point. Their outlines are traced from Badur's photograph. The limiting strips and the spring over the Einzahn are gone: the strips were Badur's own addition, not the original's.
+- The detent wheel's notches are half-round, as Badur's replica was made.
+- The two carry planes stand 3 mm apart, as Badur's drawings of the springs show, not 14: the carry parts of a place form one compact group.
+- The register as the photograph shows it: the carry parts right behind the result wheels' gears, the register frame's front bar right behind the result discs, and no bar in between. The result wheels' shafts are square with chamfered edges, as Badur's drawing gives them, and a short round journal shows where each shaft enters the front bar.
+- The rows behind the springs closed up: the pentagons stand right behind the ripple carry's parts, as close as they allow, between Badur's two measures. The rear beam, which the original does not have, is gone; the base frame's rear bar, the side walls, the rear feet and the board moved forward with the rows.
+- The pentagons are brass, as on the original and Badur's drawing.
+
+**The page**
+- The *Stepped drum* view looks from the right and a little behind, so that the revolution counter no longer stands between the camera and the drum.
+- *Taken apart*, the lead screw comes forward with the carriage and still runs through its nut.
+
+**Development**
+- The collision sweep now tests every shaft against the frame it runs in: only its journal may touch the frame. Until now the whole pair was exempt, so the clearances between the frame's bars and the wheels on those shafts were checked by hand.
+- A new acceptance check (A2-15): at rest, for every digit, each detent spring's point stands just clear of its wheel.
+- The owner's tracing of the springs on Badur's photograph is in `design/drawings/detent-springs-026.svg`.
+- The model stays within the 320 k triangle budget (about 316 k).
+
 ## 1.6.0
 
 Klaus Badur answered the questions of 1.5.0: where the carriage stands in the base frame, the guide frames under it, R. C. Wagner's protocol and the detent's material. This release builds his answers, adds the carry's detent springs after his drawings and photograph, gives the machine engraved old-style figures, and adds a lesson for the revolution counter.

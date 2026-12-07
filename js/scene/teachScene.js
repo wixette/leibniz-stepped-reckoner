@@ -171,7 +171,7 @@ export const PART_COLOURS = [
   ["pm.zweihorn_r.*", 0xc27470],
   ["pi.sum_wheel.*", 0x6a88c2],
   ["pi.carry_store.*", 0x6fa57a],
-  // the detent springs over the carry wheels (r, the detent wheel behind p, o): rose, apart from
+  // the detent springs over the carry wheels (a J over r, a Z over the detent wheel): rose, apart from
   // the wheels they hold (the owner, 2026-12-04: they were the carry wheels' green)
   ["frame.springs", 0xe06aa8],
   ["frame.spring_bars", 0x9aa0a8], // their bars, as the frame
