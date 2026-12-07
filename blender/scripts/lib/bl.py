@@ -28,9 +28,9 @@ MATERIALS = {
     "steel": ((0.55, 0.56, 0.58), 1.0, 0.28, "brushed"),
     "steel_dark": ((0.10, 0.11, 0.13), 1.0, 0.35, "brushed"),
     "bronze": ((0.36, 0.25, 0.13), 1.0, 0.42, "brushed"),
-    # the pentagons: steel, named apart so the Carry view can draw them half-transparent
-    # (js/scene/teachScene.js, veil)
-    "steel_pentagon": ((0.55, 0.56, 0.58), 1.0, 0.28, "brushed"),
+    # the pentagons: brass (Badur Pos. 22; every photo of the replicas), named apart so the Carry
+    # view can draw them half-transparent (js/scene/teachScene.js, veil)
+    "brass_pentagon": ((0.78, 0.58, 0.26), 1.0, 0.38, "brushed"),
     # the end crank's steel, named apart from its lead screw's so that "Color by part" can tell
     # the two apart within the screw's node (js/scene/teachScene.js, PART_COLOURS)
     "steel_crank": ((0.55, 0.56, 0.58), 1.0, 0.28, "brushed"),

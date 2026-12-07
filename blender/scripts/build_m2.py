@@ -635,7 +635,7 @@ def build(p):
         zones_.append(bl.zone(mb, z0_, "part.detentWheel"))
         sa, sb = cp["s"]
         z0_ = len(mb.verts)
-        mb.prism(geom.regular_polygon(pr, 5, 54.0), "XZ", pa, pb, "steel_pentagon")
+        mb.prism(geom.regular_polygon(pr, 5, 54.0), "XZ", pa, pb, "brass_pentagon")
         zones_.insert(0, bl.zone(mb, z0_, "part.pentagon"))
         store = mb.build(f"pi.carry_store.{k}", col, (fx, 0, fz))
         bl.set_zones(store, zones_)

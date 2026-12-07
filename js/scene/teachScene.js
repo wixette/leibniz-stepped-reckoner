@@ -125,7 +125,7 @@ export function viewSubjects(root) {
       dirRipple: { x: -0.2, y: 1.5, z: -0.85 },
       // the pentagons only show a stored carry (their tilt still shows through); s' and the
       // ripple horns work right in front of them
-      veil: ["steel_pentagon"],
+      veil: ["brass_pentagon"],
       ...view({ x: -0.15, y: 0.9, z: -0.75 }, ["pi.carry_store.0", "pi.carry_store.1", "pi.carry_store.2", "pi.carry_store.3", "pi.sum_wheel.0", "pi.sum_wheel.1", "pi.sum_wheel.2", "pi.sum_wheel.3"]),
       inside: [0, 1, 2, 3].flatMap((k) => [`pi.carry_store.${k}`, `pi.five_horn_s.${k}`, `pi.five_horn_sr.${k}`, `pi.sum_wheel.${k}`,
         `pm.zweihorn.${k}`, `pm.zweihorn_r.${k}`]),
