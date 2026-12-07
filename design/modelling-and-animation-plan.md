@@ -242,6 +242,7 @@ M2 design decisions:
 | A2-12 | Casing: the oak case, the oak base and bearers, and the brass cover plates are static parts (the carriage cover rides with the carriage), so the page can hide them together. No woodwork sits outside them, so hiding them leaves only the mechanism. All 16 windows read through the cover openings at offsets 0 and 8 (7 since M4). | readout |
 | A2-13 | Both cranks can be turned by hand. Over a full turn, at both carriage ends, the main crank's knob stays at least 10 mm above the case's front wall top and floor (room for fingers), and the end crank's knob stays above the table. Added 2026-10-18: the knob used to run in a 6 mm slot behind the front wall. | geometry |
 | A2-14 | No flickering faces. At rest at both carriage ends, no two parts (or two materials of one part) have overlapping faces in the same plane facing the same way, which the renderer cannot order (z-fighting). Added 2026-10-29: the carriage cover's end walls lay in the front panel's faces and flickered as the view moved, since v1.0.0. | geometry |
+| A2-15 | The detent springs bear on their wheels. At rest, for every digit 0–9 in every place, each Z spring's tip stands 0.1–1.5 mm from its carry store's detent wheel and each J spring's from its ten-wheel r (the point 0.15 above the wheel's outermost point, a notch or a tooth gap under it). Added 2026-12-07: the sweep catches a tip that cuts into its wheel, not one left beside it after a layout change. | geometry |
 
 #### M3: teaching layer
 

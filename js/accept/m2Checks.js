@@ -1,4 +1,4 @@
-// Acceptance spec for M2 (plan §10.1, A2-1..A2-9 and A2-11..A2-14; A2-10 runs the M0/M1
+// Acceptance spec for M2 (plan §10.1, A2-1..A2-9 and A2-11..A2-15; A2-10 runs the M0/M1
 // specs in the same `pnpm test`). Poses the full machine through Machine -> applyM2Pose ->
 // Rig, exactly as the main page and page 03 do.
 
@@ -16,6 +16,11 @@ import { anchors, ANGLE_TOL_DEG, CONTACT_PIN_MM, coplanarOverlaps, fmt, intersec
 
 export const MAX_TRIANGLES = 320_000;
 export const MAX_BYTES = 15 * 1024 * 1024;
+// how far a detent spring's tip may stand from its wheel at rest (mm, A2-15): the build puts
+// its point detent_springs.gap (0.15) above the wheel's outermost point, and at rest a notch
+// (detent wheel) or a tooth gap (r) lies under it, so the nearest surface is about 1.0 (Z) and
+// 1.3 (J) away; a tip that touches or is left beside its wheel falls outside
+const SPRING_GAP_MM = [0.1, 1.5];
 /** Room for fingers round a crank knob at the bottom of its sweep (mm). */
 export const HAND_MM = 10;
 /** An outside crank knob must not touch the table the case stands on (mm). */
@@ -542,6 +547,33 @@ export function runM2Checks(root, opts = {}) {
       for (const h of coplanarOverlaps(root)) bad.push(`offset ${offset}: ${h}`);
     }
     return { passed: bad.length === 0, detail: bad.join("; ") || `no overlapping coplanar faces at offsets 0 and ${c.m.maxOffset}` };
+  });
+
+  run("A2-15", "The detent springs bear on their wheels: at rest, for every digit, each Z's tip stands just clear of its carry store's detent wheel and each J's of its ten-wheel r", () => {
+    // The springs are fixed parts and do not bend; each tip's point stands geometry.m2.
+    // detent_springs.gap above its wheel's outermost point. The sweep (A2-9) catches a tip that
+    // cuts into a wheel, not one left hanging in the air after a layout change.
+    /** @type {string[]} */
+    const bad = [];
+    const springs = node(root, "frame.springs");
+    let lo = Infinity;
+    let hi = 0;
+    for (let d = 0; d <= 9; d++) {
+      state(c, {});
+      c.m.digits.fill(d);
+      pose(c);
+      for (let k = 0; k < R - 1; k++) {
+        for (const [what, target] of [["Z", part(c, "pi.carry_store", k)], ["J", part(c, "pi.sum_wheel", k + 1)]]) {
+          const gap = minDistance(springs, /** @type {THREE.Object3D} */ (target));
+          lo = Math.min(lo, gap);
+          hi = Math.max(hi, gap);
+          if (!(gap >= SPRING_GAP_MM[0] && gap <= SPRING_GAP_MM[1])) bad.push(`digit ${d}, place ${what === "Z" ? k : k + 1}: the ${what}'s tip ${fmt(gap)} mm from its wheel`);
+        }
+      }
+    }
+    c.m.reset();
+    pose(c);
+    return { passed: bad.length === 0, detail: bad.slice(0, 8).join("; ") || `${2 * (R - 1)} tips, 10 digits: ${fmt(lo)}–${fmt(hi)} mm from their wheels` };
   });
 
   run("A2-8", `Budget: ≤ ${MAX_TRIANGLES / 1000}k triangles, ≤ 15 MB`, () => {
