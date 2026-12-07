@@ -115,7 +115,11 @@ export function viewSubjects(root) {
     // diagonal hid which way it went)
     carriage: of({ x: 0, y: 0.75, z: 1 }, () => [root]),
     drum: {
-      ...view({ x: 0.95, y: 0.35, z: 0.3 }, ["pm.drum.0", "pi.sum_wheel.0", "pm.setting_rack.0"]),
+      // from the right, a little above and behind: from the front the counter, on the carriage's
+      // top right, stood faded between the camera and the units drum (the owner, 2026-12-07);
+      // only about 5 deg up: higher views from behind framed the parts off-centre or too small
+      // (A3-14), and this one keeps a margin on both
+      ...view({ x: 0.9, y: 0.08, z: -0.35 }, ["pm.drum.0", "pi.sum_wheel.0", "pm.setting_rack.0"]),
       inside: ["pm.drum.0", "pm.setting_rack.0", "pi.sum_wheel.0"],
     },
     carry: {
@@ -125,7 +129,7 @@ export function viewSubjects(root) {
       dirRipple: { x: -0.2, y: 1.5, z: -0.85 },
       // the pentagons only show a stored carry (their tilt still shows through); s' and the
       // ripple horns work right in front of them
-      veil: ["steel_pentagon"],
+      veil: ["brass_pentagon"],
       ...view({ x: -0.15, y: 0.9, z: -0.75 }, ["pi.carry_store.0", "pi.carry_store.1", "pi.carry_store.2", "pi.carry_store.3", "pi.sum_wheel.0", "pi.sum_wheel.1", "pi.sum_wheel.2", "pi.sum_wheel.3"]),
       inside: [0, 1, 2, 3].flatMap((k) => [`pi.carry_store.${k}`, `pi.five_horn_s.${k}`, `pi.five_horn_sr.${k}`, `pi.sum_wheel.${k}`,
         `pm.zweihorn.${k}`, `pm.zweihorn_r.${k}`]),
@@ -167,7 +171,7 @@ export const PART_COLOURS = [
   ["pm.zweihorn_r.*", 0xc27470],
   ["pi.sum_wheel.*", 0x6a88c2],
   ["pi.carry_store.*", 0x6fa57a],
-  // the detent springs over the carry wheels (r, the detent wheel behind p, o): rose, apart from
+  // the detent springs over the carry wheels (a J over r, a Z over the detent wheel): rose, apart from
   // the wheels they hold (the owner, 2026-12-04: they were the carry wheels' green)
   ["frame.springs", 0xe06aa8],
   ["frame.spring_bars", 0x9aa0a8], // their bars, as the frame

@@ -292,7 +292,6 @@ export default {
   "part.beamMiddle": "Middle rail (the carriage slides on it)",
   "part.beamBack": "Back beam",
   "part.registerBar": "Front bar of the register",
-  "part.rearBeam": "Rear beam (bearings of the register's shafts)",
   "part.registerFrameBar": "Bearing bar of the register",
 
   "place.0": "units",

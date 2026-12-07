@@ -290,7 +290,6 @@ export default {
   "part.beamMiddle": "Viga central (el carro se desliza sobre ella)",
   "part.beamBack": "Viga trasera",
   "part.registerBar": "Barra delantera del registro",
-  "part.rearBeam": "Viga trasera (cojinetes de los ejes del registro)",
   "part.registerFrameBar": "Barra de cojinetes del registro",
 
   "place.0": "unidades",

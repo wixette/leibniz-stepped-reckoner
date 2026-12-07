@@ -290,7 +290,6 @@ export default {
   "part.beamMiddle": "Traverse du milieu (le chariot y glisse)",
   "part.beamBack": "Traverse arrière",
   "part.registerBar": "Barre avant du totalisateur",
-  "part.rearBeam": "Traverse arrière (paliers des arbres du totalisateur)",
   "part.registerFrameBar": "Barre de paliers du totalisateur",
 
   "place.0": "unités",

@@ -28,9 +28,9 @@ MATERIALS = {
     "steel": ((0.55, 0.56, 0.58), 1.0, 0.28, "brushed"),
     "steel_dark": ((0.10, 0.11, 0.13), 1.0, 0.35, "brushed"),
     "bronze": ((0.36, 0.25, 0.13), 1.0, 0.42, "brushed"),
-    # the pentagons: steel, named apart so the Carry view can draw them half-transparent
-    # (js/scene/teachScene.js, veil)
-    "steel_pentagon": ((0.55, 0.56, 0.58), 1.0, 0.28, "brushed"),
+    # the pentagons: brass (Badur Pos. 22; every photo of the replicas), named apart so the Carry
+    # view can draw them half-transparent (js/scene/teachScene.js, veil)
+    "brass_pentagon": ((0.78, 0.58, 0.26), 1.0, 0.38, "brushed"),
     # the end crank's steel, named apart from its lead screw's so that "Color by part" can tell
     # the two apart within the screw's node (js/scene/teachScene.js, PART_COLOURS)
     "steel_crank": ((0.55, 0.56, 0.58), 1.0, 0.28, "brushed"),
@@ -209,8 +209,10 @@ class MeshBuilder:
             self.mats.append(name)
         return self.mats.index(name)
 
-    def prism(self, poly, plane, t0, t1, mat, smooth=False, offset=(0.0, 0.0, 0.0)):
-        """Extrude a closed 2D polygon from t0 to t1 along the plane's normal axis."""
+    def prism(self, poly, plane, t0, t1, mat, smooth=False, offset=(0.0, 0.0, 0.0), fan=None):
+        """Extrude a closed 2D polygon from t0 to t1 along the plane's normal axis. fan: a point
+        (u, w) from which every vertex is seen (a star-shaped outline): the caps are then fans of
+        triangles from it, not one polygon, whose triangulation can leave long slivers."""
         if _signed_area(poly) < 0:
             poly = list(reversed(poly))
         mi = self._mat(mat)
@@ -225,7 +227,22 @@ class MeshBuilder:
         flip = plane == "XZ"
         cap0 = list(range(base, base + n))
         cap1 = list(range(base + n, base + 2 * n))
-        if flip:
+        if fan is not None:
+            centres = []
+            for t in (t0, t1):
+                x, y, z = _map(plane, fan[0], fan[1], t)
+                centres.append(len(self.verts))
+                self.verts.append((x + ox, y + oy, z + oz))
+            for i in range(n):
+                j = (i + 1) % n
+                f0, f1 = [cap0[i], cap0[j], centres[0]], [cap1[i], cap1[j], centres[1]]
+                if flip:   # wound as the polygon caps below
+                    self._add(f0, mi, False)
+                    self._add(list(reversed(f1)), mi, False)
+                else:
+                    self._add(list(reversed(f0)), mi, False)
+                    self._add(f1, mi, False)
+        elif flip:
             self._add(cap0, mi, False)
             self._add(list(reversed(cap1)), mi, False)
         else:

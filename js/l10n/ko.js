@@ -290,7 +290,6 @@ export default {
   "part.beamMiddle": "가운데 들보(캐리지가 그 위를 미끄러짐)",
   "part.beamBack": "뒤 들보",
   "part.registerBar": "결과부의 앞 막대",
-  "part.rearBeam": "뒤 들보(결과부 축의 베어링)",
   "part.registerFrameBar": "결과부의 베어링 막대",
 
   "place.0": "일의 자리",

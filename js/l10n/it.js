@@ -290,7 +290,6 @@ export default {
   "part.beamMiddle": "Traversa centrale (il carrello vi scorre sopra)",
   "part.beamBack": "Traversa posteriore",
   "part.registerBar": "Barra anteriore del totalizzatore",
-  "part.rearBeam": "Traversa posteriore (supporti degli alberi del totalizzatore)",
   "part.registerFrameBar": "Barra dei supporti del totalizzatore",
 
   "place.0": "unità",

@@ -290,7 +290,6 @@ export default {
   "part.beamMiddle": "Viga do meio (o carro desliza sobre ela)",
   "part.beamBack": "Viga traseira",
   "part.registerBar": "Barra dianteira do registrador",
-  "part.rearBeam": "Viga traseira (mancais dos eixos do registrador)",
   "part.registerFrameBar": "Barra de mancais do registrador",
 
   "place.0": "unidades",

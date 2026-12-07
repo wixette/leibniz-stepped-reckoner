@@ -290,7 +290,6 @@ export default {
   "part.beamMiddle": "中央の梁（キャリッジがその上を滑る）",
   "part.beamBack": "後ろの梁",
   "part.registerBar": "結果部の前のバー",
-  "part.rearBeam": "後ろの梁（結果部の軸の軸受け）",
   "part.registerFrameBar": "結果部の軸受けバー",
 
   "place.0": "一の位",
