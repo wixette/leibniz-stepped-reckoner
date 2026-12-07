@@ -3,8 +3,11 @@
 Every part (object with a "motion" property) is tested against every other part that
 can move relative to it: parts of one rigid body (static parts of the frame, or static
 parts of the carriage together with the carriage) are not tested against each other,
-and designed contacts (journals, keyed or meshing parts) are listed in DESIGNED. The
-same list is in js/accept/collisions.js.
+and designed contacts (keyed or meshing parts, the carriage's journals) are listed in
+DESIGNED. The shafts journaled in the frame (JOURNALS) are tested, but a contact counts only
+where the shaft's part reaches more than JOURNAL_R from its axis: the journal itself runs in
+the frame's bar, everything else on the shaft (wheels, pentagons, squares) must clear it. The
+same lists are in js/accept/collisions.js.
 
 Kept fast, as it runs often during development:
 - a pose only revisits the pairs with a part that moved since the pose before (the others
@@ -28,7 +31,6 @@ from mathutils.bvhtree import BVHTree
 MARGIN = 0.00005  # 0.05 mm
 
 DESIGNED = [
-    r"^frame\.static~(pi\.sum_wheel|pi\.carry_store|pm\.drum_shaft|pm\.setting_dial|pm\.lever)\.\d+$",
     r"^frame\.lead_screw~frame\.static$",
     r"^pm\.carriage~(pm\.drum_shaft|pm\.setting_dial|pm\.lever)\.\d+$",
     r"^pm\.carriage~pm\.counter_shaft$",  # the drive row's shafts in the carriage frame's bearing bar
@@ -43,6 +45,21 @@ DESIGNED = [
     r"^pm\.magna_rota~pm\.main_crank$",  # the Magna Rota is fixed to the crank
 ]
 _DESIGNED = [re.compile(r) for r in DESIGNED]
+# shaft parts journaled in the frame: (pattern, the frame's name); their journals are under 3 mm
+# in radius (the result and intermediate shafts' Ø5), every other part of them reaches beyond
+JOURNALS = [
+    (r"^frame\.static~(pi\.sum_wheel|pi\.carry_store|pm\.drum_shaft|pm\.setting_dial|pm\.lever)\.\d+$", "frame.static"),
+]
+_JOURNALS = [(re.compile(r), body) for r, body in JOURNALS]
+JOURNAL_R = 0.003  # 3 mm
+
+
+def journal(a, b):
+    """The shaft's name if a and b are a shaft and the frame it is journaled in, else None."""
+    for r, body in _JOURNALS:
+        if r.match(f"{a}~{b}") or r.match(f"{b}~{a}"):
+            return b if a == body else a
+    return None
 
 
 def designed(a, b):
@@ -101,6 +118,16 @@ def run(poses, tag):
         corners = np.array([[x, y, z, 1.0] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
         local[n] = (co, [tuple(p.vertices) for p in o.data.polygons], corners)
     idx = {n: i for i, n in enumerate(names)}
+    # for each journaled shaft, how far each of its faces reaches from its axis (local, fixed)
+    reach = {}
+    for a, b in pairs:
+        n = journal(a, b)
+        if n and n not in reach:
+            ax = np.array(blender_axis(objs[n]))
+            ax /= np.linalg.norm(ax)
+            co = local[n][0]
+            r = np.linalg.norm(co - np.outer(co @ ax, ax), axis=1)
+            reach[n] = np.array([r[list(f)].max() for f in local[n][1]])
     pa = np.array([idx[a] for a, _ in pairs], dtype=np.int64)
     pb = np.array([idx[b] for _, b in pairs], dtype=np.int64)
     by_part = [[] for _ in names]
@@ -175,7 +202,12 @@ def run(poses, tag):
             key = (i, np.round(rel, 6).tobytes())
             hits = seen.get(key)
             if hits is None:
-                hits = len(tree(a).overlap(tree(b)))
+                ov = tree(a).overlap(tree(b))
+                n = journal(a, b)
+                if n:   # only the faces beyond the journal count
+                    k_ = 0 if n == a else 1
+                    ov = [o for o in ov if reach[n][o[k_]] > JOURNAL_R]
+                hits = len(ov)
                 seen[key] = hits
                 tested += 1
             if hits:

@@ -4,7 +4,7 @@
 
 import * as THREE from "three";
 import { gltfName } from "../scene/rig.js";
-import { intersects, ownMeshes } from "./harness.js";
+import { intersects, intersectsBeyond, ownMeshes } from "./harness.js";
 
 /**
  * @typedef {object} Part
@@ -38,12 +38,12 @@ export function parts(root) {
 
 /**
  * Designed contacts, not collisions (names as three.js gives them, dots stripped):
- * shafts journaled in the frame or the carriage, the drum keyed on its shaft, a knob
- * standing on its dial plate and meshing with its rack, the pin in its Magna Rota hole.
+ * shafts journaled in the carriage, the drum keyed on its shaft, a knob standing on its dial
+ * plate and meshing with its rack, the pin in its Magna Rota hole (blender/scripts/lib/sweep.py
+ * has the same lists).
  * @type {RegExp[]}
  */
 const DESIGNED = [
-  /^framestatic~(pisum_wheel|picarry_store|pmdrum_shaft|pmsetting_dial|pmlever)\d+$/,
   /^framelead_screw~framestatic$/,
   /^pmcarriage~(pmdrum_shaft|pmsetting_dial|pmlever)\d+$/,
   /^pmcarriage~pmcounter_shaft$/, // the drive row's shafts in the carriage frame's bearing bar
@@ -62,6 +62,24 @@ const DESIGNED = [
  * @param {string} b
  */
 const designed = (a, b) => DESIGNED.some((re) => re.test(`${a}~${b}`) || re.test(`${b}~${a}`));
+
+/**
+ * Shafts journaled in the frame: tested, but only their parts beyond the journal's radius
+ * count (JOURNAL_R): the journal runs in the frame's bar, the wheels and squares on the shaft
+ * must clear it.
+ */
+const JOURNALS = [/^framestatic~(pisum_wheel|picarry_store|pmdrum_shaft|pmsetting_dial|pmlever)\d+$/];
+const JOURNAL_R = 0.003; // m
+/**
+ * @param {Part} a
+ * @param {Part} b
+ * @returns {[Part, Part] | null} the shaft and the body it is journaled in
+ */
+const journal = (a, b) => {
+  if (JOURNALS.some((re) => re.test(`${a.name}~${b.name}`))) return [b, a];
+  if (JOURNALS.some((re) => re.test(`${b.name}~${a.name}`))) return [a, b];
+  return null;
+};
 
 export class CollisionSweep {
   /**
@@ -172,7 +190,8 @@ export class CollisionSweep {
           const rk = `${key}:${this.rel.elements.map((v) => Math.round(v * 1e5)).join(",")}`;
           const known = this.seen.get(rk);
           if (known === undefined) this.tested++;
-          hit = known ?? intersects(a.obj, b.obj);
+          const j = journal(a, b);
+          hit = known ?? (j ? intersectsBeyond(j[0].obj, j[1].obj, JOURNAL_R) : intersects(a.obj, b.obj));
           if (known === undefined) this.seen.set(rk, hit);
         } else hit = false;
         this.cache.set(key, { va, vb, hit });

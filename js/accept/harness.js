@@ -136,6 +136,43 @@ export function intersects(a, b) {
 }
 
 /**
+ * True when a mesh of the shaft part intersects a mesh of the body it is journaled in anywhere
+ * but on the journal: a pair of crossing triangles counts only if the shaft's triangle reaches
+ * more than `radius` (m) from the shaft's axis (its `axis` extra, through its origin).
+ * @param {THREE.Object3D} shaft
+ * @param {THREE.Object3D} body
+ * @param {number} radius
+ * @returns {boolean}
+ */
+export function intersectsBeyond(shaft, body, radius) {
+  refresh(shaft);
+  const axis = new THREE.Vector3().fromArray((/** @type {{ axis?: number[] }} */ (shaft.userData)).axis ?? [0, 0, 1]).normalize();
+  const inv = new THREE.Matrix4();
+  const rel = new THREE.Matrix4();
+  const toPart = new THREE.Matrix4();
+  const shaftInv = new THREE.Matrix4().copy(shaft.matrixWorld).invert();
+  const p = new THREE.Vector3();
+  /** @param {THREE.Vector3} v */
+  const reach = (v) => {
+    p.copy(v).applyMatrix4(toPart);
+    return p.addScaledVector(axis, -p.dot(axis)).length();
+  };
+  for (const ma of ownMeshes(shaft)) {
+    inv.copy(ma.matrixWorld).invert();
+    toPart.multiplyMatrices(shaftInv, ma.matrixWorld);
+    for (const mb of ownMeshes(body)) {
+      rel.multiplyMatrices(inv, mb.matrixWorld);
+      const hit = bvh(ma.geometry).bvhcast(bvh(mb.geometry), rel, {
+        intersectsTriangles: (t1, t2) =>
+          Math.max(reach(t1.a), reach(t1.b), reach(t1.c)) > radius && t1.intersectsTriangle(t2),
+      });
+      if (hit) return true;
+    }
+  }
+  return false;
+}
+
+/**
  * @param {THREE.Vector3[]} points
  * @param {THREE.Vector3} p
  * @returns {number}
