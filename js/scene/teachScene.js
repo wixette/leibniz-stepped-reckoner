@@ -117,8 +117,9 @@ export function viewSubjects(root) {
     drum: {
       // from the right, a little above and behind: from the front the counter, on the carriage's
       // top right, stood faded between the camera and the units drum (the owner, 2026-12-07);
-      // only about 7 deg up, as higher views from behind framed the parts off-centre (A3-14)
-      ...view({ x: 0.9, y: 0.12, z: -0.5 }, ["pm.drum.0", "pi.sum_wheel.0", "pm.setting_rack.0"]),
+      // only about 5 deg up: higher views from behind framed the parts off-centre or too small
+      // (A3-14), and this one keeps a margin on both
+      ...view({ x: 0.9, y: 0.08, z: -0.35 }, ["pm.drum.0", "pi.sum_wheel.0", "pm.setting_rack.0"]),
       inside: ["pm.drum.0", "pm.setting_rack.0", "pi.sum_wheel.0"],
     },
     carry: {
