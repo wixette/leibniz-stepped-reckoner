@@ -290,7 +290,6 @@ export default {
   "part.beamMiddle": "Mittlere Führungsschiene (der Schlitten gleitet darauf)",
   "part.beamBack": "Hintere Rahmenleiste",
   "part.registerBar": "Vordere Leiste des Resultatwerks",
-  "part.rearBeam": "Hintere Leiste (Lager der Wellen des Resultatwerks)",
   "part.registerFrameBar": "Lagerleiste des Resultatwerks",
 
   "place.0": "Einer",

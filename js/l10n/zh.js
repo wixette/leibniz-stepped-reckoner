@@ -290,7 +290,6 @@ export default {
   "part.beamMiddle": "中导轨（滑架在上面滑动）",
   "part.beamBack": "后横梁",
   "part.registerBar": "结果部的前横条",
-  "part.rearBeam": "后横梁（结果部各轴的轴承）",
   "part.registerFrameBar": "结果部的轴承条",
 
   "place.0": "个位",

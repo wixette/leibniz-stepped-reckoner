@@ -368,7 +368,7 @@
       "v": 36.5,
       "unit": "mm",
       "conf": "doc",
-      "src": "NL183/465 p. 45, 46 (lead 36.5 -0.05, right hand) 2026-12-07: the register frame's front bar (register_front_bar_y, _z) moved from 15-18 (where the side walls' tall part begins, no source) to right behind the result dishes, 2.2 thick, as on photo 026 and Badur's plan view; its rails along the side walls run from it to the rear beam.",
+      "src": "NL183/465 p. 45, 46 (lead 36.5 -0.05, right hand) 2026-12-07: the register frame's front bar (register_front_bar_y, _z) moved from 15-18 (where the side walls' tall part begins, no source) to right behind the result dishes, 2.2 thick, as on photo 026 and Badur's plan view; its rails along the side walls run from it to the rear beam. 2026-12-07: the rear beam (68-71, our design, once the rear wall) is gone: the result shafts end in the register frame's rear bar and the intermediate shafts run in its two bars, their rear ends with the pentagons standing free behind, as on the original (026; Badur's shafts). The side walls' tall part ends with the springs' bar (side_wall_tall_back_y 49), the window plate's end strips and rear posts with it; the rails join the front bar to the rear bar. The lower frame's rear bar c (Badur: between the pentagon rows) moved with the rows to 67.6-75.6, the side walls end 3 behind it (78.6), and the rear feet stand 14 inside their ends, as the front feet (64.6; were 86).",
       "note": "BURKHARDT1897: 37 mm on the original."
     },
     "lead_screw_diameter": {
@@ -733,6 +733,7 @@
           ],
           "store_shaft_front": -13.35,
           "lever_shaft_radius": 1.2,
+          "lever_shaft_back": 65.3,
           "frame_bar": {
             "y": [40.8, 43.0], "z": [57.0, 78.0]
           }
@@ -791,15 +792,6 @@
         "conf": "doc",
         "src": "Three large gears behind the Magna Rota, A, B, C (NL183/465 p. 58, 61, 62: z 61, m 1.5, 5 mm brass, three spokes; NL183/466 PLAN p. 9, Lange 1958: B-C 91.38 apart). B on the crank's axis (drum 4), A and C on the carry levers' shafts 2.5 places either side (A on lever 6, C on lever 1: A, B, C from left to right as Lange labels them; which way his drawing faces is not certain, and it does not matter for the motion): the centre distance sqrt(91.25^2 + dz^2) matches Lange's 91.38. A, B and C must have equal teeth: drums and levers both turn once per crank turn (design/v1.3-notes.md).",
         "note": "Module = centre distance / teeth: with the model's lever 6.125 above the drum axis (geometry.m1.lever_axis_z) the centre distance is 91.455, m 1.4993; Lehmann's lever is 4.9 above (91.38). Thickness 4 here (5 on the replica) to fit between the front panel and the base board."
-      },
-      "rear_wall_y": {
-        "v": [
-          68.0,
-          71.0
-        ],
-        "unit": "mm",
-        "conf": "design",
-        "src": "behind the carry group; the register about as deep as the carriage (2026-11-25; was 99-102)"
       },
       "carriage_floor": {
         "v": {
@@ -992,21 +984,15 @@
               ]
             },
             "c": {
-              "y": [
-                89.0,
-                97.0
-              ],
+              "y": [67.6, 75.6],
               "z": [
                 0.0,
                 25.0
               ]
             },
-            "side_wall_back_y": 100.0,
+            "side_wall_back_y": 78.6,
             "side_wall_back_z": 30.0,
-            "feet_y": [
-              -90.0,
-              86.0
-            ]
+            "feet_y": [-90.0, 64.6]
           },
           "carriage_runners": {
             "front_bar": {
@@ -1101,11 +1087,8 @@
               "margin": 0.15
             }
           },
-          "rear_beam_z": [
-            58.0,
-            72.0
-          ],
           "register_front_bar_y": [-13.65, -11.45],
+          "side_wall_tall_back_y": 49.0,
           "register_front_bar_z": [57.0, 72.0]
         },
         "unit": "mm",
@@ -1268,20 +1251,11 @@
       "pentagon": {
         "v": {
           "circumradius": 21.029,
-          "y_rows": [
-            [
-              86.35,
-              87.85
-            ],
-            [
-              96.85,
-              98.35
-            ]
-          ]
+          "y_rows": [[65.6, 67.1], [76.1, 77.6]]
         },
         "unit": "mm",
         "conf": "doc",
-        "src": "BADUR2026 (measured on the original): pentagons 40 across the two side corners (BADUR2026 Pos. 22, \"Fuenfeck\", 1.5 thick), circumradius 21.03. Adjacent stores are only 36.5 apart, so the pentagons stand in two staggered rows, even digits in front, odd behind (Lange 1958 via NL183/466 PLAN p. 9: '15 pentagon plates in two staggered rows'; the GWLB CAD model shows the same). Behind the rear wall; their top edges (z 86.1) are level with the register cover (z 86-87.5), just behind its back edge, so the oak case hides them. On the original they appear to rise above the register (GWLB CAD model): their height there is not measured and is asked for v1.3.0 (decision 0002). 2026-11-25: placed as on Badur's assembly drawing (plan view, scaled by the 36.5 digit pitch): the two rows 10.5 apart, as his two intermediate shafts' lengths differ (Pos. 23/24: 82.5 and 93 from the front end to the pentagon's shoulder), the front row about 17.6 and the back row about 28.1 behind the middle of the rear wall the shafts come through; 1.5 thick (Pos. 22). The TSD photographs of Lehmann's replica show the same: the shafts stand well out of the rear wall, the two rows clearly apart."
+        "src": "BADUR2026 (measured on the original): pentagons 40 across the two side corners (BADUR2026 Pos. 22, \"Fuenfeck\", 1.5 thick), circumradius 21.03. Adjacent stores are only 36.5 apart, so the pentagons stand in two staggered rows, even digits in front, odd behind (Lange 1958 via NL183/466 PLAN p. 9: '15 pentagon plates in two staggered rows'; the GWLB CAD model shows the same). Behind the rear wall; their top edges (z 86.1) are level with the register cover (z 86-87.5), just behind its back edge, so the oak case hides them. On the original they appear to rise above the register (GWLB CAD model): their height there is not measured and is asked for v1.3.0 (decision 0002). 2026-11-25: placed as on Badur's assembly drawing (plan view, scaled by the 36.5 digit pitch): the two rows 10.5 apart, as his two intermediate shafts' lengths differ (Pos. 23/24: 82.5 and 93 from the front end to the pentagon's shoulder), the front row about 17.6 and the back row about 28.1 behind the middle of the rear wall the shafts come through; 1.5 thick (Pos. 22). The TSD photographs of Lehmann's replica show the same: the shafts stand well out of the rear wall, the two rows clearly apart. 2026-12-07 (owner, photo 026: the front row close behind the springs' bar, about a sixth of the dishes-to-bar depth): the rows moved forward with the carry group to 65.6-67.1 and 76.1-77.6, 10.5 apart (Pos. 23/24). The sources: Badur's plan view puts them 17.6 and 28.1 behind the middle of the bar the shafts come through (here 59.5 and 70.0), Pos. 23/24's lengths 82.5 and 93 from the shafts' front end (here 69.15 and 79.65); the front row cannot come further forward than the ripple set allows (our design): its long Zweihorn (63.1-64.9) must stand behind the drum shafts' ends (62.5), and the lever shafts, which carry it and lie under the stores, reach above the pentagons' lowest corners, so the front row stands behind them (lever_shaft_back 65.3). The rows are now between the two readings, 6.9 behind the plan view's."
       },
       "end_crank": {
         "v": {

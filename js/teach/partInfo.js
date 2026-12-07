@@ -90,7 +90,6 @@ export const ZONE_KEYS = /** @type {const} */ ([
   "part.beamMiddle",
   "part.beamBack",
   "part.registerBar",
-  "part.rearBeam",
   "part.registerFrameBar",
 ]);
 

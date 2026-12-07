@@ -9,7 +9,7 @@ Register (fixed), digit k at x = -36.5 k:
                      the Einzahn, turning the next ten-wheel), detent wheel, five-horn s (struck by
                      the Zweihorn), pentagon. The carry parts are the original's (BADUR2026, lib/carry.py)
   pi.window          16 reading windows (static)
-  frame.static       frame: brass side walls 610 apart; steel beams a, b, c below, register front bar and rear beam above (static)
+  frame.static       frame: brass side walls 610 apart; steel beams a, b, c below, the register frame's front and rear bars above (static)
   frame.lead_screw   36.5 mm lead screw + end crank outside the case (rotate about +X)
 Carriage pm.carriage (translate along +X), carriage digit j at x = -36.5 j (offset 0):
   pm.carriage_panel  front panel (static; hideable for a cut-away view)
@@ -513,7 +513,6 @@ def build(p):
     rim_dr, rim_t = dl["result_rim"]
     pent = p.v(M2 + "pentagon")  # the original's size, in two staggered rows (even digits in front)
     pr = pent["circumradius"]
-    wall0, wall1 = p.v(M2 + "rear_wall_y")
     dr = p.v(M2 + "drive_row")
     gy0, gy1 = dr["long_gear_y"]
 
@@ -652,8 +651,8 @@ def build(p):
         bl.set_motion(s_node, "rotate", (0, 1, 0), f"Front five-horn {k} (the original's)", f"Vorderes Fünfhorn {k} (Original)")
         bl.parent(s_node, root)
         # the ripple set's s' stands behind the drum axes' rear end, between the frame bar and
-        # the rear wall (geometry.m2.carry_planes.ripple_s), where its long Zweihorn turns clear
-        # of the drum axes; a collar fixes it to the shaft
+        # the front pentagon row (geometry.m2.carry_planes.ripple_s), where its long Zweihorn
+        # turns clear of the drum axes; a collar fixes it to the shaft
         ra, rb = cp["ripple_s"]
         mb = MeshBuilder()
         mb.prism(carry.ripple_star(p, cg["s_phase"]), "XZ", ra, rb, "steel")
@@ -662,7 +661,7 @@ def build(p):
         bl.set_motion(s_node, "rotate", (0, 1, 0), f"Front five-horn {k} (ripple set)", f"Vorderes Fünfhorn {k} (Staffelsatz)")
         bl.parent(s_node, root)
 
-    # window plate (hung from the rear wall at both ends), between the frame's side walls
+    # window plate, between the frame's side walls, its ends on them
     fx_ = p.v(M2 + "frame_x")
     in_x0, in_x1 = X[-1] - fx_["inner_left"], X[0] + fx_["inner_right"]
     zw = zs + rd + 2.0
@@ -681,29 +680,24 @@ def build(p):
     for bx in (xl, xr - swl):
         # an end strip over each side wall, standing on it on two posts: at the front on the wall's
         # low front part, at the back on its tall rear part
-        mb.prism(geom.rect(bx, ry1w, bx + swl, wall0), "XY", zw, zw + 1.5, "brass_satin")
+        tb_ = fr_w["side_wall_tall_back_y"]
+        mb.prism(geom.rect(bx, ry1w, bx + swl, tb_), "XY", zw, zw + 1.5, "brass_satin")
         cxw = bx + swl / 2.0
         mb.prism(geom.rect(cxw - 2.5, ry1w, cxw + 2.5, ry1w + 5.0), "XY", fr_w["side_wall_low_z"] - 0.5, zw + 0.01, "brass_satin")
-        mb.prism(geom.rect(cxw - 2.5, wall0 - 5.5, cxw + 2.5, wall0 - 0.5), "XY", fr_w["side_wall_top_z"] - 0.5, zw + 0.01, "brass_satin")
+        mb.prism(geom.rect(cxw - 2.5, tb_ - 5.5, cxw + 2.5, tb_ - 0.5), "XY", fr_w["side_wall_top_z"] - 0.5, zw + 0.01, "brass_satin")
     window = static(mb.build("pi.window", col))
     bl.set_anchors(window, "read_points", [(x, (wy0 + wy1) / 2.0, zw + 3.0) for x in X])
     window["read_half_size_mm"] = dl["read_half_size"]
     bl.parent(window, root)
 
-    # frame: side walls 610 apart, the rear beam and the register's front bar between them, the
-    # front beam in front of the lead screw (the lower frame of beams is frame.base); the lead
-    # screw runs in a notch in each wall's low front part
+    # frame: side walls 610 apart, the register frame's two bars between them, the lower frame's
+    # beams; the lead screw runs in a notch in each wall's low front part
     ls = p.v(M2 + "lead_screw")
     fr = p.v(M2 + "frame")
     sw = fx_["side_wall"]
     base_x0 = in_x0 - fx_["end_bar_left"]   # where the lead screw starts from
     mb = MeshBuilder()
-    # the rear beam (the rear wall slimmed, the owner 2026-11-26): it carries the result and
-    # intermediate shafts' rear bearings
-    rb0, rb1 = fr["rear_beam_z"]
-    z0_ = len(mb.verts)
-    mb.prism(geom.rect(in_x0, rb0, in_x1, rb1), "XZ", wall0, wall1, "steel")
-    fzones = [bl.zone(mb, z0_, "part.rearBeam")]
+    fzones = []
     # the lower frame (NL183/465 p. 94 'Rahmen Unterteil'; TSD (02), (10)): three upright steel
     # beams between the side walls, no plate. The carriage rides on a and b. a, just in front of
     # the lead screw, has the 8 detent pits, one at the carriage's catch at each place (p. 108
@@ -738,14 +732,14 @@ def build(p):
         fzones.append(bl.zone(mb, z0_, zkey))
     # the register frame's front bar, right behind the result dishes (photo 026; Badur's plan
     # view): the result and intermediate shafts' front journals run in it; a rail along each side
-    # wall joins it to the rear beam
+    # wall joins it to the rear bar (carry_planes.frame_bar)
     fb0, fb1 = fr["register_front_bar_y"]
     fz0, fz1 = fr["register_front_bar_z"]
     z0_ = len(mb.verts)
     mb.prism(geom.rect(in_x0, fz0, in_x1, fz1), "XZ", fb0, fb1, "steel")
     fzones.append(bl.zone(mb, z0_, "part.registerBar"))
     for bx in (in_x0, in_x1 - 3.0):
-        mb.prism(geom.rect(bx, fb1, bx + 3.0, wall0), "XY", zs - 4.5, zs + 4.5, "brass_satin")
+        mb.prism(geom.rect(bx, fb1, bx + 3.0, cp["frame_bar"]["y"][0]), "XY", zs - 4.5, zs + 4.5, "brass_satin")
     # each side wall's low front part has a round lobe about the lead screw's axis, and the screw
     # runs through a round hole in its middle (the photo of Lehmann's replica 'Die Rechenmaschine
     # von Leibniz (Nachbau) 2001 02'; Badur's end plates have the screw's bushes): the lobe as
@@ -759,8 +753,9 @@ def build(p):
     hole_w = [(ls["y"] + u, ls["z"] + w) for u, w in geom.circle(hr_w, 32)]
     for wx0 in (in_x0 - sw, in_x1):
         mb.prism_holes(low_part, [hole_w], "YZ", wx0, wx0 + sw, "brass_satin")
-        for r0 in (geom.rect(ysp, 0.0, wall0, fr["side_wall_top_z"]),
-                   geom.rect(wall0, 0.0, fr["lower_frame"]["side_wall_back_y"], fr["lower_frame"]["side_wall_back_z"])):
+        tb_ = fr["side_wall_tall_back_y"]
+        for r0 in (geom.rect(ysp, 0.0, tb_, fr["side_wall_top_z"]),
+                   geom.rect(tb_, 0.0, fr["lower_frame"]["side_wall_back_y"], fr["lower_frame"]["side_wall_back_z"])):
             mb.prism(r0, "YZ", wx0, wx0 + sw, "brass_satin")
     da, db = cp["detent"]
     fb = cp["frame_bar"]
@@ -1440,9 +1435,10 @@ def build(p):
 
         lx, lz = Lv[j]
         mb = MeshBuilder()
-        # from the bearing bar (or the large gear A or C in front of it) to the rear wall
+        # from the bearing bar (or the large gear A or C in front of it) to just behind the
+        # ripple set's Zweihorn, in front of the pentagons (whose corners reach below its top)
         y_front = lgy0 + 0.2 if j in big_levers else shaft_front
-        mb.prism(geom.circle(lever_r, 16), "XZ", y_front, wall0 - 0.3, "steel", smooth=True)
+        mb.prism(geom.circle(lever_r, 16), "XZ", y_front, cp["lever_shaft_back"], "steel", smooth=True)
         z0_ = len(mb.verts)
         mb.prism(geom.gear_outline(dg, lever_first[j]), "XZ", gy0, gy1, "steel_dark")   # the long drive gear
         lzone = bl.zone(mb, z0_, "part.longGear")
