@@ -28,7 +28,7 @@ The original is behind glass. This one you can turn: 8 setting knobs, a 16-digit
 3. **Add another number.** Type `3` in place of the 2 and press **+** again: `5`. You have just calculated on a machine from about 1700. **−** turns the crank backward and subtracts.
 4. **Look inside.** Open the view menu, the button with the camera icon at the top right, choose *Stepped drum* and press **+** once more. The frame disappears, the other parts fade, and you can watch the drum's teeth turn the result wheel. Too fast? Switch on *Slow motion* in the same menu.
 
-   <img src="images/readme/view-drum.jpg" alt="The Stepped drum view: the units knob set to 3, its stepped drum and the small gear of the result wheel, the rest of the machine faded" width="640">
+   <img src="images/readme/view-drum.jpg" alt="The Stepped drum view, from the right and a little behind: the units knob set to 3, its stepped drum, the setting rack and the result wheel with its small gear, the rest of the machine faded" width="640">
 
 5. **Look around.** Drag to turn the machine, scroll or pinch to zoom, and point at any part to see its name and value. The parts work too: click a knob to step its digit, or drag the crank round.
 
