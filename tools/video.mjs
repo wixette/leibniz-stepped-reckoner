@@ -136,7 +136,8 @@ const TURN_PROFILE = (/** @type {number} */ ribs, /** @type {number} */ carries)
 /** @type {Scene[]} */
 const SCENES = [
   {
-    // The whole machine, at work, then taken apart and looked round to the back, coming nearer.
+    // The whole machine, at work, then taken apart and looked round to the back, coming
+    // nearer, but never so near that its ends leave the picture.
     name: "01-take-apart",
     setup: `await hideDock(); await view("overview");`,
     async script(t) {
@@ -149,7 +150,7 @@ const SCENES = [
       await t.hold(0.6);
       await t.drift(0);
       await t.view("apart", 2.4);
-      await t.drift(11, -0.6, 0.96);
+      await t.drift(11, -0.6, 0.98);
       await t.hold(14);
       await t.drift(0);
       await t.hold(1.2);
@@ -226,8 +227,9 @@ const SCENES = [
     },
   },
   {
-    // 1709 × 365 = 623785: five turns, shift, six turns, shift, three turns, the Magna Rota's
-    // pin stopping each run; each shift watched close up.
+    // 1709 × 365 = 623785: five turns, shift, six turns, shift, three turns. The pin is set on
+    // the revolution counter close up, then the crank and the counter are watched together until
+    // the pin meets the stop; each shift is watched close up too.
     name: "05-multiplication",
     setup: `await hideDock(); await view("overview");`,
     async script(t) {
@@ -237,9 +239,12 @@ const SCENES = [
       await t.type(1709);
       await t.hold(0.6);
       for (const [digit, shift] of /** @type {const} */ ([[5, true], [6, true], [3, false]])) {
-        await t.view("front", 1.0);
+        await t.view("counter", 1.2);
         await t.run(`app.setPin(${digit})`);
-        await t.hold(0.8);
+        await t.hold(1.0);
+        await t.run(`__runView()`);
+        await t.settle();
+        await t.hold(0.2);
         await t.press("toStopBtn");
         await t.settle();
         await t.hold(1.0);
@@ -259,14 +264,24 @@ const SCENES = [
   },
 ];
 
-/** Where the carriage is shifted: the end crank, the lead screw and the carriage's end, from outside the left. */
-const SHIFT_VIEW = `
+/**
+ * Two views the page does not have. Where the carriage is shifted: the end crank, the lead screw
+ * and the carriage's end, from outside the left. And a run of turns: the main crank and the
+ * revolution counter in one picture, from above, wherever the carriage stands.
+ */
+const EXTRA_VIEWS = `
 const THREE = await import("three");
 window.__shiftView = () => {
   const v = app.stage.viewer;
   const box = new THREE.Box3().setFromObject(app.stage.root.getObjectByName(THREE.PropertyBinding.sanitizeNodeName("frame.lead_screw")));
   const target = new THREE.Vector3(box.min.x + 0.2, (box.min.y + box.max.y) / 2, 0.05);
   v.flyTo(target.clone().add(new THREE.Vector3(-0.3, 0.18, 0.3)), target, 1.0);
+};
+window.__runView = () => {
+  const v = app.stage.viewer;
+  const box = new THREE.Box3().setFromObject(app.stage.root.getObjectByName(THREE.PropertyBinding.sanitizeNodeName("pm.counter_plate")));
+  const target = new THREE.Vector3(box.max.x - 0.13, box.min.y - 0.03, box.max.z + 0.02);
+  v.flyTo(target.clone().add(new THREE.Vector3(0.06, 0.37, 0.25)), target, 1.0);
 };`;
 
 const { values: opts } = parseArgs({
@@ -370,7 +385,7 @@ for (const lang of opts.lang.split(",")) {
   mkdirSync(dir, { recursive: true });
   for (const scene of scenes) {
     await load(lang);
-    await evaluate(`(async () => { ${HELPERS} ${SHIFT_VIEW} ${scene.setup} })()`);
+    await evaluate(`(async () => { ${HELPERS} ${EXTRA_VIEWS} ${scene.setup} })()`);
     await sleep(500);
     await evaluate(RECORDER);
 
